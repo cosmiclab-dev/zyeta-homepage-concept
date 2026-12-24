@@ -16,3 +16,14 @@ Live: https://cosmiclab-dev.github.io/zyeta-homepage-concept/
 - Motion: GSAP (ScrollTrigger, SplitText, CustomEase), Lenis smooth scroll, Three.js for the globe and the fit-out model.
 - `js/shared.js`: page transitions, cursor labels, navigation, menu. `js/page.js`: inner-page motion. `js/app.js`: home.
 - Content is from zyeta.com and the earlier demo site. Reduced motion gives a still, fully readable site.
+
+## Versions
+- **Version 1** is the site at the root of this repo.
+- **Version 2, "Blue hour"**, is in `v2/`. The site is a building at dusk: every lit window is a real project, and the page rides down through its levels. It has its own CSS and JavaScript, and shares `media/`, `vendor/` and `build/content.py` with version 1.
+
+After changing content, run both builds (version 2 needs Pillow):
+
+    python3 build/build.py
+    python3 v2/build/build.py
+
+To view either version locally, run `python3 -m http.server` from the repo root and open `/` or `/v2/`.
