@@ -7,7 +7,7 @@ import html, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from content import *
 
-V = '9'  # asset version, bump to skip browser caches
+V = '10'  # asset version, bump to skip browser caches
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 e = html.escape
 PROJ = {p['slug']: p for p in PROJECTS}
@@ -57,7 +57,7 @@ def footer(p, cta=True):
 
 HEAD_SCRIPT = '''<script>
   (function () {
-    var d = document.documentElement, rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var d = document.documentElement, rm = window.matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches;
     d.classList.add(rm ? 'no-motion' : 'motion'); d.classList.remove(rm ? 'motion' : 'no-motion');
     try {
       if (sessionStorage.getItem('zy-loaded')) d.classList.add('seen');

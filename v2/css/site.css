@@ -240,3 +240,6 @@ details { border-top: 1px solid rgba(20,32,58,.28); } summary { display: flex; j
 .foot__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 28px; align-items: center; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.24); }
 @media (max-width: 599px) { .foot__grid { grid-template-columns: 1fr 1fr; } .foot__grid > div:first-child { grid-column: 1/-1; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* sideways phones: one readable screen, no pinned scenes */
+@media (max-height: 480px) { .hero { min-height: 0; } .hero__t { padding-top: calc(var(--nav) + 14px); grid-template-columns: 1fr auto; align-items: start; } .hero__t .h0 { font-size: clamp(26px, 4.6vw, 40px); } .hero__s { font-size: 15px; max-width: 24ch; } .build__gl { height: 78svh; } .bleed img { height: 78svh; min-height: 0; } }

@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.dirname(HERE); 
 sys.dont_write_bytecode = True; sys.path[:0] = [HERE, os.path.join(REPO, 'build')]
 from content import *; from content3 import *
 from PIL import Image
-V = '1'; e = html.escape; BY = {f['slug']: f for f in FLOORS}
+V = '2'; e = html.escape; BY = {f['slug']: f for f in FLOORS}
 NAV = [('Work', 'work.html'), ('Services', 'services.html'), ('Studio', 'studio.html'), ('Insights', 'insights.html'), ('Careers', 'careers.html')]
 SIMG = {'design-and-build': 'portfolio-5', 'design-consultancy': '7elevenphase2-5'}
 SHORT = ['Strategy', 'Design', 'MEP', 'Build', 'Furniture', 'Testing', 'Handover']
