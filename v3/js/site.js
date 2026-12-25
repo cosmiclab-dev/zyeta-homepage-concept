@@ -13,8 +13,8 @@ $$('.db').forEach((x) => pre.observe(x));
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const im = $('.db__p img', e.target); io.unobserve(e.target); const go = () => e.target.classList.add('is-in'); im ? im.decode().then(go, go) : go(); }), { rootMargin: '0px 0px -28% 0px' });
 $$('[data-reveal]:not(.cut__i), .pr').forEach((x) => io.observe(x));
 $$('[data-slide]').forEach((d) => {
-  const r = $('.db__r', d); let goal = 50, x = MOTION ? 100 : 50, on = 0; const draw = () => { x += (goal - x) * .14; if (Math.abs(goal - x) < .05) { x = goal; on = 0; } d.style.setProperty('--x', x + '%'); if (on) requestAnimationFrame(draw); }; const to = (v) => { goal = v; r.value = v; if (!on) { on = 1; requestAnimationFrame(draw); } };
-  r.addEventListener('input', () => to(+r.value)); if (FINE) d.addEventListener('pointermove', (e) => { const b = d.getBoundingClientRect(); to(Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100))); }); setTimeout(() => to(50), 500);
+  const r = $('.db__r', d); let goal = 50, x = MOTION ? 100 : 50, on = 0; let was = 0; const draw = (now) => { x += (goal - x) * (1 - Math.exp(-Math.min(.2, was ? (now - was) / 1000 : .016) * 9)); was = now; if (Math.abs(goal - x) < .05) { x = goal; on = 0; } d.style.setProperty('--x', x + '%'); if (on) requestAnimationFrame(draw); }; const to = (v) => { goal = v; r.value = v; if (!on) { on = 1; was = 0; requestAnimationFrame(draw); } };
+  let touched = r.value !== '50'; r.addEventListener('input', () => { touched = true; to(+r.value); }); if (FINE) d.addEventListener('pointermove', (e) => { touched = true; const b = d.getBoundingClientRect(); to(Math.max(0, Math.min(100, (e.clientX - b.left) / b.width * 100))); }); setTimeout(() => { if (!touched) to(50); }, 500); if (touched) to(+r.value);
 });
 
 /* set out your floor: benches of desks, then rooms, to scale */
