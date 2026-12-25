@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(REPO, 'build'))
 from content import *
 
-V = '1'
+V = '2'
 e = html.escape
 PROJ = {p['slug']: p for p in PROJECTS}
 NAV = [('Work', 'work.html'), ('Services', 'services.html'), ('Studio', 'studio.html'), ('Insights', 'insights.html'), ('Careers', 'careers.html'), ('Contact', 'contact.html')]
@@ -56,7 +56,7 @@ def head(p, title, desc, extra=''):
 <meta name="theme-color" content="#14203A">
 <link rel="preload" as="font" href="{p}fonts/archivo.woff2" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{p}css/site.css?v={V}">
-{extra}<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')</script>
+{extra}<script>if(!matchMedia('(prefers-reduced-motion: reduce), (max-height: 480px)').matches)document.documentElement.classList.add('motion')</script>
 </head>'''
 
 

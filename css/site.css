@@ -501,3 +501,7 @@ html.pt-in .pt i { transform: scaleY(1); }
 
 @media (pointer: coarse) { .motion .globe__hint { display: none; } }
 @media (min-width: 1024px) { .motion .globe__hint { left: 60%; } }
+
+/* tablets and sideways phones: keep hero text clear of the concept label */
+@media (max-width: 1023px) { .motion .hero__stage, .hero__stage { padding-bottom: 76px; } }
+@media (max-height: 480px) { .hero__title { font-size: min(9vw, 21svh); } .hero__sub { margin-top: 10px; font-size: 17px; } .contact__stage { min-height: 0; } }

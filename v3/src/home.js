@@ -19,7 +19,7 @@ const K = {
   ],
 };
 let vh = 1, vw = 1, desk = true, y0 = 0, lh = 1, end = 0, floor = null, hx = 42, hxs = 100, look = 0, looks = 0, sm = null, slow = 0, last = 0;
-function measure() { vh = innerHeight; vw = innerWidth; desk = vw >= 900; const t = film.offsetTop; y0 = t + li[0].offsetTop + li[0].parentElement.offsetTop + li[0].offsetHeight / 2 - vh / 2; lh = li[0].offsetHeight; end = t + film.offsetHeight - vh; floor && floor.resize(); }
+function measure() { vh = innerHeight; vw = innerWidth; desk = vw >= 900 || (vw >= 560 && vw > vh * 1.3); const t = film.offsetTop; y0 = t + li[0].offsetTop + li[0].parentElement.offsetTop + li[0].offsetHeight / 2 - vh / 2; lh = li[0].offsetHeight; end = t + film.offsetHeight - vh; floor && floor.resize(); }
 
 const st = { asm: 0, x: 0 };
 function direct(y) {
@@ -46,7 +46,7 @@ function loop(now) {
   hxs += (hx - hxs) * (1 - Math.exp(-dt * 7)); looks += (look - looks) * (1 - Math.exp(-dt * 4));
   if (sm < end + vh) {
     const s = direct(clamp(sm, 0, end)); film.style.setProperty('--x', `${s.x * 100}%`); steps.style.opacity = desk ? 1 - seg(s.x, .38, .56) : 1; film.classList.toggle('no-line', s.x < .004); const h = 1 - seg(sm, vh * .02, vh * .22); handle.style.opacity = h; hero.style.transform = `translateY(${-Math.max(0, sm) * .9}px)`; hero.style.opacity = 1 - seg(sm, vh * .22, vh * .42); film.classList.toggle('is-off', h < .5);
-    const u = Math.round((sm - y0) / lh); li.forEach((l, i) => l.classList.toggle('is-on', i === u && sm > y0 - vh * .35 && sm < y0 + 7.35 * lh));
+    const u = Math.round((sm - y0) / lh); li.forEach((l, i) => l.classList.toggle('is-on', i === u && sm > y0 - vh * (desk ? .35 : .05) && sm < y0 + 7.35 * lh));
     if (floor) { const t = performance.now(); floor.render(s, now / 1000); // if a phone or old laptop struggles, trade pixels for smoothness
       slow = mix(slow, dt, .06); if (slow > .030 && floor.dpr > 1) { floor.quality(floor.dpr * .8); slow = .016; } void t; }
   }
