@@ -1,30 +1,34 @@
-# Zyeta website concept
+# Zyeta website concepts
 
-A design concept for a new Zyeta website. It is not the official Zyeta website: a label on every screen says so, the contact form sends nothing, and articles open on zyeta.com.
+Design concepts for a new Zyeta website. None of them is the official Zyeta website: a label on every screen says so, the contact forms send nothing, and articles open on zyeta.com.
 
-Live: https://cosmiclab-dev.github.io/zyeta-homepage-concept/
+## See the concepts live
+| Concept | Idea | Open it | Files |
+|---|---|---|---|
+| **3. The line** (latest) | Move one line across any floor: drawn on one side, built on the other | [Open version 3](https://cosmiclab-dev.github.io/zyeta-homepage-concept/v3/) | [`v3/`](v3/), [storyboard and design](v3/docs/DESIGN.md) |
+| **2. Blue hour** | A building at dusk where every lit window is a real project | [Open version 2](https://cosmiclab-dev.github.io/zyeta-homepage-concept/v2/) | [`v2/`](v2/) |
+| **1. The first concept** | Thirteen scroll-driven scenes, from a photo globe to a 3D office floor | [Open version 1](https://cosmiclab-dev.github.io/zyeta-homepage-concept/) | repo root |
 
-## Pages
+## Version 1: pages
 - Home: thirteen scroll-driven scenes, from the photo globe to the 3D office floor that builds itself.
 - Work, plus a page for each of five projects (LinkedIn, IFF, two for 7-Eleven, TDCX).
 - Services, plus a page for each of the six services.
 - Studio, Insights, Careers, Contact.
 
-## How it is built
+## Version 1: how it is built
 - Static HTML, CSS and JavaScript; no build step is needed to view it.
 - `build/build.py` generates the inner pages from `build/content.py` and keeps the navigation and footer of `index.html` in sync. After changing content, run `python3 build/build.py`.
 - Motion: GSAP (ScrollTrigger, SplitText, CustomEase), Lenis smooth scroll, Three.js for the globe and the fit-out model.
 - `js/shared.js`: page transitions, cursor labels, navigation, menu. `js/page.js`: inner-page motion. `js/app.js`: home.
 - Content is from zyeta.com and the earlier demo site. Reduced motion gives a still, fully readable site.
 
-## Versions
-- **Version 1** is the site at the root of this repo.
-- **Version 3, "The line"**, is in `v3/`. Drag one line across any floor to see it drawn or built. See `v3/README.md`.
-- **Version 2, "Blue hour"**, is in `v2/`. The site is a building at dusk: every lit window is a real project, and the page rides down through its levels. It has its own CSS and JavaScript, and shares `media/`, `vendor/` and `build/content.py` with version 1.
-
-After changing content, run both builds (version 2 needs Pillow):
+## Building
+All versions share the photographs in `media/`, the libraries in `vendor/` and the words in `build/content.py`. After changing content, run every build (versions 2 and 3 need Pillow):
 
     python3 build/build.py
     python3 v2/build/build.py
+    python3 v3/build/build.py
 
-To view either version locally, run `python3 -m http.server` from the repo root and open `/` or `/v2/`.
+Version 3 also has a 3D bundle: see [`v3/README.md`](v3/README.md).
+
+To view the concepts locally, run `python3 -m http.server` from the repo root and open `/`, `/v2/` or `/v3/`.
