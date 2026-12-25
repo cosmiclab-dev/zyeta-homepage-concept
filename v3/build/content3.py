@@ -1,0 +1,42 @@
+"""Words for version 3. Shared facts still come from ../../build/content.py."""
+FLOORS = [
+    dict(slug='linkedin-bengaluru', key='linkedin', name='LinkedIn', city='Bengaluru', client='LinkedIn', bg='#4D3128', fg='#FFFFFF', hero='linkedinbengaluruworkplacedesign-1', pos='50% 60%',
+         idea='Folk dance, turned into a ceiling', line='A scalloped canopy of printed textile runs over reception. Behind it, cane screens and arched booths carry the same festive rhythm through the floor.',
+         facts=[('Client', 'LinkedIn'), ('City', 'Bengaluru'), ('What is there', 'Reception, work neighbourhoods and a full-height mural')],
+         look=['Printed textile canopy', 'Cane screens', 'Arched booths', 'Painted meeting room'],
+         gal=[('linkedinbengaluruworkplacedesign-4', 'full', 'Two arched booths under globe lamps, with a man walking past'), ('linkedinbengaluruworkplacedesign-3', 'wide', 'Three arches, a contour-line rug and the words Connect to opportunity'), ('linkedinbengaluruworkplacedesign-5', 'narrow', 'A meeting room with a painted mural of flowers'), ('linkedinbengaluruworkplacedesign-2', 'full', 'A long open lounge with a mustard sofa and globe lamps')]),
+    dict(slug='iff-hyderabad', key='iff', name='IFF', city='Hyderabad', client='IFF Global Business Services', bg='#A84E38', fg='#FFFFFF', hero='iffhyderabad-2', pos='64% 50%',
+         idea='A walk through the senses', line='IFF makes flavours and fragrances. So the floor changes mood as you cross it: red booths, a blue stair, planted walls, then a room the colour of terracotta.',
+         facts=[('Client', 'IFF Global Business Services'), ('City', 'Hyderabad'), ('Size', '75,000 square feet')],
+         look=['Blue steel and timber stair', 'Planted storage walls', 'Terracotta project room', 'Blue cafe bar'],
+         gal=[('iffhyderabad-6', 'full', 'A terracotta room with orange chairs and a man at the whiteboard'), ('iffhyderabad-4', 'wide', 'Two women working between planted walls under ring lights'), ('iffhyderabad-5', 'narrow', 'A blue bar with timber stools'), ('iffhyderabad-1', 'full', 'Desks and a tan sofa beside full-height windows')]),
+    dict(slug='seven-eleven-phase-2', key='seven2', name='7-Eleven, the second', short='7-Eleven', city='Bengaluru', client='7-Eleven Global Solution Centre', bg='#8E0F12', fg='#FFFFFF', hero='7elevenphase2-2', pos='46% 50%',
+         idea='A red Mustang, parked at a storefront', line='Drawn from the car culture around the brand. Three lines of neon run along the ceiling like a route, past the storefront and on to a boardroom that is red in every direction.',
+         facts=[('Client', '7-Eleven Global Solution Centre'), ('City', 'Bengaluru'), ('Why it matters', 'The client came back for a second floor')],
+         look=['Neon route lines', 'Replica storefront', 'All-red boardroom', 'Racing simulators'],
+         gal=[('7elevenphase2-3', 'full', 'A boardroom that is red on every surface under an oval ring light'), ('7elevenphase2-1', 'wide', 'A black and timber reception counter under neon lines'), ('7elevenphase2-7', 'narrow', 'Work benches with red planters'), ('7elevenphase2-5', 'full', 'A cafeteria with long timber tables and orange chairs')]),
+    dict(slug='seven-eleven-bengaluru', key='seven1', name='7-Eleven, the first', short='7-Eleven', city='Bengaluru', client='7-Eleven Global Solution Centre', bg='#20352B', fg='#FFFFFF', hero='7elevenbengaluru-1', pos='38% 50%',
+         idea='An office with a slide in the middle', line='Swings, a seesaw and a red spiral slide stand in planting at the heart of the floor. Around them: a neon tunnel, painted walls and somewhere quiet to work.',
+         facts=[('Client', '7-Eleven Global Solution Centre'), ('City', 'Bengaluru'), ('What is there', "Zyeta's first floor for 7-Eleven")],
+         look=['Spiral slide and ring swings', 'Neon arch tunnel', 'Graffiti painted walls', 'Indoor planting'],
+         gal=[('7elevenbengaluru-2', 'full', 'A black island sofa under green and orange neon'), ('7elevenbengaluru-3', 'wide', 'A tunnel of green neon arches beside a mural'), ('7elevenbengaluru-7', 'narrow', 'The seesaw and swings against a graffiti wall'), ('7elevenbengaluru-4', 'full', 'A work floor with red sofas and high tables')]),
+    dict(slug='tdcx-hyderabad', key='tdcx', name='TDCX', city='Hyderabad', client='TDCX', bg='#D9A441', fg='#17191C', hero='tdcxasiasleadingdigitaltransformat-2', pos='30% 50%',
+         idea='Hyderabad, painted on the brick', line='Local faces on brick, floral patterns on glass, mustard booths behind the plants. A busy floor that could only belong to this city.',
+         facts=[('Client', 'TDCX'), ('City', 'Hyderabad'), ('What is there', 'Regional art, colour and pattern on a high-occupancy floor')],
+         look=['Murals on painted brick', 'Pattern on glass', 'Mustard booths', 'Neon welcome'],
+         gal=[('tdcxasiasleadingdigitaltransformat-3', 'full', 'A cafe with a mural on white brick, teal chairs and yellow booths'), ('tdcxasiasleadingdigitaltransformat-1', 'wide', 'A lounge with purple benches and neon signs'), ('tdcxasiasleadingdigitaltransformat-5', 'narrow', 'Mustard booths behind planting'), ('tdcxasiasleadingdigitaltransformat-4', 'full', 'A long shared table beside a brick wall')]),
+]
+STEPS = [
+    ('Every floor starts empty', 'Concrete, columns and morning light. Before anything goes in, it is measured.'),
+    ('Strategy and space planning', 'Headcount, ways of working and growth, set out on the plate before a wall goes up.'),
+    ('Design', 'Rooms, routes and neighbourhoods, drawn to the brief.'),
+    ('MEP and networking', 'Air, power and data planned into the ceiling, not added later.'),
+    ('Build', 'Ceiling, lighting and finishes, built by the same team that drew them.'),
+    ('Furniture', 'Settings chosen for how each team actually works.'),
+    ('Commissioning', 'Every system tested and signed off before people arrive.'),
+    ('Handover', 'One Client Success Officer, from kickoff to the keys.'),
+]
+ASK = [0, 5, 2, 8, 1, 7]  # which of the shared FAQS go on the home page, in the order buyers ask
+VOICES = [('SMC Squared', 'Patricia Connolly', "Zyeta's reputation for innovation and client-centric approach made them ideal choice for us."),
+          ('Druva', "Dominic D'cruz", 'I would like to commend Zyeta team for their exceptional design and work in executing the project according to the timeline'),
+          ('Harbinger Group', 'Adiraj Gadgil', 'I am really grateful to have partnered with Zyeta and would like to share this experience with my industry peers as well.')]

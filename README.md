@@ -19,6 +19,7 @@ Live: https://cosmiclab-dev.github.io/zyeta-homepage-concept/
 
 ## Versions
 - **Version 1** is the site at the root of this repo.
+- **Version 3, "The line"**, is in `v3/`. Drag one line across any floor to see it drawn or built. See `v3/README.md`.
 - **Version 2, "Blue hour"**, is in `v2/`. The site is a building at dusk: every lit window is a real project, and the page rides down through its levels. It has its own CSS and JavaScript, and shares `media/`, `vendor/` and `build/content.py` with version 1.
 
 After changing content, run both builds (version 2 needs Pillow):
