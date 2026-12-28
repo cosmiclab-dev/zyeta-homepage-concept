@@ -34,7 +34,7 @@ FONT = FONT if os.path.exists(FONT) else None
 def wheel(dark):
     """4.00-8: a 203 mm rim inside a 420 mm tyre, 105 mm wide. Lies along X, centred on the hub."""
     import bmesh
-    R, W, n = .210, .052, 60
+    R, W, n = .210, .052, 108
     # half the tyre's outline from bead to crown, then mirrored. Three grooves run round the tread.
     half = [(.106, .040), (.116, .046), (.140, .0515), (.165, .0525), (.186, .049), (.199, .0425), (.2065, .034),
             (.2085, .0262), (.2015, .0245), (.2015, .0195), (.2095, .0178), (R, .0065), (.2030, .0048)]
@@ -46,9 +46,9 @@ def wheel(dark):
         ring = []
         for j, (r, x) in enumerate(prof):
             shoulder = 5 <= j <= 7 or len(prof) - 8 <= j <= len(prof) - 6
-            zig = .0022 * (1 if i % 2 else -1) if r > .2 else 0          # grooves zigzag
-            if shoulder and i % 3 == 0:                                  # cuts across the shoulder
-                r -= .0022
+            zig = .0018 * math.sin(i * math.tau / 6) if r > .2 else 0          # grooves zigzag
+            if shoulder and i % 6 < 2:                                  # cuts across the shoulder
+                r -= .0016
             ring.append(bm.verts.new((x + zig, r * math.cos(a), r * math.sin(a))))
         rings.append(ring)
     for i in range(n):
@@ -174,16 +174,16 @@ def on_door(s, z):
 # ------------------------------------------------------------------ body and roof
 def tub():
     """rear body: side panels with a scooped front edge, wheel arches cut out"""
-    prof = K.rounded(side([(-.345, .36), (-.345, .60), (-.325, .925), (.36, .925), (.44, .80), (.50, .60), (.60, .42), (.92, .40), (.92, .235), (.42, .235), (.36, .36)]), [.03, 0, .04, .05, .12, .1, .08, .01, .02, .04, .02], 4)
+    prof = K.rounded(side([(-.345, .30), (-.345, .60), (-.325, .925), (.36, .925), (.44, .80), (.50, .60), (.60, .42), (.92, .40), (.92, .235), (.42, .235), (.36, .30)]), [.03, 0, .04, .05, .12, .1, .08, .01, .02, .04, .02], 4)
     body = K.prism(GREEN, prof, 1.20, .035, PAINT, angle=35)
-    inner = K.prism(GREEN, side([(-.285, .40), (-.285, 1.2), (.7, 1.2), (.95, .43), (.40, .43)]), 1.12, .02, keep=False)
+    inner = K.prism(GREEN, side([(-.285, .345), (-.285, 1.2), (.7, 1.2), (.95, .43), (.40, .43)]), 1.12, .02, keep=False)
     K.cut(body, inner)
     for s in (-1, 1):
         K.cut(body, K.cyl(GREEN, s * .60, Y(0), .215, .262, .42, n=40, axis='X', keep=False))
         # arch: a flared mudguard round the wheel, with a lip
         rows = []
-        for x, r in ((.44, .270), (.575, .272), (.625, .268), (.645, .258), (.648, .244)):
-            rows.append([Vector((s * x, Y(-math.cos(a) * r * 1.03), .215 + math.sin(a) * r * 1.02)) for a in np.linspace(-.10, math.pi + .04, 26)])
+        for x, r in ((.594, .345), (.603, .330), (.618, .312), (.638, .294), (.648, .276), (.646, .264), (.632, .257), (.44, .257)):     # grows out of the side panel, rolls over, runs in under it
+            rows.append([Vector((s * x, Y(-math.cos(a) * r), .215 + math.sin(a) * r)) for a in np.linspace(.30, math.pi - .30, 34)])
         K.grid(GREEN, rows, PAINT, solid=.008 * s, angle=50)
         K.box(BLACK, s * .585, Y(-.305), .10, .15, .008, .20, .003, mat=RUBBER)               # mud flap
         # raised crease along the side
@@ -240,7 +240,7 @@ def roof():
     K.tube('#C98F10', [Vector((x, yb(z) + .002, z)) for x, z in K.rounded(bw, .06, 5)], .008, 6, 1, CANVAS, closed=True)
     K.prism('#C9D4D2', [(x, z - 1.15) for x, z in K.rounded(bw, .06, 5)], .003, axis='Y', mat=GLASS, mx=K.T(0, yb(1.15) - .006, 1.15, rx=lean))
     # painted words across the back, as autos have
-    K.text('#8E1F17', 'worth the commute', .105, K.T(0, yb(1.385) + .0015, 1.385, rx=-lean, rz=math.pi), PAINT, ext=.0012, font=FONT)
+    K.text('#1C1412', 'worth the commute', .128, K.T(0, yb(1.385) + .0015, 1.385, rx=-lean, rz=math.pi), PLASTIC, ext=.0016, font=FONT, res=4)
     # seams over the roof
     for f, z in ((.36, 1.700), (.98, 1.714), (1.50, 1.694)):
         K.tube('#D79A12', [Vector((x, Y(f), z - .001 - max(0, abs(x) - .53) ** 2 * 6)) for x in np.linspace(-.585, .585, 15)], .006, 5, 1, CANVAS)
