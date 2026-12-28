@@ -80,9 +80,9 @@ def trees():
         r = rnd.uniform(1.9, 2.7)
         z = rnd.uniform(4.3, 5.2)
         limbs.append(([(-.05, 0, 2.6), (math.cos(a) * r * .45, math.sin(a) * r * .45, 3.7), (math.cos(a) * r, math.sin(a) * r, z)], [.13, .08, .03], 6, 3))
-        blobs.append((math.cos(a) * r, math.sin(a) * r, z + .25, rnd.uniform(1.25, 1.65), .62))
-    blobs += [(0, 0, 5.4, 1.8, .6)]
-    O += plant_tree('rain', limbs, blobs, 1500, .30, ['#3E6B2B', '#4F7F33', '#5F8F3C', '#35602A'])
+        blobs.append((math.cos(a) * r, math.sin(a) * r, z + .25, rnd.uniform(1.35, 1.8), .60))
+    blobs += [(0, 0, 5.4, 2.0, .6)]
+    O += plant_tree('rain', limbs, blobs, 1750, .40, ['#3E6B2B', '#4F7F33', '#5F8F3C', '#35602A'])
     # tabebuia: bare limbs carrying pink flowers
     limbs = [([(0, 0, -.1), (.08, 0, 1.2), (0, .06, 2.4)], [.19, .13, .11], 8, 4)]
     blobs = []
@@ -178,7 +178,7 @@ def scooter():
     """the round-shouldered scooter every street has"""
     P = '#2E6E7E'
     for y in (-.62, .60):
-        lathe('#1C1C1D', [(.12, -.045), (.19, -.05), (.225, -.03), (.23, 0), (.225, .03), (.19, .05), (.12, .045)], 20, RUBBER, 'X', T(0, y, .23))
+        lathe('#1C1C1D', [(.12, -.045), (.20, -.05), (.23, -.02), (.23, .02), (.20, .05), (.12, .045)], 16, RUBBER, 'X', T(0, y, .23))
         cyl(STEEL, 0, y, .23, .12, .07, n=14, axis='X', mat=METAL)
     K.grid(P, [[(x * w, y, z) for x in (-1, -.6, 0, .6, 1)] for y, z, w in ((-.36, .22, .17), (-.40, .55, .19), (-.46, .82, .16), (-.50, .95, .11))], PAINT, solid=.03)
     prism(P, K.rounded([(-.36, .20), (.12, .20), (.12, .28), (-.36, .28)], .02), .30, .02, PAINT)
@@ -300,7 +300,25 @@ def bat_wicket():
     box('#D8B27A', 0, 0, .72, .26, .02, .02, 0, WOOD)
 
 
-SMALL = dict(lamp=lamp, scooter=scooter, crate=crate, cone=cone, basket=basket, drum=drum, stool=stool, bench=bench, barricade=barricade, bollard=bollard, cart=cart, wicket=bat_wicket)
+def train():
+    """one metro car, 19 m long, standing on the rail"""
+    prof = K.rounded([(-1.42, .45), (1.42, .45), (1.45, 1.6), (1.36, 3.1), (.9, 3.65), (-.9, 3.65), (-1.36, 3.1), (-1.45, 1.6)], [.12, .12, .3, .5, .5, .5, .5, .3], 4)
+    prism('#C9CDD2', prof, 18.8, .10, METAL, axis='Y', seg=2)
+    for s in (-1, 1):
+        box('#5B2E8C', s * 1.452, 0, 1.02, .03, 18.5, .42, .0, PAINT)
+        box('#18222A', s * 1.425, 0, 1.92, .06, 18.0, .92, .02, PAINT)
+        for i in range(4):
+            box('#B9BEC4', s * 1.45, -6.9 + i * 4.6, .62, .05, 1.35, 2.35, .02, METAL)
+            box('#18222A', s * 1.468, -6.9 + i * 4.6, 1.75, .03, 1.0, 1.05, .02, PAINT)
+        box('#2A2C2F', 0, s * 5.6, .12, 2.3, 2.6, .5, .05, METAL)
+        box('#18222A', 0, s * 9.40, 1.75, 2.2, .06, 1.25, .1, PAINT)
+        for a in (-1, 1):
+            ball('#FFF1D0', a * .95, s * 9.42, 1.05, .12, (1, .4, 1), 2, LAMP, extra=1)
+    for y in (-5, 0, 5):
+        box('#A9AEB4', 0, y, 3.6, 1.5, 3.0, .28, .06, METAL)
+
+
+SMALL = dict(train=train, lamp=lamp, scooter=scooter, crate=crate, cone=cone, basket=basket, drum=drum, stool=stool, bench=bench, barricade=barricade, bollard=bollard, cart=cart, wicket=bat_wicket)
 
 
 def make():
@@ -308,7 +326,7 @@ def make():
     for n, f in SMALL.items():
         f()
         o = K.take(n)
-        K.vertex_ao(o, 14, .6)
+        K.vertex_ao(o, 14, .6, n != 'train')
         O.append(o)
     return O
 

@@ -31,10 +31,63 @@ def T(x=0, y=0, z=0, rx=0, ry=0, rz=0):
     return Matrix.Translation((x, y, z)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Rotation(ry, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X')
 
 
-def obj(bm, col='#888888', mat=PLASTIC, mx=None, angle=38, extra=0.0, keep=True):
+FAST = [False]      # a city has tens of thousands of pieces: keep the plain ones as lists, not as Blender objects
+
+
+class Piece(dict):
+    __slots__ = ('verts', 'faces', 'yz')
+
+
+def piece(bm, col, mat, mx=None, angle=38, extra=0.0):
+    p = Piece(col=col, mat=mat, extra=float(extra), angle=angle)
+    bm.verts.index_update()
+    flip = mx and mx.determinant() < 0
+    p.verts = [tuple(mx @ v.co) if mx else tuple(v.co) for v in bm.verts]
+    p.faces = [[v.index for v in f.verts][::-1 if flip else 1] for f in bm.faces]
+    p.yz = None
+    bm.free()
+    PARTS.append(p)
+    return p
+
+
+def gather():
+    """turn the light pieces into a few real meshes, one per edge angle"""
+    P = [p for p in PARTS if isinstance(p, Piece)]
+    PARTS[:] = [p for p in PARTS if not isinstance(p, Piece)]
+    out = []
+    for ang in sorted({p['angle'] for p in P}):
+        V, F, C, M, D, N = [], [], [], [], [], []
+        for p in P:
+            if p['angle'] != ang:
+                continue
+            b, n = len(V), len(p.verts)
+            V += p.verts
+            F += [[i + b for i in f] for f in p.faces]
+            C += (lin(p['col']) + [1.0]) * n
+            for i in range(n):
+                M += [(p['mat'] + .5) / 32, *(p.yz[i] if p.yz else (p['extra'], 0.0))]
+            D += [float(p.get('em_day', 0))] * n
+            N += [float(p.get('em_night', 0))] * n
+        me = bpy.data.meshes.new('m')
+        me.from_pydata(V, [], F)
+        me.polygons.foreach_set('use_smooth', [True] * len(F))
+        me.set_sharp_from_angle(angle=math.radians(ang))
+        me.attributes.new('Col', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', C)
+        me.attributes.new('_MAT', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', M)
+        me.attributes.new('em_day', 'FLOAT', 'POINT').data.foreach_set('value', D)
+        me.attributes.new('em_night', 'FLOAT', 'POINT').data.foreach_set('value', N)
+        o = bpy.data.objects.new('o', me)
+        bpy.context.collection.objects.link(o)
+        out.append(o)
+    return out
+
+
+def obj(bm, col='#888888', mat=PLASTIC, mx=None, angle=38, extra=0.0, keep=True, real=False):
     """bmesh -> object. angle: edges sharper than this stay crisp. extra: free value per piece (glow, limb, phase)."""
-    me = bpy.data.meshes.new('m')
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if FAST[0] and keep and not real:
+        return piece(bm, col, mat, mx, angle, extra)
+    me = bpy.data.meshes.new('m')
     bm.to_mesh(me)
     bm.free()
     if mx:
@@ -190,7 +243,7 @@ def grid(col, rows, mat=PAINT, mx=None, solid=0, keep_open=True, **k):
     for a, b in zip(R, R[1:]):
         for i in range(len(a) - 1):
             bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
-    o = obj(bm, col, mat, mx, **k)
+    o = obj(bm, col, mat, mx, real=bool(solid), **k)
     if solid:
         mods(o, ('SOLIDIFY', dict(thickness=solid, offset=-1)))
     return o
@@ -256,10 +309,12 @@ def stamp(o):
 
 def take(name, origin=(0, 0, 0)):
     """join everything made since the last call into one named mesh, with its pivot at origin"""
+    G = gather() if FAST[0] else []
     O = PARTS[:]
     PARTS.clear()
     for o in O:
         stamp(o)
+    O += G
     bpy.ops.object.select_all(action='DESELECT')
     for o in O:
         o.select_set(True)

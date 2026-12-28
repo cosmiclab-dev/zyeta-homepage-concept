@@ -6,9 +6,15 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
 const tl = new THREE.TextureLoader();
 
+/** fetch a file that may be gzipped, and unpack it here */
+export async function bytes(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2);
+  return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b;
+}
+
 /** named meshes of a GLB, with plain float attributes and no parent scaling to worry about */
 export async function parts(url) {
-  const g = await gl.loadAsync(url), out = {};
+  const g = await gl.parseAsync(await bytes(`${url}.gz`), ''), out = {};
   g.scene.updateMatrixWorld(true);
   g.scene.traverse((o) => {
     if (!o.isMesh) return;
