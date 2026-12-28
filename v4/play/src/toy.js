@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { U, PROP_V, PROP_F, DEPTH_F } from './shaders.js';
 import { POSE, mixPose } from './people.js';
 
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), V = THREE.Vector3, sm = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), V = THREE.Vector3, mix = (a, b, t) => a + (b - a) * t, sm = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const paint = (g, col, id, extra = 0) => { const c0 = new THREE.Color(col), n = g.attributes.position.count, c = new Float32Array(n * 4), m = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c.set([c0.r, c0.g, c0.b, .95], i * 4); m.set([(id + .5) / 32, extra, 0], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 4)); g.setAttribute('_mat', new THREE.BufferAttribute(m, 3)); g.deleteAttribute('uv'); return g; };
 
 export function buildSlide(w) {
@@ -23,7 +23,7 @@ export function buildSlide(w) {
   const CLIMB = [local(-10.3, 7.2, 0), local(-10.2, 9.5, 0), local(-9.7, 9.5, .22), local(-6.5, 9.5, 3.36), local(-5.85, 9.7, 3.38)];
   s.rings = mesh; s.camera = (port) => {
     const f = s.mode === 'climb' ? 0 : s.mode === 'ride' ? sm(s.s / L) * .5 : s.mode === 'fly' || s.mode === 'land' ? 1 : .15;
-    const eye = port ? local(4.5 - f * 1.0, -7.5, 3.1) : local(8.4 - f * .8, -3.0 + f * .3, 2.9), look = local(port ? -1.6 + f * 3.6 : -2.2 + f * 3.4, 7.6, port ? 1.9 : 1.75); return { eye, look, fov: port ? 58 : 50 };
+    const q = s.where(), lx = clamp(q.x - ox, -9.8, 9), ly = clamp(q.y - oy, 0, 4), fl = f === 1 ? 1 : 0, eye = port ? local(1.0 + fl * 2.6, .2 - fl * 1.6, 2.6) : local(1.7 + fl * 3.6, 1.1 - fl * 1.4, 2.5 - fl * .4), look = local(mix(lx, -2.4, .30) + fl * 1.4, 8.0, mix(ly, 1.5, .35) + .25); return { eye, look, fov: port ? 66 : 54 };
   };
   s.enter = (hip) => { s.hip = hip; s.mode = 'climb'; s.t = 0; s.got = [0, 0, 0]; s.goes = 0; s.hold = false; mesh.forEach((m, i) => { m.geometry = dull[i]; }); };
   s.again = () => { s.mode = 'climb'; s.t = .5; s.hold = false; };
@@ -36,12 +36,12 @@ export function buildSlide(w) {
     if (s.mode === 'climb') { const d = [1.1, .4, 2.0, .6], sum = d.reduce((a, b) => a + b); let k = s.t, i = 0; while (i < 3 && k > d[i]) { k -= d[i]; i++; } if (s.t >= sum) { s.mode = 'top'; s.t = 0; s.ev.push('top'); } const a = CLIMB[i], b = CLIMB[i + 1]; p.lerpVectors(a, b, clamp(k / d[i])); if (i === 2) p.y += Math.abs(Math.sin(s.t * 9)) * .05; const h = Math.atan2(b.x - a.x, b.z - a.z); return { m: stand(p.x, p.y, p.z, h), pose: POSE.walk(s.t * 9.5, i === 2 ? 1.15 : .9) }; }
     if (s.mode === 'top') { at(.35, p); const k = sm(s.t * 1.6); return { m: stand(p.x, p.y + .15 - s.hip, p.z, Math.atan2(0, 1) + 0).multiply(new THREE.Matrix4().makeTranslation(0, (1 - k) * .5, 0)), pose: mixPose(POSE.stand(now), { ...POSE.slide(s.tuck * .3, now), 4: [-.3, 0, 2.3 + Math.sin(now * 8) * .25], 5: [-.3, 0, 0] }, k) }; }
     if (s.mode === 'ride') {
-      at(s.s, p, t); const g = 15, mu = .135 - .115 * s.tuck, dr = .030 - .026 * s.tuck; s.u += (-t.y * g - mu * g - dr * s.u * s.u) * dt; s.u = Math.max(1.0, s.u); s.s += s.u * dt;
+      at(s.s, p, t); const g = 17.6, mu = .135 - .115 * s.tuck, dr = .030 - .026 * s.tuck; s.u += (-t.y * g - mu * g - dr * s.u * s.u) * dt; s.u = Math.max(1.0, s.u); s.s += s.u * dt;
       if (s.s >= L - .02) { at(L - .01, p, t); vel.copy(t).multiplyScalar(s.u); pos.copy(p).y += .30; s.prevX = pos.x; s.mode = 'fly'; s.t = 0; s.ev.push('fly'); s.top = s.u; }
       side.crossVectors(new V(0, 1, 0), t).normalize(); const bend = clamp((s.s - 1.2) / 1.5) * clamp((L - 2.6 - s.s) / 1.2) * clamp(s.u / 9) * .55; up.crossVectors(t, side).applyAxisAngle(t, bend); side.crossVectors(up, t).normalize(); B.makeBasis(side, up, t); p.addScaledVector(up, .15); return { m: B.setPosition(p).multiply(T.makeTranslation(0, -s.hip, 0)).clone(), pose: POSE.slide(s.tuck, now) };
     }
     if (s.mode === 'fly') {
-      const x0 = pos.x; vel.y -= 6 * dt; pos.addScaledVector(vel, dt);
+      const x0 = pos.x; vel.y -= 5.3 * dt; pos.addScaledVector(vel, dt);
       rings.forEach((r, i) => { if (x0 < r.x && pos.x >= r.x) { const d = Math.hypot(pos.y + .12 - r.y, pos.z - r.z); if (d < .66) { swing[i].v += .5; if (!s.got[i]) { s.got[i] = 1; mesh[i].geometry = lit[i]; } s.ev.push(`ring${i}`); } else if (pos.y < r.y) { swing[i].v += .9; s.ev.push('brush'); } } });
       if (pos.y < oy + .20) { pos.y = oy + .20; s.mode = 'land'; s.t = 0; s.goes++; s.ev.push('land'); s.sp = vel.x; }
       const pitch = Math.atan2(vel.y, vel.x); B.makeRotationY(Math.PI / 2).multiply(T.makeRotationX(-pitch * .7 - .1)); return { m: B.setPosition(pos).multiply(T.makeTranslation(0, -s.hip, 0)).clone(), pose: POSE.fly(now) };

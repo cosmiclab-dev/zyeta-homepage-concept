@@ -10,7 +10,6 @@ from mathutils import Vector, Matrix
 import kit as K
 from kit import CLOTH, SKIN, HAIR, METAL, LEATHER, PLASTIC, RUBBER
 
-OUT = sys.argv[1]
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIX, TOP, LOW, SKN, HR, ACC = range(6)                  # colour slots
 PEL, HEAD, UAL, LAL, UAR, LAR, THL, SHL, THR, SHR = range(10)
@@ -324,8 +323,9 @@ def pigeon():
     return finish()
 
 
-K.reset()
-O = [f() for f in (man, woman, ajji, dog, cow, pigeon)]
-K.export(f'{OUT}/people.glb', O)
-g = {n: [[j.get(i, [0, 0, 0, 0])[0], *(round(v, 4) for v in (lambda p: (p[1], p[3], -p[2]))(j.get(i, [0, 0, 0, 0])))] for i in range(10)] for n, j in JOINTS.items()}
-json.dump(g, open(f'{HERE}/../assets/people.json', 'w'), separators=(',', ':'))
+if __name__ == '__main__':
+    K.reset()
+    O = [f() for f in (man, woman, ajji, dog, cow, pigeon)]
+    K.export(f'{sys.argv[1]}/people.glb', O)
+    g = {n: [[j.get(i, [0, 0, 0, 0])[0], *(round(v, 4) for v in (lambda p: (p[1], p[3], -p[2]))(j.get(i, [0, 0, 0, 0])))] for i in range(10)] for n, j in JOINTS.items()}
+    json.dump(g, open(f'{HERE}/../assets/people.json', 'w'), separators=(',', ':'))

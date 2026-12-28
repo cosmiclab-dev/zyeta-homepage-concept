@@ -49,7 +49,7 @@ async function create() {
   const LINES = [['x', -48, 36, -7.3, -1], ['x', 5, 37, 6.9, 1], ['x', -47, 35, -48.4, 1], ['x', 6, 36, 37.7, -1], ['z', 6, 38, 53.5, 1], ['z', -47, -7, 53.5, 1], ['z', -46, -8, -61.3, -1], ['x', -46, -7, 23, 0], ['z', 9, 37, -20.6, 0]];
   const walkers = []; const nW = w.people.man.max - 1; for (let i = 0; i < nW * 2 - 2; i++) { const L = LINES[i % LINES.length], u = mix(L[1], L[2], R()); walkers.push({ kind: i % 2 ? 'man' : 'woman', id: 1 + (i >> 1), ax: L[0], a: L[1], b: L[2], c: L[3] + (R() - .5) * .9, out: L[4], u, d: R() < .5 ? 1 : -1, v: .95 + R() * .5, ph: R() * 6, early: i % 7 === 0, show: 0, hop: 0, side: 0, sideV: 0, pause: 0 }); }
   walkers.forEach((p) => w.people[p.kind].dress(p.id));
-  const crowdAt = [[-1.2, 1.2, 4.4, 'woman', 21], [6.4, 1.1, 4.9, 'man', 22], [8.4, .6, 6.2, 'woman', 23], [-8.6, 2.6, 2.7, 'man', 24]].filter((q) => q[4] < w.people[q[3]].max).map(([x, h, y, kind, id]) => ({ kind, id, p: new V(office.x + x, office.y, office.z - y), h: Math.atan2(-6 - x, -(7 - y)) }));
+  const crowdAt = [[-9.4, 1.2, 6.2, 'woman', 21], [7.9, 1.1, 9.4, 'man', 22], [8.9, .6, 8.6, 'woman', 23], [-8.9, 2.6, 5.2, 'man', 24]].filter((q) => q[4] < w.people[q[3]].max).map(([x, h, y, kind, id]) => ({ kind, id, p: new V(office.x + x, office.y, office.z - y), h: Math.atan2(-6 - x, -(7 - y)) }));
   crowdAt.forEach((p) => w.people[p.kind].dress(p.id));
 
   /* animals */
@@ -65,7 +65,7 @@ async function create() {
   /* ---------------------------------------------------------------- hands */
   const key = {}, KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'dn', KeyS: 'dn', ArrowLeft: 'lf', KeyA: 'lf', ArrowRight: 'rt', KeyD: 'rt', Space: 'br' }, driving = () => G.mode === 'drive', busy = () => !!$('dialog[open]');
   const clear = () => { for (const k in key) key[k] = 0; drag.on = false; show(ui.stick, false); toy.press(false); };
-  addEventListener('keydown', (e) => { if (G.mode === 'title' || busy() || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.code === 'Escape') { openMenu(); return; } if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest('button, a')) return; if (G.mode === 'toy') { if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) toy.press(true); } return; } if (e.code === 'KeyH' && !e.repeat) honk(); if (KEYS[e.code]) { key[KEYS[e.code]] = 1; e.preventDefault(); } });
+  addEventListener('keydown', (e) => { if (G.mode === 'title' || busy() || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.code === 'Escape') { e.preventDefault(); openMenu(); return; } if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest('button, a')) return; if (G.mode === 'toy') { if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) toy.press(true); } return; } if (e.code === 'KeyH' && !e.repeat) honk(); if (KEYS[e.code]) { key[KEYS[e.code]] = 1; e.preventDefault(); } });
   addEventListener('keyup', (e) => { if (KEYS[e.code]) key[KEYS[e.code]] = 0; if (G.mode === 'toy' && ['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) toy.press(false); }); addEventListener('blur', () => clear());
   const drag = { on: false, id: 0, x0: 0, y0: 0, x: 0, y: 0 }; const RAD = 62;
   cv.addEventListener('pointerdown', (e) => { if (e.button) return; if (G.mode === 'toy') { drag.id = e.pointerId; cv.setPointerCapture(e.pointerId); toy.press(true); return; } if (G.mode === 'photo') { drag.on = true; drag.id = e.pointerId; drag.x0 = e.clientX; drag.y0 = e.clientY; cv.setPointerCapture(e.pointerId); return; } if (!driving() || drag.on) return; Object.assign(drag, { on: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0 }); cv.setPointerCapture(e.pointerId); ui.stick.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`; ui.stick.firstElementChild.style.transform = ''; show(ui.stick, true); });
@@ -115,7 +115,7 @@ async function create() {
     toOffice() { stage('off'); enterToy(); }, wake,
   };
   function enterToy() { go('toy'); toy.enter(HIP.ajji); ajji.on = false; $('#after').hidden = true; show(ui.toy, true); task('Send her down the slide. Reach all three rings.'); hint(''); sound.whoosh(); }
-  function wake() { show(ui.toy, false); show(ui.say, false); toy.leave(); stage('free'); ajji.on = false; save({ woke: 1, slide: 1 }); task(''); hint(''); go('wake'); G.waking = true; G.wake = 1; sound.fanfare(); car.place(-5, 1.7, -Math.PI / 2); camEye.set(office.x + 9, 4, office.z + 16); }
+  function wake() { show(ui.toy, false); show(ui.say, false); toy.leave(); stage('free'); ajji.on = false; save({ woke: 1, slide: 1 }); task(''); hint(''); go('wake'); G.waking = true; G.wt = 0; G.wake = 1; sound.fanfare(); car.place(-5, 1.7, -Math.PI / 2); camEye.set(office.x + 9, 4, office.z + 16); }
 
   function toyEvents() {
     for (const e of toy.ev.splice(0)) {
@@ -149,7 +149,7 @@ async function create() {
     if (locked) i.brake = true; else if (drag.on && Math.hypot(drag.x, drag.y) > .12) { const m = clamp((Math.hypot(drag.x, drag.y) - .1) * 1.25), a = camH - Math.atan2(drag.x, -drag.y), f = carF.set(0, 0, 1).applyQuaternion(carQ), e = wrap(a - Math.atan2(f.x, f.z)); if (Math.abs(e) > 2.3 && car.speed < 2.5) { i.go = -m; i.turn = clamp(-wrap(e - Math.PI) * -1.4, -1, 1) * -1; } else if (Math.abs(e) > 2.3) i.brake = true; else { i.go = m * (1 - .45 * Math.min(1, Math.abs(e) / 1.6)); i.turn = clamp(e * 1.7, -1, 1); } }
     else { i.go = (key.up ? 1 : 0) - (key.dn ? 1 : 0); i.turn = (key.lf ? 1 : 0) - (key.rt ? 1 : 0); i.brake = !!key.br; }
     acc += dt; let n = 0; while (acc >= STEP && n++ < 5) { acc -= STEP; car.before(); world.step(ev); car.after(); ev.drainContactForceEvents((e) => { const f = e.maxForceMagnitude(); if (G.now - (G.bang || -1) > .22 && f > 4500) { G.bang = G.now; const q = clamp(f / 26000); sound.bump(.25 + q * .75); kick = Math.max(kick, q * .8); if (q > .5) say('bump', 'That was a wall, no?'); } }); } if (n > 5) acc = 0;
-    if (car.stuck > 3) { const x = car.pos.x, z = car.pos.z, R0 = [[clamp(x, -46, 36), -1.7, Math.PI / 2], [clamp(x, -46, 36), 43.2, Math.PI / 2], [clamp(x, -46, 36), -52.8, -Math.PI / 2], [-52.8, clamp(z, -46, 36), 0], [41.4, clamp(z, -40, 36), Math.PI]]; R0.sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z)); car.place(...R0[0], .7); hint('Back on the road.', 2); }
+    if (car.stuck > 3) { const x = car.pos.x, z = car.pos.z, yaw = Math.atan2(car.fwd.x, car.fwd.z), E = Math.sin(yaw) > 0, S = Math.cos(yaw) > 0, ew = E ? Math.PI / 2 : -Math.PI / 2, ns = S ? 0 : Math.PI, R0 = [[clamp(x, -46, 36), E ? -1.7 : 1.7, ew], [clamp(x, -46, 36), E ? 43.2 : 46.6, ew], [clamp(x, -46, 36), E ? -56.8 : -52.8, ew], [S ? -52.8 : -57, clamp(z, -46, 36), ns], [S ? 49 : 41.4, clamp(z, -40, 36), ns]]; R0.sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z)); car.place(...R0[0], .7); hint('Back on the road.', 2); }
   }
   function effects(dt) {
     const v = Math.abs(car.speed), park = car.pos.x < -3.4 && car.pos.x > -50 && car.pos.z > 4.8 && car.pos.z < 40.8, right = t1.set(1, 0, 0).applyQuaternion(carQ); let slip = 0;
@@ -196,7 +196,7 @@ async function create() {
   let last = 0, ft = 16, frames = 0, seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe($('#stage'));
   function tick(dt) {
     G.now += dt; G.t += dt; story(dt); physics(dt); car.at(clamp(acc / STEP), carV, carQ); effects(dt); autos(dt); folk(dt);
-    if (G.waking) { G.wake = Math.min(400, 1 + (G.t * 11.5) + Math.max(0, G.t - 5) ** 2 * 9); U.uWakeR.value = G.wake; if (G.t > (CALM ? 3 : 8.5) && G.mode === 'wake') { go('drive'); tell(); hint(''); cut = false; api.onWake && api.onWake(); } if (G.wake >= 400) G.waking = false; }
+    if (G.waking) { G.wt += dt; G.wake = Math.min(400, 1 + G.wt * 11.5 + Math.max(0, G.wt - 5) ** 2 * 9); U.uWakeR.value = G.wake; if (G.t > (CALM ? 3 : 8.5) && G.mode === 'wake') { go('drive'); tell(); hint(''); cut = false; api.onWake && api.onWake(); } if (G.wake >= 400) G.waking = false; }
     const awake = G.wake > 30; sound.rain(w.wx.rain * (G.mode === 'toy' ? .35 : 1)); sound.layers({ drone: awake ? .22 : .55, drum: awake ? .8 : G.stage === 'ride' ? .4 : 0, pluck: awake ? .8 : 0, bass: awake ? .7 : 0, bells: awake ? .8 : 0 });
     signs(dt); w.stepPuffs(dt); camera(dt); U.uTime.value = G.now;
   }

@@ -112,12 +112,12 @@ vec3 lit(vec3 col, float id, float extra, vec3 P, vec3 Lp, vec3 Ln, vec3 N, vec3
   float sun = pr.r * w * shade(P + N * .02, .0012), open = mix(.45, 1., pr.g);
   float nl = dot(N, uSun), dif = max(nl, 0.), nv = clamp(dot(N, V), .001, 1.);
   if (k == 13) dif = max(nl * .7 + .3, 0.) + .55 * pow(max(dot(V, -uSun), 0.), 3.);                                      // leaves let light through
-  if (k == 2) dif = max(dif, .30 * max(-nl, 0.) + .10);
+  if (k == 2) dif = max(dif, .34 * max(-nl, 0.) + .16);
   if (k == 16) dif = max(nl * .85 + .15, 0.);
   vec3 S = SUN1 * sun; float up = N.y * .5 + .5;
   vec3 lampL = vec3(1.25, .78, .38) * pr.b * DARK(w) * (.35 + .65 * max(N.y, 0.) + .25 * max(0., 1. - abs(N.y)));
   vec3 amb = lampL + mix(mix(vec3(.19, .19, .24), vec3(.36, .42, .62), up) * uDim, mix(uAmbLo, uAmbHi, up), w) * open;
-  vec3 dc = col * (1. - metal), f0 = mix(vec3(spec), col, metal);
+  if (k == 2) amb *= 1.55; vec3 dc = col * (1. - metal), f0 = mix(vec3(spec), col, metal);
   vec3 F = f0 + (max(vec3(1. - rough), f0) - f0) * pow(1. - nv, 5.);
   vec3 c = dc * (S * dif * .3183 * 3.1416 * .34 + amb * ao);
   vec3 H = normalize(V + uSun); float nh = max(dot(N, H), 0.), a2 = pow(rough, 4.), den = nh * nh * (a2 - 1.) + 1.;

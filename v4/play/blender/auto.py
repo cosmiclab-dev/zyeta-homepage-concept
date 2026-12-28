@@ -364,7 +364,7 @@ bpy.ops.object.select_all(action='DESELECT')
 for c in lite: c.select_set(True)
 bpy.context.view_layer.objects.active = lite[0]; bpy.ops.object.join(); lt = lite[0]; lt.name = 'lite'; lt['pivot'] = [0., 0., 0.]
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=False)
-K.mods(lt, ('DECIMATE', dict(ratio=.17))); print('lite', sum(len(p.vertices) - 2 for p in lt.data.polygons), 'triangles')
+K.mods(lt, ('DECIMATE', dict(ratio=.10))); print('lite', sum(len(p.vertices) - 2 for p in lt.data.polygons), 'triangles')
 wf.location = wr.location = (0, 0, 0)
 K.export(f'{OUT}/auto_lite.glb', [lt])
 K.export(f'{OUT}/auto.glb', O)

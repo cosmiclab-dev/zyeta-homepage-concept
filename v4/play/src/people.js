@@ -11,19 +11,19 @@ export function crowd(geo, joints, max) {
   const g = new THREE.InstancedBufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.instanceCount = 0;
   const data = new Float32Array(30 * max * 4), tex = new THREE.DataTexture(data, 30, max, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true;
   const rows = new THREE.InstancedBufferAttribute(Float32Array.from({ length: max }, (_, i) => i), 1); g.setAttribute('iRow', rows);
-  const cols = {}; for (const n of ['iTop', 'iLow', 'iSkin', 'iHair', 'iAcc']) { cols[n] = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); g.setAttribute(n, cols[n]); }
+  const wear = [], cols = {}; for (const n of ['iTop', 'iLow', 'iSkin', 'iHair', 'iAcc']) { cols[n] = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); g.setAttribute(n, cols[n]); }
   const uni = { ...U, uBones: { value: tex }, uRows: { value: max } };
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: CROWD_V, fragmentShader: PROP_F, side: THREE.DoubleSide })); mesh.frustumCulled = false;
   mesh.userData.depth = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: CROWD_V, fragmentShader: DEPTH_F, side: THREE.DoubleSide }); mesh.layers.enable(1);
   const J = joints.map((j) => ({ p: j[0], v: new THREE.Vector3(j[1], j[2], j[3]) })), M = Array.from({ length: 10 }, () => new THREE.Matrix4()), t = new THREE.Matrix4(), e = new THREE.Euler();
-  const root = new THREE.Matrix4(); let n = 0;
+  const root = new THREE.Matrix4(), last = new Int16Array(max).fill(-1); let n = 0;
   return {
     mesh, joints: J, max,
-    dress(i, o = {}) { const pick = (a, k) => lin(a[(i * 7 + k * 5) % a.length]); const s = { iTop: o.top ? lin(o.top) : pick(TOPS, 0), iLow: o.low ? lin(o.low) : pick(LOWS, 1), iSkin: o.skin ? lin(o.skin) : pick(SKINS, 2), iHair: o.hair ? lin(o.hair) : pick(HAIRS, 3), iAcc: o.acc ? lin(o.acc) : pick(ACCS, 4) }; for (const k in s) { cols[k].setXYZ(i, ...s[k]); cols[k].needsUpdate = true; } },
+    dress(i, o = {}) { const pick = (a, k) => lin(a[(i * 7 + k * 5) % a.length]); const s = { iTop: o.top ? lin(o.top) : pick(TOPS, 0), iLow: o.low ? lin(o.low) : pick(LOWS, 1), iSkin: o.skin ? lin(o.skin) : pick(SKINS, 2), iHair: o.hair ? lin(o.hair) : pick(HAIRS, 3), iAcc: o.acc ? lin(o.acc) : pick(ACCS, 4) }; wear[i] = s; last.fill(-1); },
     begin() { n = 0; },
     /** m: where the figure stands; pose: { bone: [x, y, z] turns, y: hip lift } */
     put(id, m, pose) {
-      if (n >= max) return; rows.setX(n, n); if (rows.array[n] !== id || this._last?.[n] !== id) { (this._last ||= [])[n] = id; }
+      if (n >= max) return; if (last[n] !== id) { last[n] = id; const s = wear[id]; for (const k in s) { cols[k].setXYZ(n, ...s[k]); cols[k].needsUpdate = true; } }          // clothes follow the person, not the slot
       root.copy(m); const row = n * 120;
       for (let b = 0; b < 10; b++) {
         const j = J[b], a = pose[b], P = b ? M[j.p] : root; M[b].copy(P);

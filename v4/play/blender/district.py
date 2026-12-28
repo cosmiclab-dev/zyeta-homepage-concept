@@ -76,7 +76,27 @@ def glow(o, day, night):
 def flat(col, x0, x1, y0, y1, z, mat=PAVING):
     bm = bmesh.new()
     bm.faces.new([bm.verts.new(q) for q in ((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z))])
-    return obj(bm, col, mat)
+    return K.piece(bm, col, mat, None, 30)      # keeps the way it faces: light is baked on the front only
+
+
+def part_box(col, x, y, z, w, d, h, mat, mx, sides='ftlr', rz=0.):
+    """a box with only the faces that can be seen: f front, k back, t top, l left, r right"""
+    a, b, c = w / 2, d / 2, h
+    F = dict(f=((-a, -b, 0), (a, -b, 0), (a, -b, c), (-a, -b, c)), k=((a, b, 0), (-a, b, 0), (-a, b, c), (a, b, c)), t=((-a, -b, c), (a, -b, c), (a, b, c), (-a, b, c)),
+             l=((-a, b, 0), (-a, -b, 0), (-a, -b, c), (-a, b, c)), r=((a, -b, 0), (a, b, 0), (a, b, c), (a, -b, c)))
+    bm = bmesh.new()
+    for s in sides:
+        bm.faces.new([bm.verts.new(q) for q in F[s]])
+    return K.piece(bm, col, mat, mx @ T(x, y, z, rz=rz), 20)
+
+
+def bar(col, x, y, z, h, r, P):
+    """a thin upright with three sides and no ends"""
+    bm = bmesh.new()
+    v = [[bm.verts.new((r * math.cos(t), r * math.sin(t), q)) for t in (-1.571, .524, 2.618)] for q in (0, h)]
+    for i in range(3):
+        bm.faces.new((v[0][i], v[0][(i + 1) % 3], v[1][(i + 1) % 3], v[1][i]))
+    return K.piece(bm, col, METAL, P @ T(x, y, z), 180)
 
 
 # ------------------------------------------------------------------ streets
@@ -96,7 +116,7 @@ def island(x0, x1, y0, y1, col='#A79C8D', mat=PAVING, r=2.2):
             m = (p + q) / 2
             d = q - p
             run += 1
-            box('#D9D3C6' if run % 2 else '#33343A', m.x, m.y, 0, d.length * .985, .16, KERB + .015, .0, CONCRETE, rz=math.atan2(d.y, d.x))
+            part_box('#D9D3C6' if run % 2 else '#33343A', m.x, m.y, 0, d.length * .985, .16, KERB + .015, CONCRETE, T(), 'fkt', math.atan2(d.y, d.x))
     COL['boxes'].append([round(v, 3) for v in ((x0 + x1) / 2, KERB / 2, -(y0 + y1) / 2, (x1 - x0) / 2, KERB / 2, (y1 - y0) / 2, 0)])
 
 
@@ -146,7 +166,7 @@ def puddle(x, y, r, s=1.6, turn=0.):
     pts = rounded([(math.cos(i / 9 * math.tau) * r * s * o[i], math.sin(i / 9 * math.tau) * r * o[i]) for i in range(9)], r * .5, 4)
     bm = bmesh.new()
     bm.faces.new([bm.verts.new((a, b, 0)) for a, b in pts])
-    obj(bm, '#4A4742', WATER, T(x, y, .008, rz=turn))
+    K.piece(bm, '#4A4742', WATER, T(x, y, .008, rz=turn), 30)
     PLACE.setdefault('_puddle', []).append([x, -y, r * s, r])
 
 
@@ -154,7 +174,7 @@ def streets():
     bm = bmesh.new()                                         # the road, in 4 m squares: covered squares are dropped later
     bmesh.ops.create_grid(bm, x_segments=46, y_segments=37, size=1)
     bmesh.ops.scale(bm, vec=(92, 74, 1), verts=bm.verts)
-    obj(bm, '#4A4A4F', ASPHALT, T(0, 8, 0))
+    K.piece(bm, '#4A4A4F', ASPHALT, T(0, 8, 0), 30)
     isl = [(-50.5, 39, 4.5, 50.5), (3, 39, -41, -4.5), (51, 70, 4.5, 50.5), (51, 70, -41, -4.5), (-78, -59.5, 4.5, 50.5), (-78, -59.5, -41, -4.5), (-92, 92, 59.5, 82), (-92, 92, -66, -49)]
     for a in isl:
         island(*a)
@@ -196,10 +216,10 @@ def railing(P, w, d, z, col='#33383B'):
     """balcony rail on three sides, in front of the wall"""
     n = max(3, int(w / .16))
     for i in range(n + 1):
-        box(col, -w / 2 + w * i / n, -d, z, .014, .014, .92, 0, METAL, P)
+        bar(col, -w / 2 + w * i / n, -d, z, .92, .010, P)
     for s in (-1, 1):
         for j in range(1, max(2, int(d / .16))):
-            box(col, s * w / 2, -j * .16, z, .014, .014, .92, 0, METAL, P)
+            bar(col, s * w / 2, -j * .16, z, .92, .010, P)
         box(col, s * w / 2, -d / 2, z + .92, .03, d, .03, 0, METAL, P)
     box(col, 0, -d, z + .92, w + .03, .03, .03, 0, METAL, P)
 
@@ -223,7 +243,7 @@ def window(P, x, y, z, w, h, trim, style, k=1.):
 GOODS = ['#C8371F', '#E9A62B', '#2F7A45', '#1F4E79', '#E8D9B8', '#7A2F5B', '#D96C2C', '#5FA39A']
 
 
-def shop(P, x, w, h, name, depth=2.2):
+def shop(P, x, w, h, name, depth=2.2, full=True):
     """an open shopfront with shelves, a shutter that rolls up when the street wakes, and a painted sign"""
     e = R.random()
     quad('#D9C6A4', w, h, P @ T(x, depth, 0), PLASTER)
@@ -231,14 +251,14 @@ def shop(P, x, w, h, name, depth=2.2):
         quad('#C9B591', depth, h, P @ T(x + s * w / 2, depth / 2, 0, rz=s * math.pi / 2), PLASTER)
     flat_in(P, '#8A7B6A', x, depth / 2, .02, w, depth)
     flat_in(P, '#E9DCC0', x, depth / 2, h, w, depth, -1)
-    glow(box('#FFE2AE', x, depth * .5, h - .07, w * .5, .12, .05, 0, NEON, P, extra=.5), 14, .0)
+    glow(box('#FFE2AE', x, depth * .45, h - .05, w * .72, .9, .04, 0, NEON, P, extra=.5), 4.2, .0)
     for j in range(3):                                      # stocked shelves
         z = .75 + j * .62
         box('#8A5E3A', x, depth - .2, z, w - .3, .36, .03, 0, WOOD, P)
         q = -w / 2 + .25
         while q < w / 2 - .3:
-            b = R.uniform(.12, .34)
-            box(R.choice(GOODS), x + q + b / 2, depth - .2, z + .03, b * .92, .25, R.uniform(.18, .46), 0 * R.random(), PLASTIC, P)
+            b = R.uniform(.12, .34) * (1 if full else 1.7)
+            part_box(R.choice(GOODS), x + q + b / 2, depth - .2, z + .03, b * .92, .25, R.uniform(.18, .46), PLASTIC, P, 'ftlr' if full else 'ft')
             q += b + (.0 if R.random() < .8 else .2)
     box(R.choice(['#7A5236', '#A8A198', '#3F5A60']), x - w * .12, .75, .0, w * .62, .55, .92, .02, WOOD, P)
     for i in range(4):
@@ -274,7 +294,7 @@ def flat_in(P, col, x, y, z, w, d, up=1, mat=CONCRETE):
     q = [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]
     v = [bm.verts.new((x + a, y + b, z)) for a, b in q]
     bm.faces.new(v if up > 0 else v[::-1])
-    return obj(bm, col, mat, P)
+    return K.piece(bm, col, mat, P, 30)
 
 
 def building(x, y, turn, w, d, floors, shops=(), wall=None, trim=None, balcony=None, detail=2):
@@ -297,7 +317,7 @@ def building(x, y, turn, w, d, floors, shops=(), wall=None, trim=None, balcony=N
         for i, s in enumerate(shops):
             lo = -w / 2 + bw * i + (.30 if i == 0 else .15)
             hi = -w / 2 + bw * (i + 1) - (.30 if i == n - 1 else .15)
-            shop(P, (lo + hi) / 2, hi - lo, 2.5, s, dep)
+            shop(P, (lo + hi) / 2, hi - lo, 2.5, s, dep, detail > 1)
         box(wall, 0, dep / 2, 2.5, w, dep, G - 2.5, 0, PLASTER, P)
         box(wall, 0, d / 2, G, w, d, H - G, 0, PLASTER, P)
     else:
@@ -361,7 +381,7 @@ def building(x, y, turn, w, d, floors, shops=(), wall=None, trim=None, balcony=N
         for b in (-1, 1):
             box('#8E8A84', tx + a * .45, ty + b * .45, H, .12, .12, 1.0, 0, CONCRETE, P)
     box('#9A958C', tx, ty, H + 1., 1.35, 1.35, .1, 0, CONCRETE, P)
-    lathe('#1D1E20', [(0, 0), (.58, 0), (.60, .05), (.60, .32), (.62, .34), (.60, .37), (.60, .70), (.62, .72), (.60, .75), (.60, 1.0), (.50, 1.16), (.2, 1.22), (.2, 1.30), (0, 1.30)], 22, PLASTIC, mx=P @ T(tx, ty, H + 1.1))
+    lathe('#1D1E20', [(.58, 0), (.60, .05), (.60, .50), (.625, .52), (.60, .55), (.60, 1.0), (.50, 1.16), (.2, 1.22), (.2, 1.30), (0, 1.30)], 14, PLASTIC, mx=P @ T(tx, ty, H + 1.1))
     if R.random() < .6:
         lathe('#C9CCCE', [(0, 0), (.2, .02), (.38, .10), (.42, .14)], 16, METAL, mx=P @ T(w * .35, .7, H + 1.1, rx=.9, rz=.6))
         tube('#6B6E70', [P @ Vector((w * .35, .8, H + .5)), P @ Vector((w * .35, .8, H + 1.15))], .02, 5, 1)
@@ -480,7 +500,7 @@ def office():
     beds = [(3.4, 11.4, 12.4, 1.3), (-9.6, 1.0, 1.9, 1.3), (9.3, 1.3, 2.2, 1.6)]
     for x, y, bw, bd in beds:
         box('#1D2022', x, y, 0, bw, bd, .52, .02, PAINT, P)
-        glow(box('#FFC98A', x, y - bd / 2 - .012, .015, bw - .1, .02, .03, 0, NEON, P, extra=.7), 3, 8)
+        glow(box('#FFC98A', x, y - bd / 2 - .012, .015, bw - .1, .02, .03, 0, NEON, P, extra=.7), 1.5, 2.5)
         flat_in(P, '#3A2C22', x, y, .50, bw - .1, bd - .1, 1, EARTH)
         solid_in(P, x, y, bw, bd, .5)
         for i in range(int(bw * bd * 2.6)):
@@ -491,17 +511,17 @@ def office():
         y = 9.9 - i * .52
         r = 1.45
         pts = [(9.1 - r, y, .02), (9.1 - r, y, 2.0)] + [(9.1 + r * math.cos(a), y, 2.0 + r * math.sin(a)) for a in [math.pi - math.pi * j / 12 for j in range(1, 12)]] + [(9.1 + r, y, 2.0), (9.1 + r, y, .02)]
-        glow(tube('#E9FFF2', [P @ Vector(p) for p in pts], .028, 6, 1, NEON, extra=.95), 5, 9)
+        glow(tube('#E9FFF2', [P @ Vector(p) for p in pts], .028, 6, 1, NEON, extra=.95), 1.5, 2.5)
         q = [(a + (.10 if a > 9.1 else -.10 if a < 9.1 else 0), b, c + (.06 if c > 2 else 0)) for a, b, c in pts]
         tube('#1C5A3E', [P @ Vector((a, b + .2, c)) for a, b, c in q], .09, 6, 1, PAINT)
     # ceiling: linear lights, ducts, a red sprinkler pipe, two neon loops
     for i in range(6):
         o = box('#FFF7EA', -8.5 + i * 3.4, 4.5 + (i % 2) * 3.2, OH - .55, .09, 3.2, .05, 0, NEON, P, extra=1)
-        glow(o, 22, 26)
+        glow(o, 2.5, 2.5)
     tube('#3A3D40', [P @ Vector((-w2 + .4, 2.2, OH - .45)), P @ Vector((w2 - .4, 2.2, OH - .45))], .24, 14, 1, METAL)
     tube('#A3221C', [P @ Vector((-w2 + .4, 3.1, OH - .16)), P @ Vector((w2 - .4, 3.1, OH - .16))], .035, 6, 1, PAINT)
     for c, pts in (('#35F08A', [(-8.5, 4.2), (-3.5, 2.9), (.5, 3.6), (1.2, 5.4), (-2, 6.0), (-6.5, 5.6), (-9, 5.2)]), ('#FF8A2B', [(9.6, 5.8), (6, 4.6), (3.2, 5.3), (2.4, 7.4), (5.4, 8.2), (9.6, 7.7)])):
-        glow(tube(c, [P @ Vector((a, b, OH - 1.15 + .12 * math.sin(a))) for a, b in pts], .04, 8, 6, NEON, extra=.9), 7, 11)
+        glow(tube(c, [P @ Vector((a, b, OH - 1.15 + .12 * math.sin(a))) for a, b in pts], .04, 8, 6, NEON, extra=.9), 2, 3)
         for a, b in pts[::2]:
             tube('#101112', [P @ Vector((a, b, OH - 1.1)), P @ Vector((a, b, OH))], .006, 4, 1)
     # plaza
@@ -720,7 +740,7 @@ def city():
         put('lamp', x, y, KERB, t)
         COL['cyls'].append([x, 1.5, -y, .1, 1.5])
         LAMPS.append((x, y, t))
-    for x, y, t in ((-42.6, 3.7, .3), (-41.6, 3.7, .25), (-40.6, 3.7, .35), (14.2, 3.7, .3), (15.2, 3.7, .22), (24.6, -3.7, 2.8), (25.6, -3.7, 2.9), (9.6, -41.7, .3), (10.6, -41.7, .4), (-51.6, 24, 1.8), (-51.6, 25, 1.9), (49.4, 28, -1.2)):
+    for x, y, t in ((-42.6, 3.7, .3), (-41.6, 3.7, .25), (-40.6, 3.7, .35), (14.2, 3.7, .3), (15.2, 3.7, .22), (10.4, -3.7, 2.8), (11.4, -3.7, 2.9), (9.6, -41.7, .3), (10.6, -41.7, .4), (-51.6, 24, 1.8), (-51.6, 25, 1.9), (49.4, 28, -1.2)):
         put('scooter', x, y, 0, t)
         solid(x, y, .5, 1.6, 1.0, 0, t)
     for x, y, t in ((-33.5, 3.55, math.pi / 2), (31.8, 3.55, math.pi / 2), (4.7, -3.55, -math.pi / 2), (-58.3, -30, math.pi)):
@@ -963,7 +983,7 @@ def bake(state, size, spp):
     lo, hi = {'awake': ((1.0, .80, .60, 1), (.30, .52, .95, 1)), 'cloudy': ((.72, .77, .84, 1), (.92, .96, 1.0, 1)), 'asleep': ((.30, .32, .48, 1), (.08, .13, .32, 1)), 'night': ((.16, .15, .22, 1), (.035, .055, .14, 1))}[state]
     ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = lo, hi
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = .0, .55
-    bg.inputs[1].default_value = dict(awake=.85, cloudy=.95, asleep=.62, night=.55)[state]
+    bg.inputs[1].default_value = dict(awake=1.12, cloudy=.95, asleep=.62, night=.55)[state]
     if state == 'awake':
         q = bpy.data.lights.new('sun', 'SUN'); q.energy = 5.2; q.color = (1, .80, .56); q.angle = .02
         o = bpy.data.objects.new('sun', q); o.rotation_euler = SUN.to_track_quat('Z', 'Y').to_euler(); bpy.context.collection.objects.link(o)
@@ -974,9 +994,9 @@ def bake(state, size, spp):
             q = bpy.data.lights.new('lamp', 'SPOT'); q.energy = 420; q.color = (1, .62, .28); q.spot_size = 2.4; q.spot_blend = .8; q.shadow_soft_size = .12
             o = bpy.data.objects.new('lamp', q); o.location = Vector((x, y, 5.85)) + Matrix.Rotation(t, 3, 'Z') @ Vector((0, -1.47, 0)); bpy.context.collection.objects.link(o)
     for x in (-6, 0, 6):                                      # the office is lit inside at all hours
-        q = bpy.data.lights.new('room', 'AREA'); q.shape = 'RECTANGLE'; q.size, q.size_y = 5, 8; q.energy = 330 if day else 300; q.color = (1, .92, .80)
+        q = bpy.data.lights.new('room', 'AREA'); q.shape = 'RECTANGLE'; q.size, q.size_y = 5.5, 9; q.energy = 950 if day else 620; q.color = (1, .92, .80)
         o = bpy.data.objects.new('room', q); o.location = (OX + x, OY + 6.5, KERB + 5.1); bpy.context.collection.objects.link(o)
-    sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.use_adaptive_sampling = False; sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 3; sc.cycles.sample_clamp_indirect = 4
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.use_adaptive_sampling = False; sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 4; sc.cycles.sample_clamp_indirect = 4
     img = bpy.data.images.new('lm', size, size, alpha=True, float_buffer=True); img.generated_color = (0, 0, 0, 0)
     nt = bpy.data.materials['city'].node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = img; nt.nodes.active = t
     c = bpy.data.objects['city']; bpy.ops.object.select_all(action='DESELECT'); c.select_set(True); bpy.context.view_layer.objects.active = c
