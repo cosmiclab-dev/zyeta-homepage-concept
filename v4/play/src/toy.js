@@ -23,7 +23,7 @@ export function buildSlide(w) {
   const CLIMB = [local(-10.3, 7.2, 0), local(-10.2, 9.5, 0), local(-9.7, 9.5, .22), local(-6.5, 9.5, 3.36), local(-5.85, 9.7, 3.38)];
   s.rings = mesh; s.camera = (port) => {
     const f = s.mode === 'climb' ? 0 : s.mode === 'ride' ? sm(s.s / L) * .5 : s.mode === 'fly' || s.mode === 'land' ? 1 : .15;
-    const q = s.where(), lx = clamp(q.x - ox, -9.8, 9), ly = clamp(q.y - oy, 0, 4), fl = f === 1 ? 1 : 0, eye = port ? local(1.0 + fl * 2.6, .2 - fl * 1.6, 2.6) : local(1.7 + fl * 3.6, 1.1 - fl * 1.4, 2.5 - fl * .4), look = local(mix(lx, -2.4, .30) + fl * 1.4, 8.0, mix(ly, 1.5, .35) + .25); return { eye, look, fov: port ? 66 : 54 };
+    const q = s.where(), lx = clamp(q.x - ox, -9.8, 9), ly = clamp(q.y - oy, 0, 4), fl = f === 1 ? 1 : 0, eye = port ? local(-.6 + fl * 4.0, 1.6 - fl * 3.0, 2.6) : local(-.2 + fl * 5.0, 2.5 - fl * 2.6, 2.5 - fl * .4), look = local(mix(lx, -2.4, .30) + fl * 1.4, 8.0, mix(ly, 1.5, .35) + .25); return { eye, look, fov: port ? 66 : 54 };
   };
   s.enter = (hip) => { s.hip = hip; s.mode = 'climb'; s.t = 0; s.got = [0, 0, 0]; s.goes = 0; s.hold = false; mesh.forEach((m, i) => { m.geometry = dull[i]; }); };
   s.again = () => { s.mode = 'climb'; s.t = .5; s.hold = false; };

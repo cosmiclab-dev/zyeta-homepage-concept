@@ -176,7 +176,7 @@ void main(){
   else if (k == 2) { c *= .88 + .18 * texture2D(uDetail, (vP.xz + vP.yy) * 2.).b; c *= .9 + .2 * d1.g; }
   else if (k == 3) { spec = .25; rough = .4; c *= .85 + .3 * d1.g; }
   else if (k == 5 || k == 15) { c *= .9 + .2 * d1.g; }
-  float s = 1.; if (uShadowOn > .5) { s = shade(vP + N * .03, .0010); vec3 am = mix(uAmbLo, uAmbHi, .6) * mix(.66, .40, uNight); b = mix(min(b, am * max(.4, N.y * .4 + .6)), b, s); a *= mix(.72, 1., s); }
+  float s = 1.; if (uShadowOn > .5) { s = shade(vP + N * .06, .0016); vec3 am = mix(uAmbLo, uAmbHi, .6) * mix(.66, .40, uNight); b = mix(min(b, am * max(.4, N.y * .4 + .6)), b, s); a *= mix(.72, 1., s); }
   vec3 lm = mix(a, b, w); vec3 o = c * lm; float nv = clamp(dot(N, V), 0., 1.); vec3 R = reflect(-V, N); float open = clamp(dot(lm, vec3(.4)) * 1.4, 0., 1.);
   if (k == 18) {                                                        // windows: some lit, all reflecting
     float seed = vM.y; float on = step(.42, fract(seed * 7.31)), wake2 = smoothstep(.0, .6, w - fract(seed * 3.7) * .4); vec3 room = mix(vec3(1., .66, .34), vec3(1., .84, .62), fract(seed * 13.)) * (.30 + .5 * fract(seed * 5.)); float cur = step(fract(seed * 17.), .5) * smoothstep(.2, .8, texture2D(uDetail, vec2((vP.x + vP.z) * .9, .2)).g);

@@ -247,11 +247,9 @@ def shop(P, x, w, h, name, depth=2.2, full=True):
     """an open shopfront with shelves, a shutter that rolls up when the street wakes, and a painted sign"""
     e = R.random()
     quad('#D9C6A4', w, h, P @ T(x, depth, 0), PLASTER)
-    for s in (-1, 1):
-        quad('#C9B591', depth, h, P @ T(x + s * w / 2, depth / 2, 0, rz=s * math.pi / 2), PLASTER)
     flat_in(P, '#8A7B6A', x, depth / 2, .02, w, depth)
     flat_in(P, '#E9DCC0', x, depth / 2, h, w, depth, -1)
-    glow(box('#FFE2AE', x, depth * .45, h - .05, w * .72, .9, .04, 0, NEON, P, extra=.5), 4.2, .0)
+    glow(box('#FFE2AE', x, depth * .45, h - .05, w * .72, .9, .04, 0, NEON, P, extra=.5), 6.5, .0)
     for j in range(3):                                      # stocked shelves
         z = .75 + j * .62
         box('#8A5E3A', x, depth - .2, z, w - .3, .36, .03, 0, WOOD, P)
@@ -553,7 +551,7 @@ def metro():
 
 def park():
     # paths of packed earth, a low wall with three openings, a ramp and two mounds
-    for a in ((-24, -16, -41, -4.5), (-50, -3, -25.5, -20.5)):
+    for a in ((-24, -16, -40.6, -4.9), (-50, -24, -25.5, -20.5), (-16, -3.4, -25.5, -20.5)):      # laid side by side: overlapping pieces would shade each other
         flat('#A98A62', *a, KERB + .004, EARTH)
     W = '#C9B79A'
     for x0, x1, y in ((-49.4, -26, -5.6), (-14, -4, -5.6), (-49.4, -26, -39.9), (-14, -4, -39.9)):
