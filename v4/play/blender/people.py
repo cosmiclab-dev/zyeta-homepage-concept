@@ -251,6 +251,10 @@ def ajji():
 
 def loft_y(rings, mat, n=14, col='#FFFFFF'):
     """rings along the body: (y, z, half width, half height)"""
+    if len(rings) > 4 and CUR != 'pigeon':                                   # round the outline between the rings given
+        q = K.smooth_path([Vector((y, z, a)) for y, z, a, b in rings], 3)
+        h = K.smooth_path([Vector((b, 0, 0)) for y, z, a, b in rings], 3)
+        rings = [(p.x, p.y, max(.004, p.z), max(.004, k.x)) for p, k in zip(q, h)]
     bm = bmesh.new()
     R = [[bm.verts.new((a * math.cos(math.tau * i / n), y, z + b * math.sin(math.tau * i / n))) for i in range(n)] for y, z, a, b in rings]
     for p, q in zip(R, R[1:]):
@@ -281,7 +285,7 @@ def dog():
         tag(K.ball('#14100E', a * .036, -.462, .716, .009, sub=1), HEAD)
         tag(K.prism('#FFFFFF', [(-.024, 0), (.026, 0), (a * .012, .075)], .012, .004, SKIN, K.T(a * .042, -.375, .745, ry=a * .5), axis='Y'), HEAD, ACC)
     JOINTS['dog'][HEAD] = [PEL, 0, -.33, .64]
-    tag(limb([(0, .29, .53, .022), (0, .37, .62, .020), (0, .36, .72, .016), (0, .29, .76, .010)], SKIN, 7), PEL, ACC)
+    tag(limb([(0, .29, .53, .022), (0, .37, .62, .020), (0, .385, .68, .018), (0, .36, .73, .015), (0, .32, .765, .012), (0, .28, .77, .008)], SKIN, 7), PEL, ACC)
     four_legs(-.19, .20, .42, .026, .055)
     return finish()
 

@@ -20,9 +20,9 @@ export function crowd(geo, joints, max) {
   return {
     mesh, joints: J, max,
     dress(i, o = {}) { const pick = (a, k) => lin(a[(i * 7 + k * 5) % a.length]); const s = { iTop: o.top ? lin(o.top) : pick(TOPS, 0), iLow: o.low ? lin(o.low) : pick(LOWS, 1), iSkin: o.skin ? lin(o.skin) : pick(SKINS, 2), iHair: o.hair ? lin(o.hair) : pick(HAIRS, 3), iAcc: o.acc ? lin(o.acc) : pick(ACCS, 4) }; wear[i] = s; last.fill(-1); },
-    begin() { n = 0; },
+    begin() { n = 0; mesh.userData.near = 0; },
     /** m: where the figure stands; pose: { bone: [x, y, z] turns, y: hip lift } */
-    put(id, m, pose) {
+    put(id, m, pose, near = true) {
       if (n >= max) return; if (last[n] !== id) { last[n] = id; const s = wear[id]; for (const k in s) { cols[k].setXYZ(n, ...s[k]); cols[k].needsUpdate = true; } }          // clothes follow the person, not the slot
       root.copy(m); const row = n * 120;
       for (let b = 0; b < 10; b++) {
@@ -32,7 +32,7 @@ export function crowd(geo, joints, max) {
         const s = M[b].elements, o = row + b * 12;
         data[o] = s[0]; data[o + 1] = s[4]; data[o + 2] = s[8]; data[o + 3] = s[12]; data[o + 4] = s[1]; data[o + 5] = s[5]; data[o + 6] = s[9]; data[o + 7] = s[13]; data[o + 8] = s[2]; data[o + 9] = s[6]; data[o + 10] = s[10]; data[o + 11] = s[14];
       }
-      n++;
+      n++; if (near) mesh.userData.near = n;                        // whoever is close to the auto is put first, and only they cast moving shadows
     },
     end() { g.instanceCount = n; mesh.visible = n > 0; tex.needsUpdate = true; },
   };

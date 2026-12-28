@@ -6,13 +6,14 @@ import { splitGlass } from './load.js';
 export const PAINTS = { green: ['#12804A', '#F2B51D'], black: ['#1B1C20', '#F2B51D'], blue: ['#1F5FA8', '#F4EEE0'], red: ['#B5271E', '#F2B51D'], marigold: ['#E98A12', '#2B2A33'] };
 const lin = (h) => { const c = new THREE.Color(h); return new THREE.Vector3(c.r, c.g, c.b); };
 
-export function buildAuto(parts, ao, paint = 'green') {
+export function buildAuto(parts, ao, paint = 'green', shadowShape = null) {
   const uni = { ...U, uAO: { value: ao }, uPaint: { value: lin(PAINTS[paint][0]) }, uCanvas: { value: lin(PAINTS[paint][1]) }, uPaint0: { value: lin('#12804A') }, uCanvas0: { value: lin('#F2B51D') } };
   const solid = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: DYN_V, fragmentShader: DYN_F, side: THREE.DoubleSide });
   const glass = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: DYN_V, fragmentShader: DYN_GLASS_F, side: THREE.DoubleSide, transparent: true, depthWrite: false });
   const depth = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: DYN_V, fragmentShader: DEPTH_F, side: THREE.DoubleSide });
-  const mesh = (g, m = solid) => { const x = new THREE.Mesh(g, m); if (m === solid) { x.userData.depth = depth; x.layers.enable(1); } return x; };
+  const mesh = (g, m = solid) => { const x = new THREE.Mesh(g, m); if (m === solid && !shadowShape) { x.userData.depth = depth; x.layers.enable(1); } return x; };
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  if (shadowShape) { const s = new THREE.Mesh(shadowShape, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: DYN_V, fragmentShader: DEPTH_F, side: THREE.DoubleSide })); s.userData.depth = s.material; s.layers.set(1); body.add(s); }      // seen only by the sun
   const [bodySolid, bodyGlass] = splitGlass(parts.body.geometry, MAT.GLASS);
   body.add(mesh(bodySolid)); if (bodyGlass) { const g = mesh(bodyGlass, glass); g.renderOrder = 5; body.add(g); }
   // steering turns about the front axle, tilted back like the real steering head

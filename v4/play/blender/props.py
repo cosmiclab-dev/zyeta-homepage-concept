@@ -207,8 +207,8 @@ def crate():
             box('#8E673C', a * .28, b * .21, 0, .035, .035, .41, 0, WOOD)
     box(c, 0, 0, .02, .58, .44, .02, 0, WOOD)
     r = random.Random(3)
-    for i in range(24):
-        ball(r.choice(['#E98A1C', '#F2A52E', '#D9701A']), -.23 + (i % 6) * .092, -.15 + (i // 6) * .1, .35 + r.uniform(0, .05), .055, sub=1, mat=PLASTIC)
+    for i in range(15):
+        ball(r.choice(['#E98A1C', '#F2A52E', '#D9701A']), -.22 + (i % 5) * .11, -.12 + (i // 5) * .12, .345 + r.uniform(0, .04), .064, sub=1, mat=PLASTIC)
 
 
 def cone():

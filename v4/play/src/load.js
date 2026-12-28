@@ -35,6 +35,14 @@ export async function parts(url) {
 }
 export const tex = (url, { flip = false, aniso = 4, nearest = false } = {}) => tl.loadAsync(url).then((t) => { t.flipY = flip; t.colorSpace = THREE.NoColorSpace; t.anisotropy = aniso; if (nearest) t.minFilter = t.magFilter = THREE.NearestFilter; return t; });
 
+/** split a tile of city into what reads from afar and what only matters up close: goods, bars, brackets */
+export function splitFine(geo) {
+  const p = geo.attributes.position.array, ix = geo.index.array, L = [[], [], []];
+  for (let i = 0; i < ix.length; i += 3) { const u = ix[i] * 3, v = ix[i + 1] * 3, w = ix[i + 2] * 3, x1 = p[v] - p[u], y1 = p[v + 1] - p[u + 1], z1 = p[v + 2] - p[u + 2], x2 = p[w] - p[u], y2 = p[w + 1] - p[u + 1], z2 = p[w + 2] - p[u + 2], area = Math.hypot(y1 * z2 - z1 * y2, z1 * x2 - x1 * z2, x1 * y2 - y1 * x2) / 2; L[area < .11 ? 2 : area < .45 ? 1 : 0].push(ix[i], ix[i + 1], ix[i + 2]); }
+  const mk = (l) => { const g = new THREE.BufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(l); g.boundingSphere = geo.boundingSphere; return g; }; geo.computeBoundingSphere();
+  return L.map(mk);
+}
+
 /** pull the triangles of one material id out into their own geometry */
 export function splitGlass(geo, id) {
   const m = geo.attributes._mat, ix = geo.index.array, a = [], b = [];

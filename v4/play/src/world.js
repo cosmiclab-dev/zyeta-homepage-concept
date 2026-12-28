@@ -1,7 +1,7 @@
 // Everything you see: the city, its props, people, traffic, the light and the camera's picture.
 import * as THREE from 'three';
 import { U, initDetail, CITY_V, CITY_F, PROP_V, PROP_F, LITE_V, LITE_F, SHUT_V, SHUT_F, DEPTH_F, SKY_V, SKY_F, PUFF_V, PUFF_F, SKID_V, SKID_F, COMMON } from './shaders.js';
-import { parts, tex } from './load.js';
+import { parts, tex, splitFine } from './load.js';
 import { sunShadow } from './shadow.js';
 import { crowd } from './people.js';
 import { buildAuto, PAINTS } from './auto.js';
@@ -26,7 +26,8 @@ export async function buildWorld(canvas, { base, low, look = 'live', onProgress 
   /* sky, city, shutters */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ uniforms: U, vertexShader: SKY_V, fragmentShader: SKY_F, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth })); sky.frustumCulled = false; sky.renderOrder = 1; scene.add(sky);
   const cityM = new THREE.ShaderMaterial({ uniforms: { ...U, uAsleep: { value: asleep }, uAwake: { value: awake }, uAtlas: { value: atlas } }, vertexShader: CITY_V, fragmentShader: CITY_F, side: THREE.DoubleSide });
-  for (const k in city) { const m = new THREE.Mesh(city[k].geometry, cityM); m.matrixAutoUpdate = false; scene.add(m); }
+  const fine = []; for (const k in city) splitFine(city[k].geometry).forEach((g, i) => { if (!g.index.count) return; const m = new THREE.Mesh(g, cityM); m.matrixAutoUpdate = false; scene.add(m); if (i) { m.userData.far = [0, low ? 50 : 78, low ? 28 : 46][i]; g.computeBoundingBox(); fine.push(m); } });
+  const closeUp = () => { for (const m of fine) m.visible = m.geometry.boundingBox.distanceToPoint(cam.position) < m.userData.far; for (const c of crowns) c.m.geometry = c.m.boundingSphere.distanceToPoint(cam.position) > (low ? 26 : 42) ? c.thin : c.full; };
   const sh = new THREE.Mesh(shut.shutters.geometry, new THREE.ShaderMaterial({ uniforms: U, vertexShader: SHUT_V, fragmentShader: SHUT_F, side: THREE.DoubleSide })); sh.matrixAutoUpdate = false; scene.add(sh);
 
   /* props that stand still */
@@ -37,10 +38,10 @@ export async function buildWorld(canvas, { base, low, look = 'live', onProgress 
     const cells = {}; list.forEach((a) => { const k = tile ? `${Math.floor(a[0] / tile)},${Math.floor(a[2] / tile)}` : '0'; (cells[k] ||= []).push(a); });
     return Object.values(cells).map((l) => { const im = new THREE.InstancedMesh(geo, m, l.length); l.forEach((a, i) => im.setMatrixAt(i, mat(...a))); im.computeBoundingSphere(); im.matrixAutoUpdate = false; scene.add(im); return im; });
   };
-  const half = (g, k) => { const c = g.clone(); c.setDrawRange(0, Math.floor(g.index.count * k / 6) * 6); return c; };
-  for (const n of ['rain', 'pink', 'palm']) { many(props[n].geometry, data.place[n]); many(low && n !== 'palm' ? half(props[`${n}_leaf`].geometry, .55) : props[`${n}_leaf`].geometry, data.place[n], propM, 60); }
-  many(props.shrub_leaf.geometry, low ? data.place.shrub.filter((_, i) => i % 2 === 0) : data.place.shrub, propM, 40);
-  for (const n of ['lamp', 'scooter', 'drum', 'stool', 'bench', 'barricade', 'bollard', 'cart', 'wicket']) if (data.place[n]) many(props[n].geometry, data.place[n]);
+  const crowns = [], half = (g, k) => { const c = g.clone(); c.setDrawRange(0, Math.floor(g.index.count * k / 6) * 6); return c; };
+  for (const n of ['rain', 'pink', 'palm']) { many(props[n].geometry, data.place[n]); const g = props[`${n}_leaf`].geometry, full = low && n !== 'palm' ? half(g, .55) : g, thin = half(g, low ? .3 : .5); many(full, data.place[n], propM, 24).forEach((m) => crowns.push({ m, full, thin })); }
+  many(props.shrub_leaf.geometry, low ? data.place.shrub.filter((_, i) => i % 2 === 0) : data.place.shrub, propM, 26).forEach((m) => crowns.push({ m, full: props.shrub_leaf.geometry, thin: half(props.shrub_leaf.geometry, .4) }));
+  for (const n of ['lamp', 'scooter', 'drum', 'stool', 'bench', 'barricade', 'bollard', 'cart', 'wicket']) if (data.place[n]) many(props[n].geometry, data.place[n], propM, 46);
 
   /* autos parked and passing */
   const paints = ['green', 'green', 'black', 'green', 'blue', 'green', 'black'], nT = low ? 2 : 3, liteN = data.place.auto.length + nT;
@@ -52,7 +53,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', onProgress 
   const loose = {}; for (const n of ['crate', 'cone', 'basket']) { const im = many(props[n].geometry, data.place[`_${n}`])[0]; im.frustumCulled = false; im.userData.depth = propD; im.layers.enable(1); loose[n] = im; }
   const train = new THREE.InstancedMesh(props.train.geometry, propM, 3); train.frustumCulled = false; scene.add(train); train.visible = false;
 
-  const auto = buildAuto(autoG, autoAO); scene.add(auto.root);
+  const auto = buildAuto(autoG, autoAO, 'green', lite.lite.geometry); scene.add(auto.root);
   const people = {}; const cap = { man: low ? 14 : 30, woman: low ? 14 : 30, ajji: 3, dog: 2, cow: 1, pigeon: low ? 18 : 34 };
   for (const k in cap) { people[k] = crowd(folk[k].geometry, joints[k], cap[k]); scene.add(people[k].mesh); }
 
@@ -85,6 +86,6 @@ export async function buildWorld(canvas, { base, low, look = 'live', onProgress 
     THREE, scene, cam, renderer, data, auto, people, loose, train, liteM, nT, parked: data.place.auto.length, ring, ringN, arrow, puff, stepPuffs, skid, mat, resize, low, U,
     setWeather, get wx() { return wx; },
     get size() { return [w, h]; }, get dpr() { return dpr; }, quality(d) { d = Math.min(Math.max(d, low ? .8 : .75), Math.min(devicePixelRatio, low ? 1.6 : 2)); if (Math.abs(d - dpr) > .04) { dpr = d; resize(); } },
-    render(focus) { renderer.info.reset(); scene.updateMatrixWorld(); shadow.render(focus); renderer.render(scene, cam); },
+    render(focus) { renderer.info.reset(); closeUp(); for (const n in loose) loose[n].userData.depth = data.place[`_${n}`].some((a) => Math.hypot(a[0] - focus.x, a[2] - focus.z) < 22) ? propD : null; { let near = false; for (let i = 0; i < liteN; i++) { liteM.getMatrixAt(i, M); if (Math.hypot(M.elements[12] - focus.x, M.elements[14] - focus.z) < 17) near = true; } liteM.userData.depth = near ? propD : null; } scene.updateMatrixWorld(); shadow.render(focus); renderer.render(scene, cam); },
   };
 }
