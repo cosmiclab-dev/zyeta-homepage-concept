@@ -109,7 +109,7 @@ vec3 lit(vec3 col, float id, float extra, vec3 P, vec3 Lp, vec3 Ln, vec3 N, vec3
   else if (k == 17) { rough = .5; }
   else { col *= .86 + .25 * d.g; rough = .85; }
   vec4 pr = texture2D(uProbe, (at - uProbeBox.xy) / uProbeBox.zw);                                                       // r sun reaches here, g open sky
-  float sun = pr.r * w * shade(P + N * .02, .0012), open = mix(.45, 1., pr.g);
+  float sun = pr.r * w * shade(P + N * .04, .0014), open = mix(.45, 1., pr.g);
   float nl = dot(N, uSun), dif = max(nl, 0.), nv = clamp(dot(N, V), .001, 1.);
   if (k == 13) dif = max(nl * .7 + .3, 0.) + .55 * pow(max(dot(V, -uSun), 0.), 3.);                                      // leaves let light through
   if (k == 2) dif = max(dif, .34 * max(-nl, 0.) + .16);
