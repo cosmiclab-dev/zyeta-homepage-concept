@@ -8,6 +8,8 @@ The city starts half asleep. You drive an auto-rickshaw. Each person you bring t
 There is no timer, score, damage or way to lose. The city keeps your progress for you.
 
 ## One loop, about four minutes
+After the first passenger, others wait around every woken district. Each trip earns the auto something small, such as a new horn tune.
+
 1. **Notice.** Someone at the kerb waves. A marigold ring marks the road beside them.
 2. **Pick up.** Roll into the ring and slow down. They climb in on their own.
 3. **Ride.** A small arrow on the auto's roof turns towards the office. Take any road. Puddles, ramps and pigeons are on the way.
@@ -33,6 +35,17 @@ One city in two halves, about 700 metres end to end. You can see the next place 
 **The building site** stands beside the garage. Each passenger moves it one stage on: strategy and space planning, design, MEP and networking, build, furniture, commissioning, handover. Five offices, the highway crossing and your own plot make seven.
 
 The highway opens when two Bengaluru districts are awake. The menu can take you anywhere at any time.
+
+**Every office Zyeta has delivered.** zyeta.com lists 23 projects. These five come first because their photographs and facts are already checked. The others join as districts or single buildings once theirs are, in the same way. Clients whom Zyeta does not name stay unnamed here too.
+
+## The sky is real
+The city shares its sky with the real place. If it is raining in Bengaluru now, it rains in the game. At night the lamps are on and the shops glow.
+- The time and the sun's height are worked out in the browser. Cloud and rain come from Open-Meteo.
+- The city still starts asleep, at any hour. Waking it brings whatever the real sky holds: sun, cloud, rain or a lit-up night.
+- Hyderabad gets its own weather when it is built.
+- If the service cannot be reached, the time of day still holds and the sky is clear.
+- The menu lets you choose a sky instead.
+- Shadows always fall from the same side, because that light is worked out ahead of time. Their warmth follows the sun.
 
 ## Driving
 The auto has one wheel in front and two behind, and it should feel like it.
@@ -74,7 +87,7 @@ Each uses one input: hold, or hold and drag. Nobody can fail. After three goes y
 Eight passengers, told apart by outline alone: a tall man with a cello case, a grandmother with a steel tiffin, a cricketer still in pads, and so on. None of them works for a real client and none has a surname. They lean with the bends, grip the rail over bumps and say one short line per ride.
 
 ## Things to find
-Nothing points at these: street cricket (stop, and you get to bowl), a chai stall, kites, a marigold cart, a cow that will not move, a metro train you can race, and rain that turns the road into a mirror. Each gives you a paint, a sticker or a horn tune.
+Nothing points at these: street cricket (stop, and you get to bowl), a chai stall, kites, a marigold cart, a cow that will not move, and a metro train you can race. Each gives you a paint, a sticker or a horn tune.
 
 ## The ending
 At the plot, the pieces you won stand on the kerb. Drag them into your building. It lights up, you drive to the door, and everyone you carried walks in. The board outside asks what kind of place you need. Your answers become the brief form.
@@ -86,7 +99,7 @@ You can open the brief form from the first second. Nobody has to finish the game
 
 ## Look
 Warm and hand-built, with real surfaces. Painted steel that reflects the sky. Rubber, canvas, plaster with stains under the sills, concrete, leaves you can count.
-- Two sets of light are worked out ahead of time in Blender: **asleep** (blue, before sunrise) and **awake** (low warm sun). Waking a district moves a line of sunlight outwards from the office, street by street.
+- Light is worked out ahead of time in Blender: **asleep** (blue, shutters down), then **sunny**, **cloudy** or **night**, whichever is true there now. Waking a district moves a line of light outwards from the office, street by street.
 - Moving things get true shadows and soft contact shade.
 - Haze gives distance. No plastic sheen, no black outlines, no attempt to pass for a photograph.
 - Colours: auto green and yellow, marigold, signal red, road-sign green. Type: Baloo 2 and Anek.
