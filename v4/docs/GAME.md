@@ -1,0 +1,120 @@
+# Worth the commute: the game
+
+Version 4, second edition. This replaces the fixed ride. Read it in five minutes.
+
+## The idea
+The city starts half asleep. You drive an auto-rickshaw. Each person you bring to a place worth coming to wakes a part of the city: sun reaches the street, shutters roll up, windows light, a new instrument joins the music.
+
+There is no timer, score, damage or way to lose. The city keeps your progress for you.
+
+## One loop, about four minutes
+1. **Notice.** Someone at the kerb waves. A marigold ring marks the road beside them.
+2. **Pick up.** Roll into the ring and slow down. They climb in on their own.
+3. **Ride.** A small arrow on the auto's roof turns towards the office. Take any road. Puddles, ramps and pigeons are on the way.
+4. **Drop.** Slow down at the office's ring. The passenger gets off and the camera follows them inside.
+5. **Play.** One toy, 30 to 60 seconds, taken from the real floor.
+6. **Look.** The real photographs of that project, with its facts and a link to its page.
+7. **Win.** You keep one piece of that office, and the district wakes up around you.
+
+## The map
+One city in two halves, about 700 metres end to end. You can see the next place from the last one.
+
+| District | Built around | What gives it away | Piece you win |
+|---|---|---|---|
+| **The garage**, Bengaluru | Zyeta's Bengaluru studio, Ashok Nagar | Start here. Paint, stickers and horn tunes | none |
+| **The playground quarter**, Bengaluru | 7-Eleven, the first | Metro overhead, a park, painted walls | The slide |
+| **The lake**, Bengaluru | LinkedIn | Pink trees, a jetty, arches | The canopy |
+| **The market**, Bengaluru | 7-Eleven, the second | Stalls, marigold carts, neon | The Mustang |
+| **The boulder highway** | none | Milestones, giant rocks, one long downhill | none |
+| **The scent hill**, Hyderabad | IFF | Terraces, terracotta, a blue stair | The blue stair |
+| **The gate**, Hyderabad | TDCX | Four towers, old brick lanes | The painted wall |
+| **Your plot**, Hyderabad | nobody yet | One lamp and a board | Everything goes here |
+
+**The building site** stands beside the garage. Each passenger moves it one stage on: strategy and space planning, design, MEP and networking, build, furniture, commissioning, handover. Five offices, the highway crossing and your own plot make seven.
+
+The highway opens when two Bengaluru districts are awake. The menu can take you anywhere at any time.
+
+## Driving
+The auto has one wheel in front and two behind, and it should feel like it.
+- Real size: 2.63 m long, 1.3 m wide, 1.7 m high, 2 m between axles.
+- Top speed 45 km/h. It gets there gently and turns tightly.
+- The body leans out of a bend. Turn hard and the inside wheel lifts. It balances there and comes back down. It never rolls over.
+- Each wheel has its own spring, so kerbs, ramps and speed breakers all feel different.
+- Bumping into things slows you and rings the bodywork. Crates, cones and baskets scatter.
+- Dust on earth, spray in puddles, black marks after a hard brake.
+- If you get stuck, the auto lifts itself back onto the nearest road after three seconds.
+
+**The horn matters.** Pigeons leave. Dogs look up. People wave or jump back. Traffic pulls over, sometimes.
+
+| | Drive | Horn | Leave |
+|---|---|---|---|
+| Keyboard | Arrow keys or WASD, Space to brake | H | Esc |
+| Touch or mouse | Press anywhere and push towards where you want to go | Horn button | Menu |
+
+## Cameras
+- **Drive.** Behind and above, 6 m back. It widens with speed and looks into bends. It moves in front of walls, never through them.
+- **Kerb.** As you slow at a ring, it drops low and swings round to show the person.
+- **Inside.** The office front is open. The camera glides in and frames the toy.
+- **Postcard.** The game pauses. Turn the view, take the picture, save it.
+
+Upright phones get a higher camera, so the road ahead fills the screen.
+
+## The five toys
+Each uses one input: hold, or hold and drag. Nobody can fail. After three goes you win anyway.
+
+| Office | Toy | What your hand does |
+|---|---|---|
+| 7-Eleven, the first | **The slide.** Your passenger comes down the red spiral and flies through the ring swings | Hold to lie back and go faster. Let go to sit up. Speed picks which of the three rings you reach |
+| 7-Eleven, the second | **Parking.** Bring the red Mustang in under the three neon lines and stop at the storefront | Push to steer. The neon hums louder as you line up |
+| LinkedIn | **The canopy.** Hang the printed scallops while the folk dancers' beat plays | Hold to pull a scallop up. Let go on the beat |
+| IFF | **The senses.** Climb the blue stair. Each floor wants its own mix of smell, colour and plants | Drag three taps until the room settles |
+| TDCX | **The wall.** Paint the brick mural | Drag to paint. The pattern appears under your brush |
+
+## People
+Eight passengers, told apart by outline alone: a tall man with a cello case, a grandmother with a steel tiffin, a cricketer still in pads, and so on. None of them works for a real client and none has a surname. They lean with the bends, grip the rail over bumps and say one short line per ride.
+
+## Things to find
+Nothing points at these: street cricket (stop, and you get to bowl), a chai stall, kites, a marigold cart, a cow that will not move, a metro train you can race, and rain that turns the road into a mirror. Each gives you a paint, a sticker or a horn tune.
+
+## The ending
+At the plot, the pieces you won stand on the kerb. Drag them into your building. It lights up, you drive to the door, and everyone you carried walks in. The board outside asks what kind of place you need. Your answers become the brief form.
+
+You can open the brief form from the first second. Nobody has to finish the game to talk to Zyeta.
+
+## In a hurry
+**See the work** is always on screen. It leaves the game and goes to the ordinary page underneath, where all five projects, their photographs and every link are plain text and images. That page is also what you get with reduced motion, no 3D or no JavaScript.
+
+## Look
+Warm and hand-built, with real surfaces. Painted steel that reflects the sky. Rubber, canvas, plaster with stains under the sills, concrete, leaves you can count.
+- Two sets of light are worked out ahead of time in Blender: **asleep** (blue, before sunrise) and **awake** (low warm sun). Waking a district moves a line of sunlight outwards from the office, street by street.
+- Moving things get true shadows and soft contact shade.
+- Haze gives distance. No plastic sheen, no black outlines, no attempt to pass for a photograph.
+- Colours: auto green and yellow, marigold, signal red, road-sign green. Type: Baloo 2 and Anek.
+
+## Sound
+Off until you press something. All of it is made in code, with no audio files.
+- Engine, horn, tyres, bumps, birds, metro.
+- Music in six layers: a drone when asleep, then hand drum, plucked strings, bass, bells and voice-like pads. Each woken district adds one.
+
+## Saving
+The browser remembers which districts are awake, the pieces you won, your paint and horn. Nothing leaves the device. **Start again** is in the menu.
+
+## Budgets
+| | Laptop | Phone |
+|---|---|---|
+| Frame rate | 60 | 60 on a recent phone, never below 30 |
+| Draw calls | 120 | 80 |
+| Triangles on screen | 350,000 | 160,000 |
+| Before you can drive | 5 MB | 3.5 MB |
+| Each further district | 2 MB | 1.2 MB |
+
+When frames run long, resolution drops first, then shadows, then crowds. The next district loads while you drive.
+
+## Built with
+three.js draws it, Rapier does the physics, Blender scripts model and light it. It stays an ordinary website: real text, real links, no install.
+
+## Order of work
+1. **The first stretch** (`v4/play/`): the new auto, the playground quarter, one passenger, the slide, one waking.
+2. The garage, the lake and the market.
+3. The highway, the scent hill and the gate.
+4. The plot, the ending and the brief form. Then it replaces the current home page.
