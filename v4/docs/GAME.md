@@ -24,7 +24,7 @@ One city in two halves, about 700 metres end to end. You can see the next place 
 | District | Built around | What gives it away | Piece you win |
 |---|---|---|---|
 | **The garage**, Bengaluru | Zyeta's Bengaluru studio, Ashok Nagar | Start here. Paint, stickers and horn tunes | none |
-| **The playground quarter**, Bengaluru | 7-Eleven, the first | Snack toss | Pull back and throw each order to the person who asked, through the ring swings if you dare |
+| **The playground quarter**, Bengaluru | 7-Eleven, the first | Snack toss | Stretch the slingshot and throw each order to the person who asked, through the ring swings if you dare. Three rounds: people waiting, people riding the swings, then coffee for everyone. Friends in the room see each other's score as they play |
 | 7-Eleven, the second | Neon run | Drive the red Mustang down a tunnel of neon, collect drinks, spend them on nitro |
 | IFF | Scent lines | Sweep the air so each scent reaches the ring of its colour; some rings want a blend |
 | LinkedIn | Untangle | Drag the lanterns until no threads cross, and the network rises to join the canopy |

@@ -25,7 +25,7 @@ export function buildMates(X) {
     else if (k === 'pos' && Array.isArray(d) && d.length >= 9) { const n = d.map((x) => num(x, -200, 200)); p.tp.set(n[0], num(n[1], -2, 12), n[2]); p.tq.set(n[3], n[4], n[5], n[6]); if (p.tq.lengthSq() < .01) p.tq.set(0, 0, 0, 1); p.tq.normalize(); p.v.set(n[7], 0, n[8]); if (p.far || p.p.distanceTo(p.tp) > 9) { p.p.copy(p.tp); p.q.copy(p.tq); p.far = false; } p.at = X.now(); }
     else if (k === 'say' && !p.muted) { const t = tidy(d, 120); if (!t) return; const s = p.tag.lastChild; s.textContent = t; p.says = X.now() + clamp(3 + t.length * .07, 4, 9); X.log(`${p.name}: ${t}`); sound.pop(); }
     else if (k === 'honk' && !p.muted) { if (X.now() - p.honk < .4) return; p.honk = X.now(); if (p.p.distanceTo(X.car.pos) < 45) sound.horn(num(d, 0, 3) | 0); }
-    else if (k === 'score' && d && typeof d === 'object') X.score(p, { id: tidy(d.id, 30), text: tidy(d.text, 40), value: num(d.value, 0, 1e5), low: !!d.low }); else if (k === 'sky' && d) heard(d, p.name); else if (k === 'race' && d) X.race(num(d.in, 2, 6), p.name);
+    else if (k === 'score' && d && typeof d === 'object') X.score(p, { id: tidy(d.id, 30), text: tidy(d.text, 40), value: num(d.value, 0, 1e5), low: !!d.low }); else if (k === 'sky' && d) heard(d, p.name); else if (k === 'play' && d) X.play(p.name, { id: tidy(d.id, 30), s: num(d.s, 0, 1e5), e: d.e ? 1 : 0 }); else if (k === 'race' && d) X.race(num(d.in, 2, 6), p.name);
     else if (k === 'voice') { p.audio ||= Object.assign(new Audio(), { autoplay: true }); p.audio.srcObject = d; p.audio.muted = p.muted; p.audio.play().catch(() => {}); }
   };
   return Object.assign(G, {
