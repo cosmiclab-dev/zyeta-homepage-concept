@@ -236,7 +236,7 @@ A private link ending in `#key=` opens a car. The browser checks it, removes it 
 | Part | What you do |
 |---|---|
 | The call | Ritu stands on the empty plot. Drag, and her people walk in through the gate until there are as many as you say. Drag again and the floor stretches under them. Both numbers can be typed |
-| The ride, 9:00 to 11:00 (200 seconds) | Seven people wait round the city, the plate has five places, the auto has two seats. Stop beside someone to take them, stop beside a place to set them down. They talk to you, to each other, and about your driving. Meera is late and has to be caught. The jump ramp in the park is the short way in |
+| The ride, 9:00 to 11:00 (225 seconds) | Seven people wait round the city, the plate has five places, the auto has two seats. Stop beside someone to take them, stop beside a place to set them down. They talk to you, to each other, and about your driving. Meera is late and has to be caught. The jump ramp in the park is the short way in |
 | The plate | A place fills the moment somebody gets off. Dev's team can be heard across the floor. Farah wants silence, Arjun daylight, Kavita and Joseph the door, Nila company, Meera a door that shuts. A place that does not suit goes grey and says why. A tight floor carries noise everywhere. Anyone can be moved |
 | Ritu looks | The camera visits each person, then Ritu gives her opinion. Keep the plan, move somebody, or start a real brief with the two numbers |
 
