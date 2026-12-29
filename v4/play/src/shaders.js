@@ -44,13 +44,13 @@ export const U = {
   uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 },
   uLampOn: { value: 1 }, uHeadP: v3(0, -99, 0), uHeadD: v3(0, 0, 1), uFog: v3(.0065, 0, 0),
   // what it is like once awake: set from the real weather by sky.js
-  uSunC: v3(4.5, 3.4, 2.2), uSkyT: v3(.1, .3, .74), uSkyH: v3(.98, .8, .62), uAmbLo: v3(.6, .5, .38), uAmbHi: v3(.6, .68, .84), uTint: v3(1, 1, 1), uNight: { value: 0 }, uCloud: { value: .2 }, uWet: { value: 0 }, uRain: { value: 0 }, uDim: { value: 1 },
+  uSunC: v3(4.5, 3.4, 2.2), uSkyT: v3(.1, .3, .74), uSkyH: v3(.98, .8, .62), uAmbLo: v3(.6, .5, .38), uAmbHi: v3(.6, .68, .84), uTint: v3(1, 1, 1), uNight: { value: 0 }, uCloud: { value: .2 }, uWet: { value: 0 }, uRain: { value: 0 }, uDim: { value: 1 }, uSite: { value: new THREE.Vector4(-10.2, 0, 31.6, 0) },
 };
 export const initDetail = () => { U.uDetail.value = detailTexture(); };
 
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2D; precision highp sampler2DShadow;
-uniform vec3 uHeadP, uHeadD, uSun, uFog, uSunC, uSkyT, uSkyH, uAmbLo, uAmbHi, uTint; uniform float uNight, uCloud, uWet, uRain, uDim, uTime, uWakeR, uShadowOn, uLampOn; uniform vec2 uWakeC;
+uniform vec3 uHeadP, uHeadD, uSun, uFog, uSunC, uSkyT, uSkyH, uAmbLo, uAmbHi, uTint; uniform float uNight, uCloud, uWet, uRain, uDim, uTime, uWakeR, uShadowOn, uLampOn; uniform vec2 uWakeC; uniform vec4 uSite;
 uniform sampler2D uDetail, uProbe; uniform sampler2DShadow uShadow; uniform vec4 uProbeBox; uniform mat4 uShadowM;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float awake(vec2 p){ float d = distance(p, uWakeC) + (texture2D(uDetail, p * .013).g - .5) * 26.; return 1. - smoothstep(uWakeR - 20., uWakeR, d); }
@@ -85,6 +85,7 @@ vec3 air(vec3 c, vec3 w, float wake){
 vec3 lamps(vec3 P, vec3 N, float w){                     // street lamps and the auto's headlight, when it is dark
   float k = DARK(w); if (k < .02) return vec3(0.); float pool = texture2D(uProbe, (P.xz - uProbeBox.xy) / uProbeBox.zw).b; pool = pool * pool * 1.5 + pool * .22;
   vec3 c = vec3(1.5, .84, .36) * pool * (.30 + .70 * max(N.y, 0.) + .28 * (1. - abs(N.y))) * smoothstep(7.5, 3.2, P.y);
+  if (uSite.w > .01) { vec2 q = max(abs(P.xz - uSite.xz) - vec2(2.75, 3.45), 0.); float e = dot(q, q); c += vec3(1.7, 1.16, .62) * uSite.w * (e < .001 ? .62 + .5 * max(N.y, 0.) : .75 * max(N.y, .25)) / (1. + e * .7) * smoothstep(3.3, 2.9, P.y); }      // the finished office glows after dark
   vec3 d = P - uHeadP; float r = length(d); d /= max(r, .01); float cone = smoothstep(.80, .975, dot(d, uHeadD)); c += vec3(1.9, 1.55, 1.05) * cone * max(.12, dot(N, -d)) * 1.5 / (1. + r * r * .016) * smoothstep(34., 20., r) * smoothstep(.2, .9, r); return c * k; }
 float shade(vec3 w, float bias){                       // shadows of moving things
   if (uShadowOn < .5) return 1.; vec4 p = uShadowM * vec4(w, 1.); vec3 q = p.xyz * .5 + .5;

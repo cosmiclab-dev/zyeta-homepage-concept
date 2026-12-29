@@ -9,6 +9,7 @@ import { POSE, BEAST, mixPose } from './people.js';
 import { PAINTS } from './auto.js';
 import { U } from './shaders.js';
 import { bytes } from './load.js';
+import { SITE } from './build.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, sm = (t) => { t = clamp(t); return t * t * (3 - 2 * t); }, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), V = THREE.Vector3;
@@ -16,17 +17,17 @@ const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, COARSE = ma
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }, saved = load(), save = (o) => { Object.assign(saved, o); try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { /* private window */ } };
 const sound = buildSound(); if (saved.quiet) sound.mute(true);
 
-const ui = { task: $('#task'), say: $('#say'), hint: $('#hint'), start: $('#start'), bar: $('#start i'), label: $('#start b'), stick: $('#stick'), toy: $('#toy'), status: $('#status') };
+const ui = { task: $('#task'), taskT: $('#task span'), pips: $('#pips'), card: $('#card'), peek: $('#peek'), say: $('#say'), hint: $('#hint'), start: $('#start'), bar: $('#start i'), label: $('#start b'), stick: $('#stick'), toy: $('#toy'), status: $('#status') };
 let game = null, loading = null;
 const begin = () => (loading ||= create().then((g) => { game = g; return g; }));
 
 function show(el, on) { el.classList.toggle('on', on); el.setAttribute('aria-hidden', String(!on)); if ('inert' in el) el.inert = !on; }
-let taskNow = ''; const task = (t) => { if (t === taskNow) return; taskNow = t; if (t) ui.task.textContent = t; show(ui.task, !!t); };
+let taskNow = ''; const task = (t) => { if (t === taskNow) return; taskNow = t; if (t) ui.taskT.textContent = t; show(ui.task, !!t); };
 let hintT = 0; const hint = (t, secs = 0) => { clearTimeout(hintT); if (t) ui.hint.textContent = t; show(ui.hint, !!t); if (t && secs) hintT = setTimeout(() => show(ui.hint, false), secs * 1000); };
 
 async function create() {
   const low = COARSE || innerWidth < 800; const cv = $('#gl');
-  const [w] = await Promise.all([buildWorld(cv, { base: 'assets/', low, look: saved.sky || 'live', onProgress: (k) => { ui.bar.style.transform = `scaleX(${.08 + k * .92})`; } }), bytes('js/rapier.wasm.gz').then((b) => { globalThis.__rapierWasm = b; return RAPIER.init(); })]);
+  const [w] = await Promise.all([buildWorld(cv, { base: 'assets/', low, look: saved.sky || 'live', built: saved.built || 0, onProgress: (k) => { ui.bar.style.transform = `scaleX(${.08 + k * .92})`; } }), bytes('js/rapier.wasm.gz').then((b) => { globalThis.__rapierWasm = b; return RAPIER.init(); })]);
   const D = w.data, { world } = buildPhysics(RAPIER, D), Q = new THREE.Quaternion(), Y = new V(0, 1, 0), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), t1 = new V(), t2 = new V(), t3 = new V();
   const car = buildCar(RAPIER, world, { x: -47, z: 43.1, h: Math.PI / 2 }), ev = new RAPIER.EventQueue(true), toy = buildSlide(w), R = rng(91);
   const office = new V(...D.office), HIP = {}; for (const k in w.people) HIP[k] = w.people[k].joints[0].v.y;
@@ -35,8 +36,8 @@ async function create() {
   const showWx = () => { $$('[data-wx]').forEach((x) => { x.textContent = w.wx.choice === 'live' ? `Bengaluru now: ${w.wx.label}` : `${w.wx.label}, chosen by you`; x.hidden = false; }); }; showWx(); setInterval(() => { if (!document.hidden && w.wx.choice === 'live') w.setWeather('live').then(showWx); }, 6e5);
 
   /* loose things get bodies of their own */
-  const loose = []; const shapes = { crate: () => RAPIER.ColliderDesc.cuboid(.31, .20, .24).setTranslation(0, .20, 0).setMass(9), cone: () => RAPIER.ColliderDesc.cone(.28, .17).setTranslation(0, .28, 0).setMass(3), basket: () => RAPIER.ColliderDesc.cylinder(.13, .31).setTranslation(0, .14, 0).setMass(5), scooter: () => RAPIER.ColliderDesc.convexHull(new Float32Array([-.075, .02, -.7, .075, .02, -.7, -.075, .02, .7, .075, .02, .7, -.2, .55, -.6, .2, .55, -.6, -.2, .55, .85, .2, .55, .85, -.12, .95, -.55, .12, .95, -.55])).setMassProperties(48, { x: 0, y: .58, z: 0 }, { x: 14, y: 13, z: 3.2 }, { x: 0, y: 0, z: 0, w: 1 }), stool: () => RAPIER.ColliderDesc.cuboid(.16, .22, .16).setTranslation(0, .22, 0).setMass(2.4), drum: () => RAPIER.ColliderDesc.cylinder(.44, .29).setTranslation(0, .44, 0).setMass(16), barricade: () => RAPIER.ColliderDesc.cuboid(1.0, .52, .16).setTranslation(0, .53, 0).setMass(20) };
-  for (const n in w.loose) if (n !== 'barricade') (D.place[`_${n}`] || D.place[n]).forEach((a, i) => { const b = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(a[0], a[1] + .01, a[2]).setRotation(Q.setFromAxisAngle(Y, a[3])).setLinearDamping(.35).setAngularDamping(n === 'drum' ? .25 : .8)); world.createCollider(shapes[n]().setFriction(n === 'scooter' ? .95 : .6).setRestitution(.2), b); b.sleep(); loose.push({ n, i, b, hit: 0, was: true }); });
+  const loose = []; const shapes = { ball: () => RAPIER.ColliderDesc.ball(.23).setMass(1.1), crate: () => RAPIER.ColliderDesc.cuboid(.31, .20, .24).setTranslation(0, .20, 0).setMass(9), cone: () => RAPIER.ColliderDesc.cone(.28, .17).setTranslation(0, .28, 0).setMass(3), basket: () => RAPIER.ColliderDesc.cylinder(.13, .31).setTranslation(0, .14, 0).setMass(5), scooter: () => RAPIER.ColliderDesc.convexHull(new Float32Array([-.075, .02, -.7, .075, .02, -.7, -.075, .02, .7, .075, .02, .7, -.2, .55, -.6, .2, .55, -.6, -.2, .55, .85, .2, .55, .85, -.12, .95, -.55, .12, .95, -.55])).setMassProperties(48, { x: 0, y: .58, z: 0 }, { x: 14, y: 13, z: 3.2 }, { x: 0, y: 0, z: 0, w: 1 }), stool: () => RAPIER.ColliderDesc.cuboid(.16, .22, .16).setTranslation(0, .22, 0).setMass(2.4), drum: () => RAPIER.ColliderDesc.cylinder(.44, .29).setTranslation(0, .44, 0).setMass(16), barricade: () => RAPIER.ColliderDesc.cuboid(1.0, .52, .16).setTranslation(0, .53, 0).setMass(20) };
+  for (const n in w.loose) if (n !== 'barricade') (D.place[`_${n}`] || D.place[n]).forEach((a, i) => { const b = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(a[0], a[1] + .01, a[2]).setRotation(Q.setFromAxisAngle(Y, a[3])).setLinearDamping(.35).setAngularDamping(n === 'drum' || n === 'ball' ? .3 : .8)); world.createCollider(shapes[n]().setFriction(n === 'scooter' ? .95 : .6).setRestitution(n === 'ball' ? .72 : .2), b); b.sleep(); loose.push({ n, i, b, hit: 0, was: true }); });
 
   /* the first passenger, the ring she waits by, and where she is going */
   const G = { mode: 'title', stage: saved.woke ? 'free' : 'wait', t: 0, now: 0, ride: 0, wake: saved.woke ? 400 : 0, waking: false, aboard: saved.woke ? 0 : 0, said: {}, honk: -9, spill: 0 };
@@ -46,9 +47,16 @@ async function create() {
   U.uWakeC.value.set(office.x, office.z); U.uWakeR.value = G.wake;
 
   /* once awake, others wait around the quarter: [ring x, z, standing x, z, name] */
-  const SPOTS = [[16.6, 43.2, 14.9, 40.5, 'the chai stall'], [-20, 1.7, -17.6, 5.0, 'the park gate'], [-44.5, -1.7, -44.5, -5.3, 'the bookshop'], [41.4, -14, 38.2, -14, 'the metro bridge'], [8, -52.6, 8, -49.7, 'the north street'], [-57.2, -20, -60.2, -20, 'the west side'], [-5, -1.7, -5, -5.4, 'the office with the slide']], LINES2 = ['Good morning to this street.', 'You know a short cut, no?', 'Smooth.', 'I could walk. But why?', 'Was that a cow?', 'My phone says left. Ignore it.'], TUNES = ['', 'a rising horn', 'a marching horn', 'a cheeky horn'];
-  let trips = saved.trips || 0, tune = Math.min(3, trips); const trip = { from: null, to: null, kind: 'woman', next: 4 };
-  const newTrip = () => { const far = SPOTS.filter((q) => Math.hypot(q[0] - car.pos.x, q[1] - car.pos.z) > 22 && q !== trip.to), f = far[Math.floor(Math.random() * far.length)], t = SPOTS.filter((q) => Math.hypot(q[0] - f[0], q[1] - f[1]) > 40); trip.from = f; trip.to = t[Math.floor(Math.random() * t.length)]; trip.kind = Math.random() < .5 ? 'man' : 'woman'; pax.kind = trip.kind; pax.id = w.people[trip.kind].max - 1; w.people[pax.kind].dress(pax.id, { top: ['#D99A2B', '#C5452F', '#2F7A6B', '#2F5D8A'][trips % 4] }); Object.assign(ajji, { on: true, mood: 'wave', walk: 0 }); ajji.p.set(f[2], .13, f[3]); PICK.x = f[0]; PICK.z = f[1]; WAIT.copy(ajji.p); DROP.x = trip.to[0]; DROP.z = trip.to[1]; stage('wait'); };
+  const SPOTS = [[16.6, 43.2, 14.9, 40.5, 'the chai stall'], [-20, 1.7, -17.6, 5.0, 'the park gate'], [-44.5, -1.7, -44.5, -5.3, 'the bookshop'], [41.4, -14, 38.2, -14, 'the metro bridge'], [8, -52.6, 8, -49.7, 'the north street'], [-57.2, -20, -60.2, -20, 'the west side'], [-5, -1.7, -5, -5.4, 'the office with the slide']], TUNES = ['', 'a rising horn', 'a marching horn', 'a cheeky horn'];
+  /* seven passengers, one for each stage of a Zyeta project. Each is driven to the site in the park, and their stage goes up. */
+  const STAGES = JSON.parse($('#facts').textContent).stages, FACTS = JSON.parse($('#facts').textContent).numbers, WHERE = [0, 3, 1, 4, 2, 5, 6], AT_SITE = [...SITE.ring, ...SITE.stand, 'the site in the park'];
+  let trips = saved.trips || 0, built = saved.built || 0, tune = saved.tune || 0, body = null; const trip = { from: null, to: null, kind: 'woman', next: 4, step: -1 };
+  const pips = () => { ui.pips.hidden = !saved.woke; $$('i', ui.pips).forEach((x, i) => x.classList.toggle('on', i < built)); ui.pips.setAttribute('aria-label', `${built} of ${STAGES.length} stages built`); }; pips();
+  const solid = () => { if (built < 2 || body) return; body = world.createCollider(RAPIER.ColliderDesc.cuboid(2.9, 1.6, 3.6).setTranslation(SITE.x, 1.73, SITE.z).setFriction(.25)); }; solid();
+  const newTrip = () => { const step = built < STAGES.length ? built : -1; let f, t; if (step >= 0) { f = SPOTS[WHERE[step]]; if (Math.hypot(f[0] - car.pos.x, f[1] - car.pos.z) < 12) f = SPOTS[WHERE[(step + 2) % 7]]; t = AT_SITE; } else { const far = SPOTS.filter((q) => Math.hypot(q[0] - car.pos.x, q[1] - car.pos.z) > 22 && q !== trip.to); f = far[Math.floor(Math.random() * far.length)]; const o = SPOTS.filter((q) => Math.hypot(q[0] - f[0], q[1] - f[1]) > 40); t = o[Math.floor(Math.random() * o.length)]; }
+    Object.assign(trip, { from: f, to: t, step, kind: trips % 2 ? 'man' : 'woman' }); pax.kind = trip.kind; pax.id = w.people[trip.kind].max - 1; w.people[pax.kind].dress(pax.id, { top: ['#D99A2B', '#C5452F', '#2F7A6B', '#2F5D8A'][trips % 4] }); Object.assign(ajji, { on: true, mood: 'wave', walk: 0 }); ajji.p.set(f[2], .13, f[3]); PICK.x = f[0]; PICK.z = f[1]; WAIT.copy(ajji.p); DROP.x = t[0]; DROP.z = t[1]; DROP.r = step >= 0 ? 2.7 : 3.9; stage('wait'); };
+  /** the short card that says what was just built */
+  let cardT = 0; const card = (kind, title, text, secs = 9) => { $('small', ui.card).textContent = kind; $('strong', ui.card).textContent = title; $('p', ui.card).textContent = text; show(ui.card, true); clearTimeout(cardT); cardT = setTimeout(() => show(ui.card, false), secs * 1000); };
   const pax = { kind: 'ajji', id: 0 };
 
   /* people on the pavements */
@@ -71,7 +79,7 @@ async function create() {
   /* ---------------------------------------------------------------- hands */
   const key = {}, KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'dn', KeyS: 'dn', ArrowLeft: 'lf', KeyA: 'lf', ArrowRight: 'rt', KeyD: 'rt', Space: 'br' }, driving = () => G.mode === 'drive', busy = () => !!$('dialog[open]');
   const clear = () => { for (const k in key) key[k] = 0; drag.on = false; show(ui.stick, false); toy.press(false); };
-  addEventListener('keydown', (e) => { if (G.mode === 'title' || busy() || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.code === 'Escape') { e.preventDefault(); openMenu(); return; } if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest('button, a')) return; if (G.mode === 'toy') { if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) toy.press(true); } return; } if (e.code === 'KeyH' && !e.repeat) honk(); if (KEYS[e.code]) { key[KEYS[e.code]] = 1; e.preventDefault(); } });
+  addEventListener('keydown', (e) => { if (G.mode === 'title' || busy() || e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.code === 'Escape') { e.preventDefault(); openMenu(); return; } if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest('button, a')) return; if (G.mode === 'toy') { if (['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) { e.preventDefault(); if (!e.repeat) toy.press(true); } return; } if (e.code === 'KeyH' && !e.repeat) honk(); if (e.code === 'Enter' && api.near) { e.preventDefault(); ui.peek.click(); } if (KEYS[e.code]) { key[KEYS[e.code]] = 1; e.preventDefault(); } });
   addEventListener('keyup', (e) => { if (KEYS[e.code]) key[KEYS[e.code]] = 0; if (G.mode === 'toy' && ['Space', 'ArrowUp', 'KeyW', 'Enter'].includes(e.code)) toy.press(false); }); addEventListener('blur', () => clear());
   const drag = { on: false, id: 0, x0: 0, y0: 0, x: 0, y: 0 }; const RAD = 62;
   cv.addEventListener('pointerdown', (e) => { if (e.button) return; if (G.mode === 'toy') { drag.id = e.pointerId; cv.setPointerCapture(e.pointerId); toy.press(true); return; } if (G.mode === 'photo') { drag.on = true; drag.id = e.pointerId; drag.x0 = e.clientX; drag.y0 = e.clientY; cv.setPointerCapture(e.pointerId); return; } if (!driving() || drag.on) return; Object.assign(drag, { on: true, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: 0, y: 0 }); cv.setPointerCapture(e.pointerId); ui.stick.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`; ui.stick.firstElementChild.style.transform = ''; show(ui.stick, true); });
@@ -99,6 +107,7 @@ async function create() {
     else {
       soft = 13; const back = car.speed < -1 && key.dn; camH += wrap(yaw - camH) * Math.min(1, dt * (sp > .6 ? 2.9 : .9)); if (back) want += 2; const d = (P ? 6.6 : 4.9) + sp * .10, hgt = (P ? 3.3 : 2.25) + sp * .035; eye.set(carV.x - Math.sin(camH) * d, carV.y + hgt, carV.z - Math.cos(camH) * d); const lead = 2.4 + sp * .42; look.set(carV.x + f.x * lead, carV.y + (P ? .9 : 1.25), carV.z + f.z * lead); want = (P ? 66 : 56) + (CALM ? 0 : sp * .75);
       const near = G.kerb || 0; if (near > 0) { const tgt = G.kerbAt; t2.set(tgt.x, 1.15, tgt.z); t3.set(carV.x, 0, carV.z).sub(t2).setY(0).normalize(); const s = t1.set(t3.z, 0, -t3.x); eye.lerp(new V(tgt.x + t3.x * (P ? 5.2 : 4.4) + s.x * 3.4, P ? 2.1 : 1.65, tgt.z + t3.z * (P ? 5.2 : 4.4) + s.z * 3.4), near); look.lerp(t2.lerp(new V(carV.x, 1.0, carV.z), .32), near); want = mix(want, P ? 54 : 42, near); }
+      G.site = (G.site || 0) + ((G.stage === 'off' && trip.step >= 0 ? 1 : 0) - (G.site || 0)) * Math.min(1, dt * 1.9); if (G.site > .004) { const q = sm(G.site), a = CALM ? 0 : Math.min(8, G.st) * .16; eye.lerp(new V(P ? 2.0 : 1.7, P ? 6.4 : 4.7, (P ? 43.4 : 40.6) - a), q); look.lerp(new V(SITE.x + 1.2, 1.3, SITE.z), q); want = mix(want, P ? 60 : 46, q); soft = 7; if (q > .3) blocked = false; }
     }
     if (blocked) { t1.set(carV.x, carV.y + 1.5, carV.z); t2.copy(eye).sub(t1); const L = t2.length(); t2.divideScalar(L); ray.origin = t1; ray.dir = t2; const hit = world.castRay(ray, L + .3, true, undefined, undefined, undefined, car.body); if (hit && hit.timeOfImpact < L + .3) eye.copy(t1).addScaledVector(t2, Math.max(1.4, hit.timeOfImpact - .35)); eye.y = Math.max(.45, eye.y); }
     const k = cut ? 1 : 1 - Math.exp(-dt * soft); cut = false; camEye.lerp(eye, k); camLook.lerp(look, cut ? 1 : 1 - Math.exp(-dt * soft * 1.25)); fov += (want - fov) * k; kick *= Math.exp(-dt * 7);
@@ -108,7 +117,7 @@ async function create() {
   /* ---------------------------------------------------------------- the story */
   const go = (mode) => { G.mode = mode; G.t = 0; root.dataset.mode = mode; clear(); if (mode !== 'drive') { sound.silence(); } }; const stage = (s) => { G.stage = s; G.st = 0; };
   const HOW = COARSE ? 'Press anywhere and push towards where you want to go.' : 'Drive with the arrow keys, or press and drag. H is the horn.';
-  const tell = () => task({ wait: trip.from ? `Someone is waiting at ${trip.from[4]}.` : 'Someone is waving by the chai stall. Pull up beside her.', board: '', ride: trip.to ? `Take them to ${trip.to[4]}. Follow the arrow.` : 'Take her to the office with the slide. Follow the arrow.', off: '', free: 'The playground quarter is awake. Drive wherever you like.' }[G.stage] ?? '');
+  const tell = () => task({ wait: trip.step >= 0 ? `Next stage: ${STAGES[trip.step][0]}. Pick them up at ${trip.from[4]}.` : trip.from ? `Someone is waiting at ${trip.from[4]}.` : 'Someone is waving by the chai stall. Pull up beside her.', board: '', ride: trip.to ? `Take them to ${trip.to[4]}. Follow the arrow.` : 'Take her to the office with the slide. Follow the arrow.', off: '', free: built < STAGES.length ? 'Zyeta is building an office in the park. Someone will need a lift.' : 'The office in the park is open. Drive wherever you like.' }[G.stage] ?? '');
   const api = {
     w, car, G, toy, get mode() { return G.mode; },
     play() { sound.start(); sound.pause(false); root.classList.add('playing'); if (G.mode === 'title') { go('drive'); tell(); hint(HOW, 9); } cv.focus({ preventScroll: true }); },
@@ -117,11 +126,11 @@ async function create() {
     photo(on) { if (on) { G.ph = Math.atan2(camEye.x - carV.x, camEye.z - carV.z); G.pv = .28; go('photo'); } else go('drive'); },
     snap() { w.render(carV); return new Promise((r) => cv.toBlob(r, 'image/png')); },
     async sky(k) { await w.setWeather(k); save({ sky: k }); showWx(); },
-    paint(k) { w.auto.paint(k); save({ paint: k }); }, again() { toy.again(); $('#after').hidden = true; hint(COARSE ? 'Hold to lie back. Let go to sit up.' : 'Hold Space to lie back. Let go to sit up.'); },
-    toOffice() { trip.to = trip.from = null; pax.kind = 'ajji'; pax.id = 0; G.aboard = 0; stage('off'); enterToy(); }, newTrip, trip, wake,
+    paint(k) { w.auto.paint(k); save({ paint: k }); }, get built() { return built; }, set built(n) { built = n; w.site.stage = n; pips(); solid(); }, near: null, again() { toy.again(); $('#after').hidden = true; hint(COARSE ? 'Hold to lie back. Let go to sit up.' : 'Hold Space to lie back. Let go to sit up.'); },
+    toOffice() { trip.to = trip.from = null; trip.step = -1; DROP.x = -5; DROP.z = 0; DROP.r = 3.9; pax.kind = 'ajji'; pax.id = 0; G.aboard = 0; stage('off'); enterToy(); }, newTrip, trip, wake,
   };
   function enterToy() { go('toy'); toy.enter(HIP.ajji); ajji.on = false; $('#after').hidden = true; show(ui.toy, true); task('Send her down the slide. Reach all three rings.'); hint(''); sound.whoosh(); }
-  function wake() { show(ui.toy, false); show(ui.say, false); toy.leave(); stage('free'); ajji.on = false; save({ woke: 1, slide: 1 }); task(''); hint(''); go('wake'); G.waking = true; G.wt = 0; G.wake = 1; sound.fanfare(); car.place(-5, 1.7, -Math.PI / 2); camEye.set(office.x + 9, 4, office.z + 16); }
+  function wake() { show(ui.toy, false); show(ui.say, false); toy.leave(); stage('free'); ajji.on = false; save({ woke: 1, slide: 1 }); pips(); task(''); hint(''); go('wake'); G.waking = true; G.wt = 0; G.wake = 1; sound.fanfare(); car.place(-5, 1.7, -Math.PI / 2); camEye.set(office.x + 9, 4, office.z + 16); }
 
   function toyEvents() {
     for (const e of toy.ev.splice(0)) {
@@ -136,21 +145,28 @@ async function create() {
 
   function story(dt) {
     G.st = (G.st || 0) + dt; const sp = Math.abs(car.speed), p = car.pos; G.kerb = G.kerb || 0; let k = 0;
-    if (G.stage === 'wait' && G.mode !== 'title') { const d = Math.hypot(p.x - PICK.x, p.z - PICK.z); if (d < 9) { G.kerbAt = WAIT; k = sm((9 - d) / 6) * sm(1.4 - sp / 5); } if (d < PICK.r + .4 && sp < 1.6) { stage('board'); task(''); hint(''); sound.ding(1); trip.to ? (G.said = {}, say('hi', LINES2[trips % LINES2.length])) : say('hi', 'Is it true? There is a slide in an office?', 4.2); } }
+    if (G.stage === 'wait' && G.mode !== 'title') { const d = Math.hypot(p.x - PICK.x, p.z - PICK.z); if (d < 9) { G.kerbAt = WAIT; k = sm((9 - d) / 6) * sm(1.4 - sp / 5); } if (d < PICK.r + .4 && sp < 1.6) { stage('board'); task(''); hint(''); sound.ding(1); trip.to ? (G.said = {}, say('hi', trip.step >= 0 ? STAGES[trip.step][2] : FACTS[trips % FACTS.length], 5)) : say('hi', 'Is it true? There is a slide in an office?', 4.2); } }
     else if (G.stage === 'board') {
       G.kerbAt = WAIT; k = 1; car.input.go = 0; const R3 = t1.set(1, 0, 0).applyQuaternion(carQ), f = t2.set(0, 0, 1).applyQuaternion(carQ), s = Math.sign((ajji.p.x - carV.x) * R3.x + (ajji.p.z - carV.z) * R3.z) || 1; if (!G.side) G.side = s; const door = t3.copy(carV).addScaledVector(R3, G.side * 1.05).addScaledVector(f, -.28); door.y = ajji.p.y; const d = Math.hypot(door.x - ajji.p.x, door.z - ajji.p.z);
       if (G.st > .6 && !G.hop) { if (d > .12) { ajji.h += wrap(Math.atan2(door.x - ajji.p.x, door.z - ajji.p.z) - ajji.h) * Math.min(1, dt * 8); const q = Math.min(d, dt * 1.7); ajji.p.x += (door.x - ajji.p.x) / d * q; ajji.p.z += (door.z - ajji.p.z) / d * q; ajji.p.y += (.02 - ajji.p.y) * Math.min(1, dt * 5); ajji.walk += dt * 9; ajji.mood = 'walk'; } else G.hop = .001; }
       if (G.hop) { G.hop += dt * 1.5; if (G.hop >= 1) { G.aboard = 1; ajji.on = false; stage('ride'); tell(); sound.pop(); G.hop = 0; G.side = 0; } }
     } else if (G.stage === 'ride') {
-      const d = Math.hypot(p.x - DROP.x, p.z - DROP.z); if (G.st > 5 && car.landed) say('jump', 'Again!'); if (Math.abs(car.tilt) > .2 && sp > 4) say('tilt', 'Three wheels, please.'); if (d < 11) { G.kerbAt = t1.set(office.x, 0, office.z + 2).clone(); k = sm((11 - d) / 8) * sm(1.3 - sp / 6) * .7; }
-      if (d < DROP.r && sp < 1.8) { stage('off'); G.aboard = 0; Object.assign(ajji, { on: true, mood: 'walk', walk: 0 }); ajji.p.set(carV.x, .02, carV.z - 1.2); task(''); trip.to ? say('here', 'That was worth it.', 2.6) : say('here', 'So this is an office.', 3.4); sound.ding(2); }
-    } else if (G.stage === 'off' && trip.to && G.mode === 'drive') {      // an ordinary trip: they walk off, you keep a new horn
-      const dx = trip.to[2] - ajji.p.x, dz = trip.to[3] - ajji.p.z, d = Math.hypot(dx, dz); ajji.h = Math.atan2(dx, dz); ajji.walk += dt * 9; const q = Math.min(d, dt * 1.7); if (d > .05) { ajji.p.x += dx / d * q; ajji.p.z += dz / d * q; } ajji.p.y += ((d < 1.4 ? .13 : .02) - ajji.p.y) * Math.min(1, dt * 6);
-      if (G.st > 1.9) { trips++; save({ trips }); trip.next = 5; stage('free'); if (trips <= 3) { tune = trips; hint(`You earned ${TUNES[trips]}. Try it.`, 5); sound.horn(tune); } else hint('Another one delivered.', 2.4); for (let k = 0; k < 16; k++) w.puff('petal', carV.x + (Math.random() - .5), 2.2, carV.z + (Math.random() - .5), (Math.random() - .5) * 4, 1.5 + Math.random() * 2, (Math.random() - .5) * 4, k % 2 ? '#F28A0F' : '#F8B81C'); tell(); }
+      const d = Math.hypot(p.x - DROP.x, p.z - DROP.z); if (G.st > 5 && car.landed) say('jump', 'Again!'); if (Math.abs(car.tilt) > .2 && sp > 4) say('tilt', 'Three wheels, please.'); if (d < 11) { G.kerbAt = trip.to ? new V(trip.to[2], 0, trip.to[3]) : t1.set(office.x, 0, office.z + 2).clone(); k = trip.step >= 0 ? 0 : sm((11 - d) / 8) * sm(1.3 - sp / 6) * .7; }
+      if (d < DROP.r && sp < 1.8) { stage('off'); G.aboard = 0; Object.assign(ajji, { on: true, mood: 'walk', walk: 0 }); ajji.p.set(carV.x, .02, carV.z - 1.2); task(''); trip.to ? say('here', trip.step >= 0 ? 'My turn.' : 'That was worth it.', 2.6) : say('here', 'So this is an office.', 3.4); sound.ding(2); }
+    } else if (G.stage === 'off' && trip.to && G.mode === 'drive') {      // they walk off; at the site, through the gate first, and then their stage goes up
+      const site = trip.step >= 0, via = site && ajji.p.x > SITE.gate[0] + .15 ? SITE.gate : [trip.to[2], trip.to[3]], dx = via[0] - ajji.p.x, dz = via[1] - ajji.p.z, d = Math.hypot(dx, dz), left = Math.hypot(trip.to[2] - ajji.p.x, trip.to[3] - ajji.p.z); if (d > .05) { ajji.h += wrap(Math.atan2(dx, dz) - ajji.h) * Math.min(1, dt * 9); ajji.walk += dt * 9.5; const q = Math.min(d, dt * (site ? 2.3 : 1.7)); ajji.p.x += dx / d * q; ajji.p.z += dz / d * q; } else ajji.mood = 'stand'; ajji.p.y += (((site ? ajji.p.x < -3 : d < 1.4) ? .13 : .02) - ajji.p.y) * Math.min(1, dt * 6);
+      if (site) { car.input.go = 0; if (!G.up && (left < .6 || G.st > 6)) { G.up = G.st; built = trip.step + 1; w.site.stage = built; trips++; solid(); save({ trips, built }); pips(); sound.build(); const s = STAGES[trip.step]; card(`${built} of ${STAGES.length}`, s[0], s[1], 10); }
+        if (G.up && w.site.moving > .05 && Math.random() < dt * 40) { const a = Math.random() * 6.28; w.puff('dust', SITE.x + Math.cos(a) * 3.4, .25, SITE.z + Math.sin(a) * 4.1, Math.cos(a) * 1.6, .5 + Math.random(), Math.sin(a) * 1.6); }
+        if (G.up && G.st - G.up > 2 && !G.party) { G.party = 1; sound.ding(2); for (let k = 0; k < 34; k++) w.puff('confetti', SITE.x + 3.4 + Math.random(), 2.6, SITE.z + (Math.random() - .5) * 6, 1 + Math.random() * 3, 2 + Math.random() * 3, (Math.random() - .5) * 4, ['#E8412F', '#FFB21A', '#1E9E5A', '#2E6FD8', '#FFF4DC'][k % 5]); }
+        if (G.up && G.st - G.up > 4.8) { G.up = G.party = 0; trip.next = 3; stage('free'); if (built % 2 === 0 && built <= 6) { tune = built / 2; save({ tune }); hint(`You earned ${TUNES[tune]}. Try it.`, 5); sound.horn(tune); } tell(); if (built === STAGES.length) { sound.fanfare(); clear(); $('#keys').showModal(); } } }
+      else if (G.st > 1.9) { trips++; save({ trips }); trip.next = 5; stage('free'); hint('Another one delivered.', 2.4); for (let k = 0; k < 16; k++) w.puff('petal', carV.x + (Math.random() - .5), 2.2, carV.z + (Math.random() - .5), (Math.random() - .5) * 4, 1.5 + Math.random() * 2, (Math.random() - .5) * 4, k % 2 ? '#F28A0F' : '#F8B81C'); tell(); }
     } else if (G.stage === 'free' && G.mode === 'drive') { trip.next -= dt; if (ajji.on && G.st > 7) ajji.on = false; if (trip.next < 0) { newTrip(); tell(); sound.ding(0); } }
     else if (G.stage === 'off' && G.mode === 'drive') { G.kerbAt = t1.set(office.x - 2, 0, office.z + 1).clone(); k = 1; car.input.go = 0; const dx = DOOR.x - ajji.p.x, dz = DOOR.z - ajji.p.z, d = Math.hypot(dx, dz); ajji.h = Math.atan2(dx, dz); ajji.walk += dt * 10; const q = Math.min(d, dt * 2.1); if (d > .05) { ajji.p.x += dx / d * q; ajji.p.z += dz / d * q; } ajji.p.y = ajji.p.z < -4.5 ? .13 : .02; if (G.st > 2.6) enterToy(); }
     G.kerb += (k - G.kerb) * Math.min(1, dt * 2.6);
   }
+
+  /* billboards: slow down in front of one and you can look inside the real office */
+  function boards() { const b = driving() && Math.abs(car.speed) < 6 && G.stage !== 'board' && G.stage !== 'off' ? w.site.near(car.pos, car.fwd) : null; if (b === api.near) return; api.near = b; if (b) { const q = $(`#p-${b.slug}`); $('b', ui.peek).textContent = q.dataset.name; ui.peek.dataset.slug = b.slug; sound.pop(); } show(ui.peek, !!b); }
 
   /* ---------------------------------------------------------------- one frame */
   const carF = new V(); let acc = 0; const pudd = D.place._puddle; let wet = 0;
@@ -182,7 +198,7 @@ async function create() {
     seat.set(.0, .735 - HIP.man, .19).applyQuaternion(carQ).add(carV); M.compose(seat, carQ, t2.set(1, 1, 1)); const lean = clamp(-car.side * .02 - car.tilt * .5, -.16, .16), dp = POSE.drive(car.steer * 1.4); dp[0] = [.08, 0, lean]; if (G.now - G.honk < .4) dp[3] = [-.7, 0, 0]; P.man.put(0, M, dp);
     // the passenger, aboard or on foot
     if (G.aboard) { seat.set(.12, .80 - HIP[pax.kind], -.60).applyQuaternion(carQ).add(carV); M.compose(seat, carQ, t2.set(1, 1, 1)); const s = POSE.sit(now); s[0] = [-.05 + clamp(car.input.go * -.05, -.1, .1), 0, lean * 2.2]; if (sp > 7 || Math.abs(car.tilt) > .12) { s[4] = [-1.9, 0, .3]; s[5] = [-.5, 0, 0]; } P[pax.kind].put(pax.id, M, s); }
-    else if (ajji.on) { let y = ajji.p.y, pose = ajji.mood === 'wave' ? (Math.hypot(C.x - ajji.p.x, C.z - ajji.p.z) < 45 ? POSE.wave(now) : POSE.stand(now)) : POSE.walk(ajji.walk, .8); if (ajji.mood === 'wave') { ajji.h += wrap(Math.atan2(C.x - ajji.p.x, C.z - ajji.p.z) - ajji.h) * Math.min(1, dt * 3); } let q = 0; if (G.hop) { q = clamp(G.hop); const f = t1.set(.12, .80 - HIP[pax.kind], -.60).applyQuaternion(carQ).add(carV); t3.copy(ajji.p).lerp(f, sm(q)); t3.y += Math.sin(q * Math.PI) * .28; const h = Math.atan2(Math.sin(ajji.h) * (1 - q) + 2 * (t2.set(0, 0, 1).applyQuaternion(carQ)).x * q, Math.cos(ajji.h) * (1 - q) + 2 * t2.z * q); M.copy(w.mat(t3.x, t3.y, t3.z, h)); P[pax.kind].put(pax.id, M, mixPose(POSE.jump(1), POSE.sit(now), sm(q))); } else { M.copy(w.mat(ajji.p.x, y, ajji.p.z, ajji.h)); P[pax.kind].put(pax.id, M, pose); } }
+    else if (ajji.on) { let y = ajji.p.y, pose = ajji.mood === 'stand' ? POSE.cheer(now) : ajji.mood === 'wave' ? (Math.hypot(C.x - ajji.p.x, C.z - ajji.p.z) < 45 ? POSE.wave(now) : POSE.stand(now)) : POSE.walk(ajji.walk, .8); if (ajji.mood === 'wave') { ajji.h += wrap(Math.atan2(C.x - ajji.p.x, C.z - ajji.p.z) - ajji.h) * Math.min(1, dt * 3); } let q = 0; if (G.hop) { q = clamp(G.hop); const f = t1.set(.12, .80 - HIP[pax.kind], -.60).applyQuaternion(carQ).add(carV); t3.copy(ajji.p).lerp(f, sm(q)); t3.y += Math.sin(q * Math.PI) * .28; const h = Math.atan2(Math.sin(ajji.h) * (1 - q) + 2 * (t2.set(0, 0, 1).applyQuaternion(carQ)).x * q, Math.cos(ajji.h) * (1 - q) + 2 * t2.z * q); M.copy(w.mat(t3.x, t3.y, t3.z, h)); P[pax.kind].put(pax.id, M, mixPose(POSE.jump(1), POSE.sit(now), sm(q))); } else { M.copy(w.mat(ajji.p.x, y, ajji.p.z, ajji.h)); P[pax.kind].put(pax.id, M, pose); } }
     const r = G.mode === 'toy' ? toy.step(dt, now) : null; if (r) P.ajji.put(0, r.m, r.pose); if (G.mode === 'toy') toyEvents(); else if (G.mode !== 'toy') toy.step(dt, now);
     // pavements
     const later = [], shadeR = w.low ? 5 : 8;
@@ -207,7 +223,7 @@ async function create() {
   }
   let last = 0, ft = 16, frames = 0, seen = true; new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe($('#stage'));
   function tick(dt) {
-    G.now += dt; G.t += dt; story(dt); physics(dt); car.at(clamp(acc / STEP), carV, carQ); effects(dt); autos(dt); folk(dt);
+    G.now += dt; G.t += dt; story(dt); physics(dt); car.at(clamp(acc / STEP), carV, carQ); effects(dt); w.site.step(dt, camEye, carV); boards(); autos(dt); folk(dt);
     if (G.waking) { G.wt += dt; G.wake = Math.min(400, 1 + G.wt * 11.5 + Math.max(0, G.wt - 5) ** 2 * 9); U.uWakeR.value = G.wake; if (G.t > (CALM ? 3 : 8.5) && G.mode === 'wake') { go('drive'); tell(); hint(''); cut = false; api.onWake && api.onWake(); } if (G.wake >= 400) G.waking = false; }
     const awake = G.wake > 30; sound.rain(w.wx.rain * (G.mode === 'toy' ? .35 : 1)); sound.layers({ drone: awake ? .22 : .55, drum: awake ? .8 : G.stage === 'ride' ? .4 : 0, pluck: awake ? .8 : 0, bass: awake ? .7 : 0, bells: awake ? .8 : 0 });
     signs(dt); w.stepPuffs(dt); camera(dt); U.uTime.value = G.now;
@@ -217,7 +233,7 @@ async function create() {
     if (raw < 250) ft += (raw - ft) * .05; if (++frames % 80 === 0) { if (ft > 23) w.quality(w.dpr * .86); else if (ft < 13) w.quality(w.dpr * 1.07); } if (frames === 3) root.classList.add('ready'); api.ft = ft;
   }
   addEventListener('resize', () => w.resize()); go('title'); if (saved.woke) G.stage = 'free'; car.read(); requestAnimationFrame(frame);
-  Object.assign(api, { loose, tick, render: () => w.render(carV), key, eye: camEye, stage, world, camera, cutTo: () => { cut = true; } }); window.__g = api; return api;
+  Object.assign(api, { loose, tick, clear, render: () => w.render(carV), key, eye: camEye, stage, world, camera, cutTo: () => { cut = true; } }); window.__g = api; return api;
 }
 
 /* ---------------------------------------------------------------- the page around the game */
@@ -231,7 +247,7 @@ document.addEventListener('click', async (e) => {
   if (k === 'top') { e.preventDefault(); scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); } if (k === 'reset') game && game.reset(); if (k === 'paint') { game && game.paint(b.value); }
   if (k === 'photo') { $('#menu').close(); game && game.photo(true); } if (k === 'slide' && game) { $('#menu').close(); game.leave(); root.classList.add('playing'); sound.start(); sound.pause(false); game.toOffice(); } if (k === 'photo-off') game && game.photo(false);
   if (k === 'snap' && game) { const f = new File([await game.snap()], 'worth-the-commute.png', { type: 'image/png' }); if (COARSE && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch { /* closed */ } } else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } }
-  if (k === 'again') game.again(); if (k === 'real') { $('#real').showModal(); $('#real').scrollTop = 0; }
+  if (k === 'peek') { game && game.clear(); $(`#p-${b.dataset.slug}`).showModal(); } if (k === 'again') game.again(); if (k === 'real') { $('#real').showModal(); $('#real').scrollTop = 0; }
 });
 $('#real').addEventListener('close', () => { if (game && game.mode === 'toy') { game.wake(); } });
 if (canPlay) {

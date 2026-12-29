@@ -1,6 +1,6 @@
 """Writes ../index.html. Facts come from build/content.py and v3/build/content3.py; nothing is added to them.
 Usage: python page.py"""
-import sys, os, html
+import sys, os, html, json
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(f'{H}/../../..')
 sys.path[:0] = [f'{ROOT}/build', f'{ROOT}/v3/build']
@@ -26,6 +26,18 @@ facts = ''.join(f'<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>' for a, b in s1['fac
 serv = ''.join(f'<li><a href="../services/{x["slug"]}.html">{e(x["name"])}</a><span>{e(x["line"])}</span></li>' for x in C.SERVICES)
 paints = ''.join(f'<label style="--a:{a};--b:{b}"><input type="radio" name="paint" value="{k}"><span></span>{n}</label>' for k, n, a, b in (('green', 'City green', '#12804A', '#F2B51D'), ('black', 'Night black', '#1B1C20', '#F2B51D'), ('blue', 'Lake blue', '#1F5FA8', '#F4EEE0'), ('red', 'Stall red', '#B5271E', '#F2B51D'), ('marigold', 'Marigold', '#E98A12', '#2B2A33')))
 skies = ''.join(f'<label><input type="radio" name="sky" value="{k}"><span>{n}</span></label>' for k, n in (('live', 'As it is in Bengaluru'), ('sunny', 'Sunny'), ('cloudy', 'Cloudy'), ('rain', 'Rain'), ('night', 'Night')))
+T = {n: x for n, x in C3.STEPS}
+SAY = {'Strategy and space planning': 'Headcount, growth, ways of working. Then the walls.', 'Design': 'I have the drawings. Mind the potholes.', 'MEP and networking': 'Air, power and data go in first. Not later.', 'Build': 'We build what we drew.', 'Furniture': 'Which chair? That depends on the team.', 'Commissioning': 'I test everything before people arrive.', 'Handover': 'I have the keys.'}
+stages = [[n, x, SAY[n]] for n, x in C3.STEPS[1:]]
+facts_js = json.dumps(dict(stages=stages, numbers=[f"{a}{b} {n[0].lower() + n[1:]}." if not c else f"{c}{a} {n[0].lower() + n[1:]}." for a, b, c, n in C.NUMBERS]), ensure_ascii=False).replace('</', '<\\/')
+peeks = ''
+for s in order[1:]:
+    f = F[s]
+    peeks += f'''<dialog class="sheet" id="p-{s}" data-name="{e(f['name'])}, {e(f['city'])}" aria-labelledby="t-{s}"><button class="sheet__x btn btn--w" type="button" data-do="close">Back to driving</button>
+<h2 id="t-{s}">{e(f['idea'])}</h2><p class="lead">{e(f['line'])}</p><dl class="facts">{''.join(f'<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>' for a, b in f['facts'])}</dl>
+<div class="rls"><figure class="rl rl--full">{pic(f['hero'], f"{f['name']}, {f['city']}")}</figure>{''.join(f'<figure class="rl rl--{k}">{pic(n, a)}<figcaption>{e(a)}</figcaption></figure>' for n, k, a in f['gal'])}</div>
+<p class="sheet__f"><a class="btn btn--m" href="../work/{s}.html">Read the project</a><button class="btn btn--w" type="button" data-do="close">Back to driving</button></p></dialog>
+'''
 out = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -45,7 +57,9 @@ out = f'''<!doctype html>
 <canvas id="gl" tabindex="-1" aria-label="The city. Drive with the arrow keys, or press and drag."></canvas>
 <div class="title"><h1>Worth the commute</h1><p>The city is still half asleep. Drive an auto, bring people to offices worth the trip, and wake it up.</p>
 <button class="go" id="start" type="button" hidden><i></i><b>Start driving</b></button><p class="title__w" data-wx hidden></p><p class="title__f" id="fail" hidden>The game could not start on this device. Every project is below.</p></div>
-<p class="task" id="task" role="status" aria-hidden="true"></p>
+<p class="task" id="task" role="status" aria-hidden="true"><span></span><b class="pips" id="pips" role="img" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i></b></p>
+<div class="card" id="card" role="status" aria-hidden="true"><small></small><strong></strong><p></p></div>
+<button class="peek" id="peek" type="button" data-do="peek" aria-hidden="true" inert><b></b><span>See inside</span></button>
 <p class="hint" id="hint" role="status" aria-hidden="true"></p>
 <p class="say" id="say" role="status" aria-hidden="true"></p>
 <p class="vh" id="status" role="status"></p>
@@ -65,6 +79,8 @@ out = f'''<!doctype html>
 <h2 id="real-t">{e(s1['idea'])}</h2><p class="lead">{e(s1['line'])}</p><dl class="facts">{facts}</dl>
 <div class="rls"><figure class="rl rl--full">{pic(s1['hero'], 'The real floor: a red spiral slide, ring swings and a seesaw beside deep planting')}<figcaption>The real floor: a red spiral slide, ring swings and a seesaw beside deep planting</figcaption></figure>{real}</div>
 <p class="sheet__f"><a class="btn btn--m" href="../work/seven-eleven-bengaluru.html">Read the project</a><button class="btn btn--w" type="button" data-do="close">Close and wake the street</button></p></dialog>
+{peeks}<dialog class="sheet sheet--s" id="keys" aria-labelledby="keys-t"><h2 id="keys-t">The keys are yours</h2><p class="lead">You drove seven stages of a Zyeta project to the park, and the office is open. {e(T['Handover'])}</p><p class="sheet__f"><a class="btn btn--m" href="../contact.html">Start a brief</a><button class="btn btn--w" type="button" data-do="close">Keep driving</button></p></dialog>
+<script type="application/json" id="facts">{facts_js}</script>
 <dialog class="menu" id="menu" aria-labelledby="menu-t"><div class="menu__h"><h2 id="menu-t">Menu</h2><button class="btn btn--w" type="button" data-do="close">Close</button></div>
 <div class="menu__b"><ul class="menu__l"><li><a href="#work" data-do="work">See the work</a></li><li><a href="../services.html">Services</a></li><li><a href="../studio.html">Studio</a></li><li><a href="../insights.html">Insights</a></li><li><a href="../careers.html">Careers</a></li><li><a href="../contact.html">Start a brief</a></li></ul>
 <div class="menu__g"><fieldset id="paints"><legend>Paint the auto</legend>{paints}</fieldset>
