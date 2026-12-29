@@ -22,7 +22,7 @@ export const GAMES = {
   'tdcx-hyderabad': { name: 'Every call', make: floor, why: 'TDCX answers customers all day. Zyeta painted Hyderabad on their brick, and here every answered call paints a little more.' },
 };
 /** two scenes of the project use the same shell: the phone call, and showing the plate */
-const SCENES = { 'first-call': { name: 'The first call', make: call }, 'show-ritu': { name: 'Your plate', make: show } };
+const SCENES = { 'first-call': { name: 'The first call', make: call }, 'show-ritu': { name: 'Your floor', make: show } };
 
 export function buildGames(X) {
   const { w, slide, sound, el, CALM } = X, $ = (s) => el.querySelector(s), P = w.people, M = new THREE.Matrix4(), t1 = new V(), t2 = new V(), q1 = new THREE.Quaternion(), UP = new V(0, 1, 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2();

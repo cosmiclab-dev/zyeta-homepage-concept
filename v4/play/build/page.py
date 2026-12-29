@@ -6,6 +6,7 @@ H = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(f'{H}/../
 sys.path[:0] = [f'{ROOT}/build', f'{ROOT}/v3/build']
 import content as C, content3 as C3
 e = html.escape
+C3.STEPS = [(n, t.replace('on the plate', 'on the floor')) for n, t in C3.STEPS]      # 'plate' is a trade word
 
 
 def pic(name, alt, cls='', lazy=True, sizes='100vw'):
