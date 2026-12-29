@@ -26,6 +26,7 @@ export function buildMap(X) {
   const marks = (g, n, at, k, beat, turn) => {
     for (const q of X.stops) { const p = at(q.at[0], q.at[1]), next = q === n.next; if (!p[2] && !next) continue; const o = OFF.has(q.id); if (next) { g.beginPath(); g.arc(p[0], p[1], (o ? 8.5 : 7) * k * (1.25 + beat * .35), 0, TAU); g.fillStyle = `rgba(200,50,31,${(.42 - beat * .3).toFixed(2)})`; g.fill(); } dot(g, p[0], p[1], (o ? 7 : 5.2) * k, next ? C.red : o ? C.sun : '#fff', next ? '#fff' : C.ink, 1.8 * k); }
     if (n.person) { const p = at(...n.person); g.save(); g.translate(p[0], p[1]); dot(g, 0, 0, 8.5 * k, '#1f5fa8', '#fff', 2 * k); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, -2.2 * k, 1.9 * k, 0, TAU); g.fill(); g.beginPath(); g.arc(0, 4 * k, 3.4 * k, Math.PI, TAU); g.fill(); g.restore(); }
+    for (const f of n.folk || []) { const p = at(f.x, f.z); dot(g, p[0], p[1], 6.5 * k, f.colour, '#1b2030', 1.8 * k); }
     for (const f of n.friends) { const p = at(f.x, f.z); arrow(g, p[0], p[1], Math.PI - f.h + turn, 7 * k, f.colour); }
   };
   return {

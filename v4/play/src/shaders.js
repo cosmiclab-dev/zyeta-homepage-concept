@@ -86,7 +86,10 @@ vec3 lamps(vec3 P, vec3 N, float w){                     // street lamps and the
   float k = DARK(w); if (k < .02) return vec3(0.); float pool = texture2D(uProbe, (P.xz - uProbeBox.xy) / uProbeBox.zw).b; pool = pool * pool * 1.5 + pool * .22;
   vec3 c = vec3(1.5, .84, .36) * pool * (.30 + .70 * max(N.y, 0.) + .28 * (1. - abs(N.y))) * smoothstep(7.5, 3.2, P.y);
   if (uSite.w > .01) { vec2 q = max(abs(P.xz - uSite.xz) - vec2(2.75, 3.45), 0.); float e = dot(q, q); c += vec3(1.7, 1.16, .62) * uSite.w * (e < .001 ? .62 + .5 * max(N.y, 0.) : .75 * max(N.y, .25)) / (1. + e * .7) * smoothstep(3.3, 2.9, P.y); }      // the finished office glows after dark
-  vec3 d = P - uHeadP; float r = length(d); d /= max(r, .01); float cone = smoothstep(.80, .975, dot(d, uHeadD)); c += vec3(1.9, 1.55, 1.05) * cone * max(.12, dot(N, -d)) * 1.5 / (1. + r * r * .016) * smoothstep(34., 20., r) * smoothstep(.2, .9, r); return c * k; }
+  vec3 d = P - uHeadP; float r = length(d); d /= max(r, .01); float cone = smoothstep(.80, .975, dot(d, uHeadD)); c += vec3(1.9, 1.55, 1.05) * cone * max(.12, dot(N, -d)) * 1.5 / (1. + r * r * .016) * smoothstep(34., 20., r) * smoothstep(.2, .9, r);
+  // the beam lying on the road: narrow and bright near the vehicle, wider and softer ahead
+  vec2 hd = normalize(uHeadD.xz), hq = P.xz - uHeadP.xz; float hf = dot(hq, hd), hl = abs(hq.x * hd.y - hq.y * hd.x), hw = 1.05 + hf * .17; if (hf > .2 && hf < 38.) { float two = .72 + .28 * smoothstep(.0, .6, hl / hw) * smoothstep(1.4, .7, hl / hw); c += vec3(9.5, 8.3, 6.2) * two * exp(-hl * hl / (hw * hw) * 1.25) * smoothstep(.3, 2.6, hf) * smoothstep(38., 12., hf) / (1. + hf * .07) * (.25 + .75 * max(N.y, 0.)) * smoothstep(1.9, .2, P.y - uHeadP.y + .8); }
+  return c * k; }
 float shade(vec3 w, float bias){                       // shadows of moving things
   if (uShadowOn < .5) return 1.; vec4 p = uShadowM * vec4(w, 1.); vec3 q = p.xyz * .5 + .5;
   if (q.x < .01 || q.y < .01 || q.x > .99 || q.y > .99) return 1.; float s = 0.; vec2 t = vec2(1. / 1024.);
