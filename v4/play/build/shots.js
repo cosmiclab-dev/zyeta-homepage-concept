@@ -1,0 +1,14 @@
+// Pictures for review: each office from the street, each game in play, and the arrival card on a phone.
+// usage: node build/shots.js http://localhost:8123/v4/play/ ../v4/play/shots
+const { chromium } = require('playwright'); const [, , url, out] = process.argv;
+const OFFICES = [['linkedin', 'linkedin-bengaluru', 'run(4.4); g.games.press(0, true); run(.3)'], ['seven-eleven-2', 'seven-eleven-phase-2', 'run(3.4); g.games.press(0, true); run(1.2)'], ['iff', 'iff-hyderabad', 'run(1); for (const [k, s] of [[0, .9], [1, 1.1], [2, .5]]) { g.games.press(k, true); run(s); g.games.press(k, false); } g.games.press(2, true); run(.1)'], ['tdcx', 'tdcx-hyderabad', 'for (let i = 0; i < 840; i++) { g.tick(1 / 60); if (i % 31 === 0) for (const k of [0, 1, 2]) g.games.press(k, true); }'], ['seven-eleven-1', 'seven-eleven-bengaluru', 'run(2); g.games.press(0, true); run(2.4)']];
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const open = async (o) => { const p = await (await b.newContext(o)).newPage(); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.route('**/api.open-meteo.com/**', (r) => r.abort()); await p.addInitScript(() => localStorage.setItem('zyeta-v4-play', JSON.stringify({ sky: 'sunny', woke: 1, quiet: 1, built: 7 }))); await p.goto(url); await p.waitForFunction('window.__g', null, { timeout: 90000 }); await p.evaluate(() => { const g = window.__g; g.hold = true; document.documentElement.classList.add('ready'); g.play(); g.trip.next = 1e9; window.run = (s) => { for (let i = 0; i < s * 60; i++) g.tick(1 / 60); }; return Promise.all(g.w.offices.rooms.map((r) => g.w.offices.load(r))); }); await p.waitForTimeout(400); return p; };
+  const act = (p, code) => p.evaluate((c) => new Function('g', 'run', c)(window.__g, window.run), code), shot = async (p, n) => { await p.waitForTimeout(700); await p.evaluate('__g.render()'); await p.screenshot({ path: `${out}/${n}.jpg`, type: 'jpeg', quality: 84 }); console.log(n); };
+  const p = await open({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  for (const [n, id, play] of OFFICES) { await act(p, `g.visit("${id}")`); await p.waitForTimeout(500); await act(p, 'run(10)'); await shot(p, `office-${n}`); await act(p, `g.playGame("${id}"); ${play}`); await shot(p, `game-${n}`); await act(p, 'g.endGame(); run(.5)'); }
+  const m = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  for (const [n, id, play] of OFFICES.slice(0, 4)) { await act(m, `g.visit("${id}")`); await m.waitForTimeout(500); await act(m, 'run(10)'); await shot(m, `phone-office-${n}`); await act(m, `g.playGame("${id}"); ${play}`); await shot(m, `phone-game-${n}`); await act(m, 'g.endGame(); run(.5)'); }
+  await b.close();
+})();

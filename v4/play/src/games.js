@@ -134,7 +134,7 @@ export function buildGames(X) {      // X: w, slide, sound, ui, say how it ended
 
   Object.assign(G, {
     ready: (id) => id === 'seven-eleven-bengaluru' || !!room(id)?.ready,
-    start(id) { G.stop(); G.id = id; G.t = 0; area.replaceChildren(); $('.gm__n').textContent = GAMES[id].name; line.textContent = GAMES[id].how; num.textContent = clock.textContent = ''; G.on = true; G.g = All[id](); },
+    start(id) { G.stop(); G.id = id; el.dataset.game = id; G.t = 0; area.replaceChildren(); $('.gm__n').textContent = GAMES[id].name; line.textContent = GAMES[id].how; num.textContent = clock.textContent = ''; G.on = true; G.g = All[id](); },
     stop() { if (G.g) { G.g.off(); G.g = null; } G.on = false; tray.replaceChildren(); area.replaceChildren(); },
     press, step(dt, now) { if (!G.g) return; if (G.on) { G.t += dt; G.g.step(dt, now); } }, folk(now) { if (G.g) G.g.folk(now); }, cam: (port) => G.g.cam(port),
   });
