@@ -12,8 +12,9 @@ export function buildPhysics(RAPIER, city) {
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 }); world.timestep = STEP;
   const CD = RAPIER.ColliderDesc, q = new THREE.Quaternion(), up = new V(0, 1, 0);
   const ground = world.createCollider(CD.cuboid(140, 1, 140).setTranslation(0, -1, 0).setFriction(.8));
-  for (const [x, y, z, hx, hy, hz, t] of city.col.boxes) { q.setFromAxisAngle(up, t); world.createCollider(CD.cuboid(hx, hy, hz).setTranslation(x, y, z).setRotation(q).setFriction(.25)); }
-  for (const [x, y, z, r, h] of city.col.cyls) world.createCollider(CD.cylinder(h, r).setTranslation(x, y, z).setFriction(.25));
+  const free = [...(city.place?.scooter || []), ...(city.place?.drum || [])], moves = (x, z) => free.some((a) => Math.hypot(a[0] - x, a[2] - z) < .05);      // these have bodies of their own
+  for (const [x, y, z, hx, hy, hz, t] of city.col.boxes) { if (moves(x, z)) continue; q.setFromAxisAngle(up, t); world.createCollider(CD.cuboid(hx, hy, hz).setTranslation(x, y, z).setRotation(q).setFriction(.25)); }
+  for (const [x, y, z, r, h] of city.col.cyls) if (!moves(x, z)) world.createCollider(CD.cylinder(h, r).setTranslation(x, y, z).setFriction(.25));
   for (const m of city.col.meshes) world.createCollider(CD.trimesh(new Float32Array(m.v), new Uint32Array(m.i)).setFriction(.7));
   return { world, ground };
 }

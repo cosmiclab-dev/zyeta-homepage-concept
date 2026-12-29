@@ -28,7 +28,7 @@ button { font: inherit; color: inherit }
 .top > * { pointer-events: auto }
 .top__a { color: #fff; display: flex; flex-direction: column; gap: 3px; text-shadow: 0 1px 10px #0d122699 }
 .top__z { font: 800 1.75rem/1 "Baloo 2"; text-decoration: none; padding: 8px 0 }
-.top__n { font-size: .8125rem; line-height: 1.25; max-width: 21ch; margin-top: -8px }
+.top__n { font-size: .8125rem; line-height: 1.25; width: fit-content; background: #141a30d9; padding: 5px 10px 3px; border-radius: 9px; margin-top: -4px; text-shadow: none }
 .top__r { display: flex; gap: 8px }
 
 .stage { position: relative; height: 100svh; min-height: 340px; overflow: hidden; background: var(--night); color: #fff; isolation: isolate }
@@ -41,7 +41,6 @@ button { font: inherit; color: inherit }
 .playing .stage { position: fixed; inset: 0; height: 100dvh; z-index: 10 }
 .playing .top { position: fixed }
 .playing #gl { touch-action: none; cursor: grab }
-.playing .top__n { max-width: none }
 
 .title { position: absolute; z-index: 3; left: calc(var(--pad) + var(--safe-l)); bottom: calc(clamp(24px, 6vh, 64px) + var(--safe-b)); max-width: min(560px, calc(100% - 2 * var(--pad))); transition: opacity .3s, transform .45s var(--out), visibility 0s .45s }
 .title h1 { font-size: clamp(2.9rem, 1.2rem + 6.6vw, 6rem); letter-spacing: -.022em; line-height: .88; text-shadow: 0 2px 30px #0d1226b3 }
@@ -146,7 +145,7 @@ html:not(.can) .menu__g, html:not(.can) .stage canvas { display: none }
 .menu__w { margin-top: 10px }
 @media (max-width: 720px) {
   .top__z { font-size: 1.5rem } .top__r .btn--b { display: none } .top__r { gap: 6px } .top .btn { padding-inline: 13px; font-size: 1rem }
-  .top__n { max-width: 17ch; font-size: .75rem }
+  .top__n { max-width: 19ch; font-size: .75rem }
   .wk, .wk:nth-child(n) { grid-column: span 12 } .wk:nth-child(n) img { aspect-ratio: 3/2 }
   .serv li { grid-template-columns: 1fr } .menu__b { grid-template-columns: 1fr } .menu__l { columns: 2 } .rl--wide, .rl--narrow { grid-column: span 12 } .rl--wide img, .rl--narrow img { height: auto }
   .hold { width: calc(100vw - 2 * var(--pad)) } .after div .btn { flex: 1 1 auto }

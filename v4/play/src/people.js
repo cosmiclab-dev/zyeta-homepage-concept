@@ -7,18 +7,18 @@ export const SKINS = ['#7A4A32', '#96603F', '#B07A54', '#633A28', '#A56C48'], HA
 const TOPS = ['#E9E3D6', '#2F5D8A', '#C5452F', '#D99A2B', '#3C7A5C', '#7C3F63', '#8FA9B8', '#E07B54', '#454C5E'], LOWS = ['#2B3040', '#4A4038', '#6B6458', '#28405C', '#8A7B66'], ACCS = ['#3A2A22', '#1E1E22', '#E8B23A', '#D9739F', '#2F7A6B', '#F1EBDD'];
 export const [PEL, HEAD, UAL, LAL, UAR, LAR, THL, SHL, THR, SHR] = Array.from({ length: 10 }, (_, i) => i);
 
-export function crowd(geo, joints, max) {
+export function crowd(geo, joints, max, like) {
   const g = new THREE.InstancedBufferGeometry(); for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g.instanceCount = 0;
   const data = new Float32Array(30 * max * 4), tex = new THREE.DataTexture(data, 30, max, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true;
   const rows = new THREE.InstancedBufferAttribute(Float32Array.from({ length: max }, (_, i) => i), 1); g.setAttribute('iRow', rows);
-  const wear = [], cols = {}; for (const n of ['iTop', 'iLow', 'iSkin', 'iHair', 'iAcc']) { cols[n] = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); g.setAttribute(n, cols[n]); }
+  const wear = like ? like.wear : [], cols = {}; for (const n of ['iTop', 'iLow', 'iSkin', 'iHair', 'iAcc']) { cols[n] = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); g.setAttribute(n, cols[n]); }
   const uni = { ...U, uBones: { value: tex }, uRows: { value: max } };
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: CROWD_V, fragmentShader: PROP_F, side: THREE.DoubleSide })); mesh.frustumCulled = false;
   mesh.userData.depth = new THREE.ShaderMaterial({ uniforms: uni, vertexShader: CROWD_V, fragmentShader: DEPTH_F, side: THREE.DoubleSide }); mesh.layers.enable(1);
   const J = joints.map((j) => ({ p: j[0], v: new THREE.Vector3(j[1], j[2], j[3]) })), M = Array.from({ length: 10 }, () => new THREE.Matrix4()), t = new THREE.Matrix4(), e = new THREE.Euler();
   const root = new THREE.Matrix4(), last = new Int16Array(max).fill(-1); let n = 0;
   return {
-    mesh, joints: J, max,
+    mesh, joints: J, max, wear, forget() { last.fill(-1); },
     dress(i, o = {}) { const pick = (a, k) => lin(a[Math.floor(Math.abs(Math.sin(i * 12.9898 + k * 78.233)) * 43758.5) % a.length]); const s = { iTop: o.top ? lin(o.top) : pick(TOPS, 0), iLow: o.low ? lin(o.low) : pick(LOWS, 1), iSkin: o.skin ? lin(o.skin) : pick(SKINS, 2), iHair: o.hair ? lin(o.hair) : pick(HAIRS, 3), iAcc: o.acc ? lin(o.acc) : pick(ACCS, 4) }; wear[i] = s; last.fill(-1); },
     begin() { n = 0; mesh.userData.near = 0; },
     /** m: where the figure stands; pose: { bone: [x, y, z] turns, y: hip lift } */

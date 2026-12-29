@@ -216,11 +216,25 @@ def tub():
         K.tube('#2B2C2F', [(s * .34, Y(.42), .28), (s * .42, Y(.0), .215)], .025, 8, 1)       # trailing arms
 
 
+RIBS = (-.10, .36, .985, 1.50)
+
+
+def lift(x, f, z):
+    """how much the stretched canvas rises above the flat outline"""
+    if z < 1.50:
+        return 0.
+    side = max(0., 1 - (x / .53) ** 2)
+    a = max([r for r in RIBS if r <= f] or [RIBS[0] - .3]); b = min([r for r in RIBS if r > f] or [RIBS[-1] + .25])
+    t = (f - a) / (b - a)
+    ends = min(1., max(0., (f + .22) / .30)) * min(1., max(0., (1.70 - f) / .16))
+    return ends * ((.046 - .013 * math.sin(math.pi * min(1., max(0., t)))) * side ** .8) * min(1., (z - 1.50) / .12)
+
+
 def roof():
     """canvas hood on a pipe frame; the sides are open beside the passengers"""
     prof = K.rounded(side([(-.360, .70), (-.250, 1.42), (-.13, 1.625), (.12, 1.685), (.85, 1.712), (1.52, 1.690), (1.70, 1.625), (1.70, .70)]), [.0, .12, .12, .15, .2, .12, .05, 0], 5)
     hood = K.prism(YELLOW, prof, 1.215, .085, CANVAS, seg=5, angle=32)
-    inside = K.prism(YELLOW, side([(-.36, .50), (-.341, .70), (-.231, 1.415), (-.12, 1.608), (.12, 1.667), (.85, 1.694), (1.52, 1.672), (1.683, 1.60), (1.683, .50)]), 1.185, .075, seg=5, keep=False)
+    inside = K.prism(YELLOW, side([(-.36, .50), (-.341, .70), (-.225, 1.405), (-.085, 1.575), (.13, 1.652), (.85, 1.690), (1.52, 1.668), (1.683, 1.60), (1.683, .50)]), 1.185, .075, seg=5, keep=False)
     K.cut(hood, inside)
     gap = K.prism(YELLOW, K.rounded(side([(.375, .50), (.355, 1.30), (.44, 1.50), (.80, 1.545), (1.95, 1.535), (1.95, .50)]), [0, .1, .1, .05, 0, 0], 5), 2.0, keep=False)
     K.cut(hood, gap)
@@ -236,6 +250,16 @@ def roof():
     lean = math.atan2(.11, .72)
     yb = lambda z: Y(-.360 + (z - .70) * .11 / .72)
     K.cut(hood, K.prism(YELLOW, K.rounded(bw, .06, 5), .3, axis='Y', mx=K.T(0, Y(-.29), 0), keep=False))
+    # stretched over ribs: a crown across the width, a slight sag between the ribs, soft pulls at the edges
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(hood.data)
+    for x in np.linspace(-.50, .50, 13):
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(x, 0, 0), plane_no=(1, 0, 0))
+    for f in np.linspace(-.24, 1.62, 32):
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, Y(f), 0), plane_no=(0, 1, 0))
+    for v in bm.verts:
+        v.co.z += lift(v.co.x, F0 - v.co.y, v.co.z)
+    bm.to_mesh(hood.data); bm.free()
     K.trim(hood, .895)                  # level hem, last: the cutter needs a closed solid
     K.tube('#C98F10', [Vector((x, yb(z) + .002, z)) for x, z in K.rounded(bw, .06, 5)], .008, 6, 1, CANVAS, closed=True)
     K.prism('#C9D4D2', [(x, z - 1.15) for x, z in K.rounded(bw, .06, 5)], .003, axis='Y', mat=GLASS, mx=K.T(0, yb(1.15) - .006, 1.15, rx=lean))
@@ -243,7 +267,7 @@ def roof():
     K.text('#1C1412', 'worth the commute', .128, K.T(0, yb(1.385) + .0015, 1.385, rx=-lean, rz=math.pi), PLASTIC, ext=.0016, font=FONT, res=4)
     # seams over the roof
     for f, z in ((.36, 1.700), (.98, 1.714), (1.50, 1.694)):
-        K.tube('#D79A12', [Vector((x, Y(f), z - .001 - max(0, abs(x) - .53) ** 2 * 6)) for x in np.linspace(-.585, .585, 15)], .006, 5, 1, CANVAS)
+        K.tube('#D79A12', [Vector((x, Y(f), z + .0035 + lift(x, f, z) - max(0, abs(x) - .52) ** 2 * 7)) for x in np.linspace(-.575, .575, 19)], .0065, 5, 1, CANVAS)
     # pipe frame
     for s in (-1, 1):
         x = s * .565
@@ -251,7 +275,7 @@ def roof():
         K.tube(DARK, [(x, Y(.40), .90), (x, Y(.38), 1.45), (x * .94, Y(.30), 1.62)], .012, 8, 4)
         K.tube(DARK, [(x, Y(.33), 1.515), (x, Y(1.60), 1.515)], .011, 8, 1)
         K.tube(DARK, [(x, Y(.38), 1.10), (x * .96, Y(.12), 1.40), (x * .86, Y(-.10), 1.56)], .010, 8, 4)
-    for f, z in ((.30, 1.655), (.985, 1.685), (1.52, 1.655)):
+    for f, z in ((.30, 1.625), (.985, 1.655), (1.50, 1.628)):
         K.tube(DARK, [(-.52, Y(f), z - .03), (-.42, Y(f), z), (.42, Y(f), z), (.52, Y(f), z - .03)], .011, 8, 3)
     K.tube(STEEL, [(-.54, Y(.955), 1.06), (.54, Y(.955), 1.06)], .013, 10, 1)                    # passengers' grab rail
 
@@ -367,5 +391,15 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=False)
 K.mods(lt, ('DECIMATE', dict(ratio=.10))); print('lite', sum(len(p.vertices) - 2 for p in lt.data.polygons), 'triangles')
 wf.location = wr.location = (0, 0, 0)
 K.export(f'{OUT}/auto_lite.glb', [lt])
+# the hero for phones: same parts, same shade map, under half the triangles
+small = []
+for o in O:
+    c = o.copy(); c.data = o.data.copy(); bpy.context.collection.objects.link(c)
+    K.mods(c, ('DECIMATE', dict(ratio=.42 if o is not body else .46)))
+    keep = o.name; o.name = keep + '_big'; o.data.name = keep + '_big'; c.name = c.data.name = keep
+    small.append((o, c, keep))
+K.export(f'{OUT}/auto_s.glb', [c for _, c, _ in small])
+for o, c, keep in small:
+    bpy.data.objects.remove(c); o.name = keep; o.data.name = keep
 K.export(f'{OUT}/auto.glb', O)
 bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/auto.blend')

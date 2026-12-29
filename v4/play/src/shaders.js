@@ -102,7 +102,7 @@ vec3 lit(vec3 col, float id, float extra, vec3 P, vec3 Lp, vec3 Ln, vec3 N, vec3
   int k = int(id + .5); float w = awake(P.xz), rough = .7, metal = 0., spec = .04; vec4 d = detail(Lp, Ln, 1.);
   if (k == 0) { rough = .30 + d.g * .10; spec = .05; col *= .94 + .10 * d.g; }                                         // enamel paint
   else if (k == 1) { vec4 g = detail(Lp, Ln, 5.); rough = .86; spec = .028; col *= .8 + .4 * g.r; col += vec3(.030, .024, .018) * smoothstep(.45, .75, d.g); }
-  else if (k == 2) { vec4 g = detail(Lp, Ln, 7.); rough = .78; col *= .90 + .14 * g.b; col *= .93 + .12 * d.g; N = bump(N, P, g.b * .0011); }
+  else if (k == 2) { vec4 g = detail(Lp, Ln, 1.3), q = detail(Lp.yzx, Ln.yzx, .55); rough = .50; spec = .045; float cr = g.g * .6 + q.g * .4; col *= .90 + .18 * cr; col = mix(col, col * vec3(.78, .70, .58), smoothstep(.50, .74, q.g) * .5); N = bump(N, P, cr * .010); }      // coated canvas: soft creases, dust in the folds
   else if (k == 3) { rough = .40; metal = .85; col *= .85 + .3 * d.g; }
   else if (k == 5) { rough = .55; }
   else if (k == 6) { vec4 g = detail(Lp, Ln, 6.); rough = .48; col *= .84 + .3 * g.g; N = bump(N, P, g.g * .003); }
@@ -157,12 +157,14 @@ void main(){ vec3 d = normalize(vD); vec2 at = cameraPosition.xz + normalize(d.x
 // ---------------------------------------------------------------- the city: light comes from two baked maps, asleep and awake
 export const CITY_V = /* glsl */`
 attribute vec4 color; attribute vec3 _mat; varying vec3 vP, vN; varying vec3 vC; varying vec3 vM; varying vec2 vUv;
-void main(){ vC = color.rgb; vM = vec3(floor(_mat.x * 32.), _mat.yz); vUv = uv; vP = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
+void main(){ vC = color.rgb; vM = vec3(floor(_mat.x * 32.), _mat.yz); vUv = uv; vN = normal; vP = position + normal * (abs(vM.x - 22.) < .5 ? .016 : abs(vM.x - 18.) < .5 ? .007 : 0.);          // signs and glass stand clear of what is behind them
+  gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
 export const CITY_F = /* glsl */`${COMMON}
 uniform sampler2D uAsleep, uAwake, uAtlas; varying vec3 vP, vN; varying vec3 vC; varying vec3 vM; varying vec2 vUv;
 float brick(vec2 p, vec2 s, out vec2 id){ p /= s; float r = floor(p.y); p.x += .5 * mod(r, 2.); id = vec2(floor(p.x), r); vec2 f = fract(p); vec2 e = fwidth(p) + vec2(.02, .05); vec2 a = smoothstep(vec2(0.), e, f) * smoothstep(vec2(0.), e, 1. - f); return a.x * a.y; }
 void main(){
-  int k = int(vM.x + .5); vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (dot(N, V) < 0.) N = -N; float w = awake(vP.xz), dist = length(cameraPosition - vP);
+  int k = int(vM.x + .5); if (k == 21) discard;                         // puddles are drawn on their own, with soft edges
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (dot(N, V) < 0.) N = -N; float w = awake(vP.xz), dist = length(cameraPosition - vP);
   vec3 a = texture2D(uAsleep, vUv).rgb, b = texture2D(uAwake, vUv).rgb; a *= a * 8.8 * uDim; b *= b * 4. * uTint; vec3 c = vC;
   float near = 1. - smoothstep(18., 60., dist); vec4 d1 = detail(vP, N, .11), d2 = detail(vP, N, .9); float rough = .8, spec = 0.; vec3 add = vec3(0.);
   if (k == 8) {                                                         // painted plaster: rain streaks, patches, a dirty foot
@@ -177,13 +179,18 @@ void main(){
   else if (k == 22) { c = pow(texture2D(uAtlas, vM.yz).rgb, vec3(2.2)) * (.86 + .24 * d1.g); spec = .03; rough = .5; }
   else if (k == 0) { spec = .06; rough = .35; c *= .92 + .14 * d1.g; }
   else if (k == 1) { c *= mix(1., .72 + .56 * d2.a, near); spec = .04; rough = .6; }
-  else if (k == 2) { c *= .88 + .18 * texture2D(uDetail, (vP.xz + vP.yy) * 2.).b; c *= .9 + .2 * d1.g; }
-  else if (k == 3) { spec = .25; rough = .4; c *= .85 + .3 * d1.g; }
+  else if (k == 2) { c *= .84 + .30 * texture2D(uDetail, (vP.xz + vP.yy) * .45).g; c *= .9 + .2 * d1.g; }
+  else if (k == 3) { spec = .25; rough = .4; c *= .85 + .3 * d1.g; if (N.y > .9 && vP.y < .05) { vec2 q = abs(fract(vP.xz * 9.) - .5); c *= .55 + .9 * smoothstep(.12, .2, min(q.x, q.y)); spec = .03; rough = .7; } }          // drain covers: cast iron with a raised grid
   else if (k == 5 || k == 15) { c *= .9 + .2 * d1.g; }
+  bool room = abs(vP.x + 5.) < 10.95 && vP.z < -12.02 && vP.z > -24.95 && vP.y < 5.9;                                   // the slide room: ribbed panels, and lights that graze the walls from above
+  float wash = 0.; if (room && abs(N.y) < .5) { float u = abs(N.x) > .5 ? vP.z : vP.x, down = clamp((5.7 - vP.y) / 5.6, 0., 1.), q = abs(fract(u / 2.2) - .5) * 2.; wash = exp(-q * q * mix(26., 2.6, sqrt(down))) * exp(-down * 1.5) * smoothstep(0., .05, down);
+    if (k == 8) { float r = fract(u / .16), e = fwidth(u / .16); float rib = mix(.5 + .5 * cos(r * 6.2832), .5, smoothstep(.2, .7, e)); c *= mix(.70, 1.16, rib); float seam = smoothstep(.0, .02, abs(fract(u / 2.2 + .5) - .5) - .004); c *= mix(.45, 1., seam); N = normalize(N + (abs(N.x) > .5 ? vec3(0., 0., 1.) : vec3(1., 0., 0.)) * sin(r * 6.2832) * .35 * (1. - smoothstep(.2, .7, e))); spec = .05; rough = .5; } }
+  if (k == 9 || k == 10) { b = max(b, mix(uAmbLo, uAmbHi, .8) * mix(.40, .10, uNight)); a = max(a, vec3(.045, .055, .085) * uDim); }
   float s = 1.; if (uShadowOn > .5) { s = shade(vP + N * .06, .0016); vec3 am = mix(uAmbLo, uAmbHi, .6) * mix(.66, .40, uNight); b = mix(min(b, am * max(.4, N.y * .4 + .6)), b, s); a *= mix(.72, 1., s); }
-  vec3 lm = mix(a, b, w) + lamps(vP, N, w); vec3 o = c * lm; float nv = clamp(dot(N, V), 0., 1.); vec3 R = reflect(-V, N); float open = clamp(dot(lm, vec3(.4)) * 1.4, 0., 1.);
+  vec3 lm = mix(a, b, w) + lamps(vP, N, w); if (room) lm = lm * 1.22 + vec3(.06) + vec3(1.15, .98, .76) * wash * 1.5; vec3 o = c * lm; float nv = clamp(dot(N, V), 0., 1.); vec3 R = reflect(-V, N); float open = clamp(dot(lm, vec3(.4)) * 1.4, 0., 1.);
   if (k == 18) {                                                        // windows: some lit, all reflecting
     float seed = vM.y; float on = step(.42, fract(seed * 7.31)), wake2 = smoothstep(.0, .6, w - fract(seed * 3.7) * .4); vec3 room = mix(vec3(1., .66, .34), vec3(1., .84, .62), fract(seed * 13.)) * (.30 + .5 * fract(seed * 5.)); float cur = step(fract(seed * 17.), .5) * smoothstep(.2, .8, texture2D(uDetail, vec2((vP.x + vP.z) * .9, .2)).g);
+    vec2 wq = vec2(abs(N.x) > .5 ? vP.z : vP.x, vP.y); float fold = .72 + .28 * sin(wq.x * 46. + 3. * sin(wq.y * 1.3 + seed * 20.)), drawn = step(fract(seed * 29.3), .42), gap = smoothstep(.10, .16, abs(fract(wq.x * .62 + seed * 9.) - .5)); vec3 tint = mix(vec3(1., .80, .52), fract(seed * 41.) < .5 ? vec3(.95, .55, .40) : vec3(.62, .78, .72), drawn * .55); room *= mix(1., fold * mix(.35, 1., gap), drawn) * tint * (.62 + .55 * smoothstep(-.6, .9, sin(wq.y * 2.03 - 1.))); if (drawn < .5) { float shelf = step(.5, fract(wq.y * 1.9 + seed)) * step(.35, hash(floor(vec2(wq.x * 5., wq.y * 1.9)) + seed)); room *= mix(1., .55, shelf * near); }
     vec3 inside = mix(vec3(.012, .016, .026), vec3(.05, .055, .06), w * (1. - uNight)) + room * on * mix(step(.86, fract(seed * 7.31)) * .9, wake2, w) * (.55 + .45 * cur); vec3 rf = envir(R, .03, w) * (.10 + .75 * pow(1. - nv, 3.)) * (.35 + .65 * open); o = inside * mix(1.15, mix(.8, 1.35, uNight), w) + rf; }
   else if (k == 19) { float g = vM.y; if (g < .02) { float t = smoothstep(.1, .8, w); o = c * lm * .7 + c * t * mix(1.5, 2.6, uNight); } else o = c * (.75 + g * .9) + vec3(.12) * g; }
   else if (k == 7) o = c * lm + c * DARK(w) * 1.4;
@@ -234,3 +241,10 @@ export const SKID_F = 'precision highp float; varying float vA; varying vec2 vU;
 
 export const RAIN_V = /* glsl */`precision highp float; attribute vec4 iSeed; uniform float uTime, uRain; uniform sampler2D uProbe; uniform vec4 uProbeBox; varying float vA; void main(){ vec3 B = vec3(26., 13., 26.); vec3 p = iSeed.xyz * B; p.y -= uTime * (11. + iSeed.w * 4.); p.x += uTime * 1.3; vec3 o = cameraPosition - vec3(B.x * .5, B.y * .42, B.z * .5); p = mod(p - o, B) + o; vec3 w = p + vec3(.05, .42 + .3 * iSeed.w, 0.) * position.y; vec3 s = normalize(cross(vec3(.1, 1., 0.), cameraPosition - w)); w += s * position.x * .010; float g = texture2D(uProbe, (p.xz - uProbeBox.xy) / uProbeBox.zw).g; float d = distance(w, cameraPosition); vA = step(.10, g) * smoothstep(.6, 2.4, d) * smoothstep(14., 8., d) * step(0., p.y); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }`;
 export const RAIN_F = 'precision highp float; varying float vA; uniform vec3 uSkyH; void main(){ gl_FragColor = vec4(pow(uSkyH * .7 + .28, vec3(.4545)), vA * .34); }';
+
+// puddles: an uneven edge, a dark wet rim, then sky
+export const POOL_V = 'attribute vec4 iPool; varying vec2 vQ; varying vec3 vP; varying float vR; void main(){ vQ = position.xy * 2.6; vR = iPool.z; vP = vec3(iPool.x + position.x * iPool.z * 2.6, .012, iPool.y - position.y * iPool.w * 2.6); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }';
+export const POOL_F = /* glsl */`${COMMON} varying vec2 vQ; varying vec3 vP; varying float vR; uniform vec4 uRipple;
+void main(){ float n = texture2D(uDetail, vP.xz * .33).g * .75 + texture2D(uDetail, vP.xz * 1.3).g * .25, d = length(vQ) + (n - .5) * 1.9; float wet = smoothstep(1.32, .98, d), deep = smoothstep(1.0, .86, d); if (wet < .01) discard;
+  float w = awake(vP.xz); vec3 V = normalize(cameraPosition - vP), N = vec3(0., 1., 0.); vec2 g = vec2(texture2D(uDetail, vP.xz * .8 + uTime * .02).g, texture2D(uDetail, vP.zx * .8 - uTime * .017).g) - .5; float r = distance(vP.xz, uRipple.xy), a = uTime - uRipple.z, wave = a < 4. ? sin(r * 13. - a * 15.) * exp(-r * .8 - a * 1.2) * smoothstep(0., .4, a * 5. - r) : 0.; N.xz += g * .05 + normalize(vP.xz - uRipple.xy + 1e-4) * wave * .35; N = normalize(N);
+  float f = .04 + .96 * pow(1. - clamp(dot(N, V), 0., 1.), 4.); vec3 mud = mix(vec3(.030, .029, .030), vec3(.055, .048, .040), n) * mix(vec3(.3, .35, .5), uAmbHi, w); vec3 c = mix(mud, envir(reflect(-V, N), .02, w), f * deep) + lamps(vP, N, w) * vec3(.05, .045, .04); float s = shade(vP, .001); c *= mix(.6, 1., s); gl_FragColor = vec4(tone(air(c, vP, w)), wet * mix(.55, .96, deep)); }`;
