@@ -282,9 +282,9 @@ def cart():
         box('#7A4A28', x, 0, .40, .08, .9, .38, 0, WOOD)
     r = random.Random(4)
     for k, (x, c) in enumerate(((-.62, ('#F28A0F', '#E8641E')), (0, ('#F8B81C', '#FFD23F')), (.62, ('#F7EFE2', '#F2C9D6')))):
-        for i in range(85):
-            a, q = i * 2.4, math.sqrt(i / 85)
-            ball(r.choice(c), x + q * .29 * math.cos(a), q * .46 * math.sin(a), .86 + .22 * (1 - q * q), .046, sub=1, mat=LEAF, extra=0)
+        for i in range(46):
+            a, q = i * 2.4, math.sqrt(i / 46)
+            ball(r.choice(c), x + q * .29 * math.cos(a), q * .46 * math.sin(a), .86 + .22 * (1 - q * q), .060, sub=1, mat=LEAF, extra=0)
     for a in (-1, 1):
         for b in (-1, 1):
             tube('#8E5A33', [(a * .9, b * .48, .8), (a * .9, b * .48, 2.05)], .02, 6, 1, WOOD)
@@ -328,6 +328,12 @@ def make():
         o = K.take(n)
         K.vertex_ao(o, 14, .6, n != 'train')
         O.append(o)
+    far = O[[o.name for o in O].index('scooter')].copy()      # a simpler scooter for across the street
+    far.data = far.data.copy()
+    bpy.context.collection.objects.link(far)
+    far.name = far.data.name = 'scooter_far'
+    K.mods(far, ('DECIMATE', dict(ratio=.22)))
+    O.append(far)
     return O
 
 

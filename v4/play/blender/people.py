@@ -24,6 +24,9 @@ def tag(o, bone, slot=FIX, bone2=None, w=None):
 
 def loft(rings, mat, n=12, cap=True, power=1.0, col='#FFFFFF'):
     """rings: (x, y, z, half width, half depth). power below 1 squares the section off."""
+    if LOD[0]:
+        n = min(n, 7)
+        rings = [r for i, r in enumerate(rings) if i % 2 == 0 or i == len(rings) - 1]
     bm = bmesh.new()
     R = []
     for x, y, z, a, b in rings:
@@ -46,6 +49,8 @@ def limb(pts, mat, n=9, col='#FFFFFF'):
     P = [Vector(p[:3]) for p in pts]
     r = [p[3] for p in pts]
     a, b = (P[1] - P[0]).normalized(), (P[-1] - P[-2]).normalized()
+    if LOD[0] and CUR in ('man', 'woman'):
+        return K.tube(col, P, r, 5, 1, mat, angle=180)
     P = [P[0] - a * r[0] * .8, P[0] - a * r[0] * .4] + P + [P[-1] + b * r[-1] * .4, P[-1] + b * r[-1] * .8]
     r = [r[0] * .45, r[0] * .85] + r + [r[-1] * .85, r[-1] * .45]
     n = HQ(n, max(5, n - 3))
@@ -54,6 +59,8 @@ def limb(pts, mat, n=9, col='#FFFFFF'):
 
 def face(z, y, s=1., smile=1.):
     """eyes, brows, nose, mouth, ears"""
+    if LOD[0]:
+        return
     for a in (-1, 1):
         tag(K.ball('#F5EFE6', a * .034 * s, y - .083 * s, z + .012 * s, .0145 * s, (1.1, .6, .85), 1, SKIN), HEAD)
         tag(K.ball('#1A1210', a * .033 * s, y - .0905 * s, z + .011 * s, .0082 * s, (1, .6, 1.1), 1, PLASTIC), HEAD)
@@ -101,7 +108,8 @@ def arms(sh, el, wr, r=1., sleeve=.55, x=.182, y=.0):
             tag(limb([(*E, .044 * r), (*E.lerp(W, .85), .038 * r)], CLOTH, 10), l, TOP)
         tag(limb([(*E, .034 * r), (*E.lerp(W, .4), .033 * r), (*W, .024 * r)], SKIN), l, SKN)
         tag(K.ball('#FFFFFF', W.x, W.y - .004, W.z - .052, .036 * r, (.55, .95, 1.45), HQ(2, 1), SKIN), l, SKN)
-        tag(limb([(W.x - a * .010, W.y - .028, W.z - .030, .011 * r), (W.x - a * .014, W.y - .046, W.z - .062, .009 * r)], SKIN, 6), l, SKN)
+        if not LOD[0]:
+            tag(limb([(W.x - a * .010, W.y - .028, W.z - .030, .011 * r), (W.x - a * .014, W.y - .046, W.z - .062, .009 * r)], SKIN, 6), l, SKN)
     JOINTS[CUR].update({UAL: [PEL, -x, y, sh], LAL: [UAL, -(x + .040), y + .010, el], UAR: [PEL, x, y, sh], LAR: [UAR, x + .040, y + .010, el]})
 
 
@@ -121,7 +129,8 @@ def legs(hip, knee, ankle, r=1., mat=CLOTH, slot=LOW, x=.082, sandals=False):
 
 
 CUR = None
-HQ = lambda a, b: a if CUR in ('ajji', 'cow', 'dog') else b      # the crowd is drawn many times, so its rings are coarser
+LOD = [False]          # the same people again, simpler, for when they are far away
+HQ = lambda a, b: a if CUR in ('ajji', 'cow', 'dog') else max(1 if a < 4 else 5, int(b * .55)) if LOD[0] else b      # the crowd is drawn many times, so its rings are coarser
 
 
 def start(name, hip, neck):
@@ -161,7 +170,7 @@ def man():
     tag(loft([(0, 0, .84, .128, .094), (0, 0, .90, .132, .098)], CLOTH, 16), PEL, LOW)
     for a in (-1, 1):                                    # open collar
         tag(K.prism('#FFFFFF', [(0, 0), (a * .062, .028), (a * .050, -.018), (a * .016, -.048)], .008, axis='Y', mx=K.T(0, -.052, 1.452, rx=-.55), mat=CLOTH), PEL, TOP)
-    for i in range(4):
+    for i in range(0 if LOD[0] else 4):
         tag(K.ball('#F4EEE2', 0, -.105 + .004 * i * i / 2, 1.33 - i * .085, .007, sub=1), PEL)
     head(1.60, .0)
     hair_short(1.60, .0)
@@ -330,6 +339,11 @@ def pigeon():
 if __name__ == '__main__':
     K.reset()
     O = [f() for f in (man, woman, ajji, dog, cow, pigeon)]
+    LOD[0] = True
+    for f in (man, woman):
+        o = f()
+        o.name = o.data.name = f.__name__ + '_far'
+        O.append(o)
     K.export(f'{sys.argv[1]}/people.glb', O)
     g = {n: [[j.get(i, [0, 0, 0, 0])[0], *(round(v, 4) for v in (lambda p: (p[1], p[3], -p[2]))(j.get(i, [0, 0, 0, 0])))] for i in range(10)] for n, j in JOINTS.items()}
     json.dump(g, open(f'{HERE}/../assets/people.json', 'w'), separators=(',', ':'))
