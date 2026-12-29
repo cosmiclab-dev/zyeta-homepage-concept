@@ -28,8 +28,9 @@ def hero(p, n, h, t): return f'<header class="hero">{scene(p, n)}<div class="her
 
 
 def page(path, title, desc, body, cur='', js='', light=False, ask=True):
+    stop = path[5:-5] if path.startswith('work/') else 'services' if path.startswith('services') else path[:-5] if path != 'work.html' else 'seven-eleven-bengaluru'      # going back to the auto puts you at this page's stop
     p = '../' * path.count('/'); c = lambda h: ' aria-current="page"' if h == cur else ''; links = ''.join(f'<li><a href="{p}{h}"{c(h)}>{t}</a></li>' for t, h in NAV)
-    call = f'<div class="end__t"><p class="end__h">Where are your people coming from?</p><p class="end__c"><a class="btn btn--b" href="{p}contact.html">Start a brief</a><a class="btn btn--g" href="{p}index.html">Back to the auto</a></p></div>'
+    call = f'<div class="end__t"><p class="end__h">Where are your people coming from?</p><p class="end__c"><a class="btn btn--b" href="{p}contact.html">Start a brief</a><a class="btn btn--g" href="{p}index.html?at={stop}">Back to the auto</a></p></div>'
     t = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -42,14 +43,14 @@ def page(path, title, desc, body, cur='', js='', light=False, ask=True):
 <body class="pg{" pg--l" if light else ""}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top bar"><p class="top__a"><a class="top__z" href="{p}index.html" aria-label="Zyeta, home">Zyeta</a><span class="top__n">Design concept, not the official Zyeta website</span></p>
-<nav class="top__r" aria-label="Main"><ul class="bar__l">{links}</ul><a class="btn btn--b" href="{p}contact.html"{c('contact.html')}>Start a brief</a><a class="btn btn--i bar__d" href="{p}index.html">Drive</a><button class="btn btn--i bar__m" type="button" aria-haspopup="dialog">Menu</button></nav></header>
+<nav class="top__r" aria-label="Main"><ul class="bar__l">{links}</ul><a class="btn btn--b" href="{p}contact.html"{c('contact.html')}>Start a brief</a><a class="btn btn--i bar__d" href="{p}index.html?at={stop}">Drive</a><button class="btn btn--i bar__m" type="button" aria-haspopup="dialog">Menu</button></nav></header>
 <main id="main" tabindex="-1">
 {body}
 </main>
 <footer class="end{'' if ask else ' end--s'}"><div class="end__k" aria-hidden="true"></div><div class="end__b">{call if ask else ''}
 <div class="end__g"><p><strong>Bengaluru studio</strong><br>138, Field Marshal Cariappa Rd<br>Shanthala Nagar, Ashok Nagar<br>Bengaluru, Karnataka 560025<br><a href="tel:+916364599441">+91 63645 99441</a></p><ul>{links}<li><a href="{p}contact.html"{c('contact.html')}>Contact</a></li></ul><ul><li><a href="https://www.zyeta.com/">zyeta.com</a></li><li><a href="https://www.linkedin.com/company/9431681/">LinkedIn</a></li><li><a href="https://www.instagram.com/zyeta_official/">Instagram</a></li><li><a href="https://www.youtube.com/channel/UCQvUrmPI_JJtdvjoc7bY1pQ">YouTube</a></li></ul></div>
 <p class="end__s">An unofficial design concept. The city is a model. Project photographs are of the real offices. Weather by <a href="https://open-meteo.com/">Open-Meteo</a>.</p></div></footer>
-<dialog class="menu" id="menu" aria-labelledby="menu-t"><div class="menu__h"><h2 id="menu-t">Menu</h2><button class="btn btn--w" type="button" data-close>Close</button></div><ul class="menu__l">{links}<li><a href="{p}contact.html"{c('contact.html')}>Start a brief</a></li><li><a href="{p}index.html">Drive the auto</a></li></ul></dialog>
+<dialog class="menu" id="menu" aria-labelledby="menu-t"><div class="menu__h"><h2 id="menu-t">Menu</h2><button class="btn btn--w" type="button" data-close>Close</button></div><ul class="menu__l">{links}<li><a href="{p}contact.html"{c('contact.html')}>Start a brief</a></li><li><a href="{p}index.html?at={stop}">Drive the auto</a></li></ul></dialog>
 <script type="module" src="{p}js/site.js"></script>{f'<script type="module" src="{p}js/{js}.js"></script>' if js else ''}
 </body>
 </html>
@@ -78,7 +79,7 @@ def project(i, s):
 <div class="pj__o">{fig(g[0], False)}</div>
 <div class="pj__b"><div class="pj__p">{''.join(f'<p>{e(x)}</p>' for x in d['brief'])}</div><div class="pj__l"><h2>Look out for</h2><ul>{''.join(f'<li>{e(x)}</li>' for x in f['look'])}</ul></div></div>
 <div class="phs">{''.join(fig(q) for q in g[1:])}</div>
-<p class="pj__d"><a class="btn btn--i" href="../index.html?at={s}">{'Try the slide in the game' if s == 'seven-eleven-bengaluru' else 'Drive there in the game'}</a></p></article>
+<p class="pj__d"><a class="btn btn--i" href="../index.html?at={'slide' if s == 'seven-eleven-bengaluru' else s}">{'Try the slide in the game' if s == 'seven-eleven-bengaluru' else 'Drive there in the game'}</a></p></article>
 <a class="nxt" href="{n}.html"><span class="nxt__t"><span>Next stop: {e(N['name'])}, {e(N['city'])}</span><strong>{e(N['idea'])}</strong></span><span class="nxt__r" aria-hidden="true"><img src="../img/auto.webp" width="228" height="404" alt=""></span><span class="nxt__i">{pic(p, N['hero'], '', '50vw')}</span></a>
 <dialog class="big" id="big" aria-label="Photograph"><img alt=""><p></p><button class="btn btn--w" type="button" data-close>Close</button><button class="btn btn--w big__n" type="button" data-go="-1" aria-label="Previous photograph">Back</button><button class="btn btn--w big__n" type="button" data-go="1" aria-label="Next photograph">Next</button></dialog>'''
     page(f'work/{s}.html', f"{f['name']}, {f['city']} | Zyeta concept", f['line'], body, 'work.html')
@@ -128,7 +129,7 @@ def careers():
     page('careers.html', 'Careers | Zyeta concept', 'Work at Zyeta: designers, architects, engineers and technologists.', hero('', 'careers', 'Your commute should be worth it too', 'Zyeta is designers, architects, engineers and technologists, from concept through completion.') + f'''
 <section class="sec two"><h2>What it is like</h2><dl class="rows">{''.join(f'<div><dt>{e(t)}</dt><dd>{e(d)}</dd></div>' for t, d in C.CAREERS)}</dl></section>
 <section class="sec duo duo--b">{pic('', 'people-zyeta-employes', 'The Zyeta team on an outing', '55vw')}{pic('', 'careers-5', 'A lounge with paper lanterns, a long planted bar and red stools', '45vw')}</section>
-<section class="sec ask"><h2>Open roles are on LinkedIn</h2><p class="lead">Send your CV with the role and the city you want.</p><p class="ask__c"><a class="btn btn--m" href="https://www.linkedin.com/company/9431681/jobs/">See open roles</a><a class="btn btn--w" href="index.html?at=seven-eleven-bengaluru">Have a go on the slide first</a></p></section>''', 'careers.html')
+<section class="sec ask"><h2>Open roles are on LinkedIn</h2><p class="lead">Send your CV with the role and the city you want.</p><p class="ask__c"><a class="btn btn--m" href="https://www.linkedin.com/company/9431681/jobs/">See open roles</a><a class="btn btn--w" href="index.html?at=slide">Have a go on the slide first</a></p></section>''', 'careers.html')
 
 
 def contact():
