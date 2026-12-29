@@ -9,7 +9,7 @@ e = html.escape
 F = {f['slug']: f for f in C3.FLOORS}; P = {p['slug']: p for p in C.PROJECTS}
 ORDER = ['seven-eleven-bengaluru', 'linkedin-bengaluru', 'seven-eleven-phase-2', 'iff-hyderabad', 'tdcx-hyderabad']
 NAV = [('Work', 'work.html'), ('Services', 'services.html'), ('Studio', 'studio.html'), ('Insights', 'insights.html'), ('Careers', 'careers.html')]
-STEP = dict(C3.STEPS); SIMG = {'design-and-build': ('portfolio-5', 'A Zyeta lounge with a coral sofa and a timber screen'), 'design-consultancy': ('7elevenphase2-5', 'A Zyeta cafeteria with orange chairs and long timber tables')}
+C3.STEPS = [(n, t.replace('on the plate', 'on the floor')) for n, t in C3.STEPS]; STEP = dict(C3.STEPS); SIMG = {'design-and-build': ('portfolio-5', 'A Zyeta lounge with a coral sofa and a timber screen'), 'design-consultancy': ('7elevenphase2-5', 'A Zyeta cafeteria with orange chairs and long timber tables')}
 
 
 def pic(p, n, alt='', sizes='100vw', lazy=True, cls='', extra=''):
