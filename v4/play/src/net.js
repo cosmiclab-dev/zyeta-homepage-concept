@@ -7,5 +7,6 @@ export function join(code, on) {
   for (const k of kinds) { act[k] = r.makeAction(k); act[k].onMessage((d, c) => on(k, d, c.peerId)); }
   r.onPeerJoin((c) => on('join', null, c.peerId)); r.onPeerLeave((c) => on('leave', null, c.peerId)); r.onPeerStream((s, c) => on('voice', s, c.peerId)); r.onError((e) => on('error', e, null));
   const quiet = (p) => p && p.catch && p.catch(() => {});
-  return { send: (k, d, to) => quiet(act[k].send(d, to ? { target: to } : undefined)), voice: (s) => quiet(r.addStream(s)), mute: (s) => r.removeStream(s), leave: () => quiet(r.leave()) };
+  const print = (d) => (/a=fingerprint:(\S+ \S+)/.exec(d?.sdp || '') || [])[1] || '';
+  return { /** the two ends of the locked line to one person, as [ours, theirs] */ ends(id) { const c = r.getPeers()[id]?.connection; return c ? [print(c.localDescription), print(c.remoteDescription)] : ['', '']; }, send: (k, d, to) => quiet(act[k].send(d, to ? { target: to } : undefined)), voice: (s) => quiet(r.addStream(s)), mute: (s) => r.removeStream(s), leave: () => quiet(r.leave()) };
 }

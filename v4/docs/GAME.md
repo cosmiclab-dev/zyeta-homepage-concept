@@ -67,3 +67,11 @@ A wheel is felt along its round edge, so kerbs are climbed, not jumped. Grip is 
 ## Beside the road
 
 `src/map.js` draws the map from the city's own data. The weather button offers Bengaluru as it is, sunny, cloudy and rain; day and night are a separate switch, so a rainy night is possible. The new light is fetched first, then light, sky, rain and wet road change together over 1.8 seconds. In a room the latest choice is everyone's, and someone who arrives takes the room's.
+
+## The two owners' cars
+
+Everyone drives the auto. Two cars belong to two people: a BMW X3 for Amit Prakash and a Tesla Model S for Shilpa Revankar (`blender/cars.py`, `src/motor.js`, `SPECS` in `src/drive.js`). They have the published sizes, wheelbases and weights, four sprung wheels and their own sound; the Tesla is almost silent. Top speed is held to what these streets can take, and the wheels turn a little further than on the real cars. Plates carry the first name in plain letters; no maker's badge is modelled. The colour is one line for each in `src/owners.js`.
+
+A private link ending in `#key=` opens a car. The browser checks it, removes it from the address bar and remembers it on that device; the owner can also take the auto, or remove the car from the device. Only the public half of each key is in the code. In a shared room the owner's browser signs the fingerprints of its encrypted connection to each person, and each person's browser checks that before it shows the car, so a copied proof is worth nothing. Limit: someone could change their own copy of the page to draw a car for themselves, but nobody else would see it.
+
+**A lost or leaked link:** `node build/keys.mjs x3 /a/private/folder` (or `models`), then release. The old link stops working. Links are never written into the project.

@@ -71,7 +71,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
   const loose = {}; for (const n of ['ball', 'crate', 'cone', 'basket', 'scooter', 'stool', 'drum', 'barricade']) { const L = data.place[`_${n}`] || data.place[n], im = new THREE.InstancedMesh(props[n].geometry, propM, L.length); scene.add(im); loose[n] = pool(im, L.length, 1.1, null, n === 'scooter' ? props.scooter_far.geometry : null); L.forEach((q, i) => loose[n].set(i, mat(...q))); }
   const train = new THREE.InstancedMesh(props.train.geometry, propM, 3); train.frustumCulled = false; scene.add(train); train.visible = false;
 
-  const auto = buildAuto(autoG, autoAO, 'green', lite.lite.geometry); scene.add(auto.root);
+  let auto = buildAuto(autoG, autoAO, 'green', lite.lite.geometry); scene.add(auto.root); const ride = (m) => { scene.remove(auto.root); auto = m; scene.add(m.root); };
   const people = {}; const cap = { man: low ? 14 : 30, woman: low ? 14 : 30, ajji: 3, dog: 2, cow: 1, pigeon: low ? 18 : 34, man_far: low ? 14 : 30, woman_far: low ? 14 : 30 };
   for (const k in cap) { people[k] = crowd(folk[k].geometry, joints[k.replace('_far', '')], cap[k], people[k.replace('_far', '')]); scene.add(people[k].mesh); }
 
@@ -92,7 +92,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
 
   /* skid marks: a loop of short strips */
   const sn = 360, sg = new THREE.BufferGeometry(), sp = new THREE.BufferAttribute(new Float32Array(sn * 12), 3), sa = new THREE.BufferAttribute(new Float32Array(sn * 4), 1), su = new Float32Array(sn * 8), si = []; for (let i = 0; i < sn; i++) { su.set([0, 0, 1, 0, 1, 1, 0, 1], i * 8); const b = i * 4; si.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-  sg.setAttribute('position', sp); sg.setAttribute('aA', sa); sg.setAttribute('uv', new THREE.BufferAttribute(su, 2)); sg.setIndex(si); const skids = new THREE.Mesh(sg, new THREE.ShaderMaterial({ vertexShader: SKID_V, fragmentShader: SKID_F, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide })); skids.frustumCulled = false; skids.renderOrder = 2; scene.add(skids); let sk = 0; const lastSkid = [null, null, null];
+  sg.setAttribute('position', sp); sg.setAttribute('aA', sa); sg.setAttribute('uv', new THREE.BufferAttribute(su, 2)); sg.setIndex(si); const skids = new THREE.Mesh(sg, new THREE.ShaderMaterial({ vertexShader: SKID_V, fragmentShader: SKID_F, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide })); skids.frustumCulled = false; skids.renderOrder = 2; scene.add(skids); let sk = 0; const lastSkid = [null, null, null, null];
   const skid = (i, p, right, a) => { const o = lastSkid[i]; if (a > .05) { const L = [p.x - right.x * .05, p.y + .012, p.z - right.z * .05], R2 = [p.x + right.x * .05, p.y + .012, p.z + right.z * .05]; if (o) { sp.array.set([...o.L, ...o.R, ...R2, ...L], sk * 12); sa.array.fill(a, sk * 4, sk * 4 + 4); sk = (sk + 1) % sn; sp.needsUpdate = sa.needsUpdate = true; } lastSkid[i] = { L, R: R2 }; } else lastSkid[i] = null; };
 
   const site = buildSite(scene, siteG, built), offices = buildOffices(scene, base);
@@ -116,7 +116,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
   let w = 1, h = 1, dpr = Math.min(devicePixelRatio, low ? 1.6 : 2);
   const resize = () => { w = canvas.clientWidth || innerWidth; h = canvas.clientHeight || innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; resize();
   return {
-    THREE, scene, cam, renderer, data, auto, people, loose, train, autos, nT, parked: data.place.auto.length, ring, ringN, arrow, site, offices, goods, paintAuto(i, h) { autoPaint[i] = lin(h); }, puff, stepPuffs, skid, mat, resize, low, U,
+    THREE, scene, cam, renderer, data, get auto() { return auto; }, ride, people, loose, train, autos, nT, parked: data.place.auto.length, ring, ringN, arrow, site, offices, goods, paintAuto(i, h) { autoPaint[i] = lin(h); }, puff, stepPuffs, skid, mat, resize, low, U,
     setWeather, stepWeather, whole, ripple, get wx() { return wx; },
     get size() { return [w, h]; }, get dpr() { return dpr; }, quality(d) { d = Math.min(Math.max(d, low ? .8 : .75), Math.min(devicePixelRatio, low ? 1.6 : 2)); if (Math.abs(d - dpr) > .04) { dpr = d; resize(); } },
     render(focus) { renderer.info.reset(); closeUp(focus); scene.updateMatrixWorld(); shadow.render(focus); renderer.render(scene, cam); },

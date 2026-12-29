@@ -11,7 +11,15 @@ const FREE = .20, LOW = .1335;                                            // spr
 export const SPECS = { auto: { mass: 540, com: [0, .50, -.22], inertia: [330, 290, 135], R: .21, base: 2, lock: .76, lean: 5.6, wheels: [[0, 1, 1, 0], [-.565, -1, 0, 1], [.565, -1, 0, 1]],      // x, z, steers, drives
   pull: 1900, power: 7500, back: 3.6, stop: 3000, front: .38, grip: .98, soft: .30, firm: .52, drag: 1.6, roll: 7,
   ends: [[.62, .66], [-.66, .72]],                                           // seen from above: two round ends, as (along, radius), for bumping into others
-  shell: [[.52, .30, .90, 0, .66, -.10], [.32, .18, .26, 0, .52, .98], [.50, .30, .70, 0, 1.30, -.10]] } };
+  shell: [[.52, .30, .90, 0, .66, -.10], [.32, .18, .26, 0, .52, .98], [.50, .30, .70, 0, 1.30, -.10]], seat: [0, .735, .19], rear: [.12, .80, -.60], door: 1.05, lamp: [.86, .98], eye: [0, 0], tag: 2.35 },
+  /* Two cars with published sizes and weights, a driver aboard. Their power is real; their top speed is held to what these streets can take,
+     and the wheels turn a little further than on the real cars, or no corner here could be driven */
+  x3: { mass: 2005, com: [0, .62, .08], inertia: [3300, 3500, 820], R: .370, base: 2.865, lock: .60, lean: 6.4, wheels: [[-.815, 1.4325, 1, 1], [.815, 1.4325, 1, 1], [-.815, -1.4325, 0, 1], [.815, -1.4325, 0, 1]],
+    pull: 8600, power: 155000, top: 16.5, back: 4.2, stop: 17500, front: .60, grip: 1.0, soft: .34, firm: .60, drag: .75, roll: 14, ends: [[1.42, .90], [0, .92], [-1.50, .90]],
+    shell: [[.82, .26, 2.22, 0, .72, -.05], [.62, .24, 1.20, 0, 1.30, -.45]], seat: [-.38, .735, .02], rear: [.40, .735, -.92], door: 1.42, lamp: [.82, 2.2], eye: [2.0, .40], tag: 2.3, who: 'man' },
+  models: { mass: 2240, com: [0, .46, -.02], inertia: [3700, 3900, 840], R: .352, base: 2.960, lock: .62, lean: 7.4, wheels: [[-.845, 1.48, 1, 1], [.845, 1.48, 1, 1], [-.850, -1.48, 0, 1], [.850, -1.48, 0, 1]],
+    pull: 15000, power: 400000, top: 19, back: 4.2, stop: 19500, front: .55, grip: 1.05, soft: .40, firm: .68, drag: .55, roll: 14, ends: [[1.50, .90], [0, .94], [-1.58, .90]],
+    shell: [[.84, .22, 2.32, 0, .60, -.05], [.58, .18, 1.10, 0, 1.12, -.25]], seat: [-.38, .52, .04], rear: [.40, .52, -.88], door: 1.42, lamp: [.62, 2.3], eye: [2.1, .10], tag: 2.1, who: 'woman' } };
 
 /** the driven vehicle and other vehicles meet through bump(), not through the solver, so neither is a wall to the other */
 const MINE = (1 << 16) | 0xfffd; export const THEIRS = (2 << 16) | 0xfffe;
@@ -37,9 +45,9 @@ export function shove(k, push, pace) {
 }
 
 export function buildCar(RAPIER, world, start, spec = SPECS.auto) {
-  const { mass: MASS, R, base } = spec, I = spec.inertia, big = MASS / 540;
+  const { mass: MASS, R, base } = spec, I = spec.inertia, big = MASS / 540, UPPER = R + LOW + .1565;      // where the springs are held
   const body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(start.x, start.y ?? 0, start.z).setRotation(new THREE.Quaternion().setFromAxisAngle(new V(0, 1, 0), start.h)).setCcdEnabled(true).setCanSleep(false).setAdditionalMassProperties(MASS, { x: spec.com[0], y: spec.com[1], z: spec.com[2] }, { x: I[0], y: I[1], z: I[2] }, { x: 0, y: 0, z: 0, w: 1 }));
-  const CD = RAPIER.ColliderDesc; for (const [hx, hy, hz, x, y, z] of spec.shell) world.createCollider(CD.roundCuboid(hx, hy, hz, .08).setTranslation(x, y, z).setMass(0).setFriction(.12).setRestitution(.12).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(1800).setCollisionGroups(MINE), body);
+  const CD = RAPIER.ColliderDesc; for (const [hx, hy, hz, x, y, z] of spec.shell) world.createCollider(CD.roundCuboid(hx, hy, hz, .08).setTranslation(x, y, z).setMass(0).setFriction(.12).setRestitution(.12).setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(1800 * big).setCollisionGroups(MINE), body);
   // every spring carries its own share of the weight at the same squash, so the vehicle stands level
   const nose = spec.wheels.filter((w) => w[1] > 0), tail = spec.wheels.filter((w) => w[1] <= 0), z0 = nose[0][1], z1 = tail[0][1], onNose = (spec.com[2] - z1) / (z0 - z1), driven = spec.wheels.filter((w) => w[3]).length;
   const wheels = spec.wheels.map(([x, z, turns, drives]) => { const bears = MASS * (z > 0 ? onNose / nose.length : (1 - onNose) / tail.length), k = bears * G / (FREE - LOW), c = 2 * Math.sqrt(k * bears); return { x, z, turns, drives, bears, k, squash: c * spec.soft, spring: c * spec.firm, stop: spec.stop * (z > 0 ? spec.front / nose.length : (1 - spec.front) / tail.length), len: LOW, comp: FREE - LOW, load: 0, stickX: 0, stickY: 0, on: false, spin: 0, slip: 0, side: 0, at: new V() }; });
@@ -60,7 +68,7 @@ export function buildCar(RAPIER, world, start, spec = SPECS.auto) {
     const max = Math.min(spec.lock, Math.atan(base * spec.lean / Math.max(.01, v * v))), want = clamp(turn, -1, 1) * max, pace = Math.max(.8, max * 3.4) * STEP; s.steer += clamp((want - s.steer) * .22, -pace, pace);
     let on = 0;
     for (const w of wheels) {
-      const angle = w.turns ? s.steer : 0; a.set(w.x, .50, w.z).applyQuaternion(r).add(p); b.copy(up).negate(); ray.dir = b; dir.copy(fwd); if (angle) dir.applyAxisAngle(up, angle);
+      const angle = w.turns ? s.steer : 0; a.set(w.x, UPPER, w.z).applyQuaternion(r).add(p); b.copy(up).negate(); ray.dir = b; dir.copy(fwd); if (angle) dir.applyAxisAngle(up, angle);
       let drop = 9, toi = 0; for (const [d, h] of FEEL) { ray.origin = pv.copy(a).addScaledVector(dir, d); const hit = world.castRayAndGetNormal(ray, .1565 + FREE + R, true, undefined, MINE, undefined, body); if (hit && hit.normal.y > .3) { const q = hit.timeOfImpact - h - .1565; if (q < drop) { drop = q; toi = hit.timeOfImpact; n.copy(hit.normal); w.at.copy(pv).addScaledVector(b, toi); } } }
       if (drop > FREE) { w.on = false; w.load = w.stickX = w.stickY = 0; w.len = Math.min(FREE, w.len + 1.6 * STEP); w.comp = FREE - w.len; w.spin += (w.drives && s.pedal ? s.speed + s.pedal * 4 : s.speed) / R * STEP; w.slip *= .8; continue; }
       on++; w.on = true; const was = w.comp; w.len = Math.max(.004, drop); w.comp = FREE - Math.max(-.03, drop); const rate = clamp((w.comp - was) / STEP, -1.6, 1.6), end = Math.max(0, w.comp - .15);
@@ -69,7 +77,7 @@ export function buildCar(RAPIER, world, start, spec = SPECS.auto) {
       // the tyre: what it can hold depends on the weight on it, and is shared between turning, pulling and stopping
       dir.addScaledVector(n, -dir.dot(n)).normalize(); across.crossVectors(n, dir); pv.crossVectors(ang, arm.copy(w.at).sub(p)).add(vel);
       const along = pv.dot(dir), slide = pv.dot(across), hold = spec.grip * s.grip * w.load, still = w.bears / STEP;
-      let fx = -along * spec.roll; if (w.drives && s.pedal) { const back = s.pedal < 0 ? Math.max(0, 1 - v / spec.back) : 1; fx += s.pedal * Math.min(spec.pull, spec.power / Math.max(.1, v)) * back / driven; }
+      let fx = -along * spec.roll; if (w.drives && s.pedal) { const back = s.pedal < 0 ? Math.max(0, 1 - v / spec.back) : 1; fx += s.pedal * Math.min(spec.pull, spec.power / Math.max(.1, v)) * back * (spec.top && s.pedal > 0 ? clamp((spec.top - v) * .6, 0, 1) : 1) / driven; }
       const rub = s.press * w.stop + (go || brake ? 0 : v < .4 ? w.bears * 4 : w.bears * .85); if (rub) fx += clamp(-along * still * .4, -rub, rub);
       let fy = -slide * still * .24;
       // standing: the tyre holds its place on a slope, instead of creeping down it
@@ -94,10 +102,10 @@ export function buildCar(RAPIER, world, start, spec = SPECS.auto) {
   s.place = (x, z, h, y = .02) => { const t = new THREE.Quaternion().setFromAxisAngle(new V(0, 1, 0), h); body.setTranslation({ x, y, z }, true); body.setRotation(t, true); body.setLinvel({ x: 0, y: 0, z: 0 }, true); body.setAngvel({ x: 0, y: 0, z: 0 }, true); cur.p.set(x, y, z); cur.r.copy(t); prev.p.copy(cur.p); prev.r.copy(t); s.stuck = s.steer = s.pedal = s.press = 0; for (const w of wheels) { w.len = LOW; w.comp = FREE - LOW; w.stickX = w.stickY = 0; } };
   /** one step of pushing against another vehicle o { x, z, h, vx, vz, ends }. Returns the push as { x, z, turn, hard }, to be given back to the other, or null */
   s.bump = (o) => {
-    const dx = p.x - o.x, dz = p.z - o.z; if (dx * dx + dz * dz > 36 || Math.abs(p.y - (o.y || 0)) > 1.4) return null; const sx = Math.sin(o.h), cz = Math.cos(o.h); let X = 0, Z = 0, T = 0, hard = 0;
+    const dx = p.x - o.x, dz = p.z - o.z; if (dx * dx + dz * dz > 60 || Math.abs(p.y - (o.y || 0)) > 1.4) return null; const sx = Math.sin(o.h), cz = Math.cos(o.h); let X = 0, Z = 0, T = 0, hard = 0;
     for (const [m, q] of spec.ends) for (const [k, u] of o.ends || spec.ends) {
       const ax = p.x + fwd.x * m, az = p.z + fwd.z * m, bx = o.x + sx * k, bz = o.z + cz * k; let ex = ax - bx, ez = az - bz, d = Math.hypot(ex, ez); const deep = q + u - d; if (deep <= 0) continue; if (d < .02) { ex = fwd.z; ez = -fwd.x; d = 1; } ex /= d; ez /= d;
-      const near = -((vel.x - o.vx) * ex + (vel.z - o.vz) * ez), F = clamp((deep * 58000 + Math.max(near, -2) * 7500) * Math.min(1, deep * 12), 0, 26000 * big); hard = Math.max(hard, near); if (!F) continue;
+      const near = -((vel.x - o.vx) * ex + (vel.z - o.vz) * ez), F = clamp((deep * 58000 + Math.max(near, -2) * 7500) * (1 + (big - 1) * .4) * Math.min(1, deep * 12), 0, 26000 * big); hard = Math.max(hard, near); if (!F) continue;
       const at = { x: ax - ex * q, y: p.y + spec.com[1] - .06, z: az - ez * q }; body.applyImpulseAtPoint({ x: ex * F * STEP, y: 0, z: ez * F * STEP }, at, true); X -= ex * F; Z -= ez * F; T += (at.x - o.x) * ez * F - (at.z - o.z) * ex * F;
     }
     return X || Z ? { x: X, z: Z, turn: T, hard } : null;
