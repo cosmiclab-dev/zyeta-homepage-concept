@@ -3,12 +3,14 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
+/** every release has its own stamp, so a browser never mixes old and new files */
+export const V = `?v=${__STAMP__}`;
 const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder);
 const tl = new THREE.TextureLoader();
 
 /** fetch a file that may be gzipped, and unpack it here */
 export async function bytes(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} ${url}`); const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2);
+  const r = await fetch(url + V); if (!r.ok) throw new Error(`${r.status} ${url}`); const b = await r.arrayBuffer(), h = new Uint8Array(b, 0, 2);
   return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b;
 }
 
@@ -33,7 +35,7 @@ export async function parts(url) {
   });
   return out;
 }
-export const tex = (url, { flip = false, aniso = 4, nearest = false } = {}) => tl.loadAsync(url).then((t) => { t.flipY = flip; t.colorSpace = THREE.NoColorSpace; t.anisotropy = aniso; if (nearest) t.minFilter = t.magFilter = THREE.NearestFilter; return t; });
+export const tex = (url, { flip = false, aniso = 4, nearest = false } = {}) => tl.loadAsync(url + V).then((t) => { t.flipY = flip; t.colorSpace = THREE.NoColorSpace; t.anisotropy = aniso; if (nearest) t.minFilter = t.magFilter = THREE.NearestFilter; return t; });
 
 /** split a tile of city into what reads from afar and what only matters up close: goods, bars, brackets */
 export function splitFine(geo) {
