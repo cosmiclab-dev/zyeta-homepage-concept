@@ -10,6 +10,8 @@ import drive from './play/drive.js';
 import scent from './play/scent.js';
 import threads from './play/threads.js';
 import floor from './play/floor.js';
+import call from './play/call.js';
+import show from './play/show.js';
 
 const V = THREE.Vector3, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = (t) => { t = clamp(t); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export const GAMES = {
@@ -19,6 +21,8 @@ export const GAMES = {
   'linkedin-bengaluru': { name: 'Untangle', make: threads, why: 'LinkedIn connects people. Zyeta hung a canopy of printed cloth over the place where they meet.' },
   'tdcx-hyderabad': { name: 'Every call', make: floor, why: 'TDCX answers customers all day. Zyeta painted Hyderabad on their brick, and here every answered call paints a little more.' },
 };
+/** two scenes of the project use the same shell: the phone call, and showing the plate */
+const SCENES = { 'first-call': { name: 'The first call', make: call }, 'show-ritu': { name: 'Your plate', make: show } };
 
 export function buildGames(X) {
   const { w, slide, sound, el, CALM } = X, $ = (s) => el.querySelector(s), P = w.people, M = new THREE.Matrix4(), t1 = new V(), t2 = new V(), q1 = new THREE.Quaternion(), UP = new V(0, 1, 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -26,6 +30,7 @@ export function buildGames(X) {
   const G = { id: null, on: false, t: 0, g: null, last: null };
   const C = {
     THREE, V, POSE, G, w, slide, sound, CALM, area, goods: X.goods, paint, roomMat, clamp, sm, mix, keys: { x: 0, y: 0, fire: false }, get port() { return w.size[0] / w.size[1] < .8; },
+    get project() { return X.project(); }, stage: X.stage, calls: X.calls, kept: X.kept, back: X.back,
     room: (id) => w.offices.get(id), inside: (r, x, y, z, o) => w.offices.world(r, x, y, z, o),
     /** tell friends in the room how it is going */
     live(d) { if (X.live) X.live({ id: G.id, ...d }); },
@@ -55,8 +60,10 @@ export function buildGames(X) {
     finish(value, stars, text, low) { if (!G.on) return; G.on = false; C.shown(); tray.replaceChildren(); area.replaceChildren(); floats = []; line.textContent = ''; G.last = { id: G.id, value, stars, text, low: !!low }; X.done(G.last); },
   };
   Object.assign(G, {
-    keys: C.keys, ready: (id) => id === 'seven-eleven-bengaluru' || !!C.room(id)?.ready,
-    start(id) { G.stop(); G.id = id; el.dataset.game = id; G.t = 0; $('.gm__n').textContent = GAMES[id].name; line.textContent = num.textContent = clock.textContent = ''; G.on = true; G.fresh = true; G.g = GAMES[id].make(C, id); },
+    keys: C.keys, /** things that outlive a game: what is made inside belongs to whoever asked, with a way to put it away */
+    kit(f) { const keep = made; made = []; const o = f(C), own = made; made = keep; return [o, () => own.forEach((q) => q())]; },
+    ready: (id) => !!SCENES[id] || id === 'seven-eleven-bengaluru' || !!C.room(id)?.ready,
+    start(id) { G.stop(); G.id = id; el.dataset.game = id; G.t = 0; $('.gm__n').textContent = (GAMES[id] || SCENES[id]).name; line.textContent = num.textContent = clock.textContent = ''; G.on = true; G.fresh = true; G.g = (GAMES[id] || SCENES[id]).make(C, id); },
     stop() { if (G.g) { G.g.off && G.g.off(); G.g = null; } made.forEach((f) => f()); made = []; floats = []; G.on = false; C.shown(); Object.assign(C.keys, { x: 0, y: 0, fire: false }); tray.replaceChildren(); area.replaceChildren(); },
     /** news of a friend who is playing the same game */
     heard(name, d) { if (G.on && G.g && G.g.heard && d.id === G.id) G.g.heard(name, d); },

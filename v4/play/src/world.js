@@ -24,7 +24,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
     step(parts(`${base}shutters.glb`)), step(parts(`${base}props.glb`)), step(parts(`${base}auto${q}.glb`)), step(tex(`${base}auto_ao.webp`)), step(parts(`${base}people.glb`)),
     step(fetch(`${base}people.json${V}`).then((r) => r.json())), step(fetch(`${base}district.json${V}`).then((r) => r.json())), parts(`${base}auto_lite.glb`), step(parts(`${base}pavilion.glb`)), parts(`${base}office_goods.glb`)]);
   for (const n in data.place) data.place[n] = data.place[n].filter((a) => a.length < 4 || typeof a[2] !== 'number' || n === '_puddle' || !inRoom(a[0], a[2])); data.col.boxes = data.col.boxes.filter((b) => b[4] < .1 || !inRoom(b[0], b[2])); data.col.cyls = data.col.cyls.filter((b) => !inRoom(b[0], b[2]));
-  for (const n of ['shrub', 'wicket']) data.place[n] = data.place[n].filter((a) => !inSite(a));
+  for (const n of ['shrub', 'wicket']) data.place[n] = data.place[n].filter((a) => !inSite(a) && !(Math.abs(a[0] + 20) < 6.9 && Math.abs(a[2] - 13.4) < 5.6));      // and the plot for the plate is clear
   probe.generateMipmaps = false; probe.minFilter = THREE.LinearFilter; U.uProbe.value = probe; U.uProbeBox.value.set(...data.probe);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .12, 420), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), Z = new THREE.Vector3();
   const mat = (x, y, z, t = 0, s = 1) => M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, t), Z.set(s, s, s));

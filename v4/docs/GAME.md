@@ -209,7 +209,7 @@ A private link ending in `#key=` opens a car. The browser checks it, removes it 
 
 ## The full game: one project, from the first call to the keys
 
-*A plan. Nothing here is built until it is agreed.*
+*A plan, agreed one chapter at a time. Chapter one, Strategy, is built. The rest waits for a verdict on it.*
 
 **The idea.** Today the city has places to visit and five short games. The full game gives them one story: you run a Zyeta project. The phone rings at the chai stall. Somebody's people have stopped coming in. You take the job, and stage by stage the empty plot in the park becomes an office worth the commute.
 
@@ -226,6 +226,21 @@ A private link ending in `#key=` opens a car. The browser checks it, removes it 
 | Furniture | People arrive with a habit each. Give each a setting that suits it and watch them settle, or fidget | Matchmaking | A floor in use |
 | Commissioning | A normal day runs past in ninety seconds. Run to what goes wrong: a dark desk, a hot room, an echo | A race with the clock, gentle | A floor that works |
 | Handover | Bring everybody in, alone or in a convoy with friends. The city wakes round the park | A parade | The keys, and your brief |
+
+**Two stages must not repeat a game that exists.** As planned, Commissioning is close to Every call and MEP is close to Untangle. Before either is built it needs its own thing to do:
+- *MEP* is not pulling crossed lines apart. It is driving under the ceiling and laying it as you go: air, power and data unroll behind you, may not cross at the same height, and cannot be taken back without driving back.
+- *Commissioning* is not running to alarms. It is looking for one fault that nobody can name. The floor feels wrong; you listen, wave smoke, clap in a room, dim a light, and find out why. Hide and seek, not a race.
+
+### Chapter one, as built
+
+| Part | What you do |
+|---|---|
+| The call | Ritu stands on the empty plot. Drag, and her people walk in through the gate until there are as many as you say. Drag again and the floor stretches under them. Both numbers can be typed |
+| The ride, 9:00 to 11:00 (225 seconds) | Seven people wait round the city, the plate has five places, the auto has two seats. Stop beside someone to take them, stop beside a place to set them down. They talk to you, to each other, and about your driving. Meera is late and has to be caught. The jump ramp in the park is the short way in |
+| The plate | A place fills the moment somebody gets off. Dev's team can be heard across the floor. Farah wants silence, Arjun daylight, Kavita and Joseph the door, Nila company, Meera a door that shuts. A place that does not suit goes grey and says why. A tight floor carries noise everywhere. Anyone can be moved |
+| Ritu looks | The camera visits each person, then Ritu gives her opinion. Keep the plan, move somebody, or start a real brief with the two numbers |
+
+In a room, friends fetch people for one plate. The finished plate stays in the park on this device. Code: `src/project.js`, `src/play/call.js`, `cast.js`, `show.js`.
 
 **The five offices teach.** Before a stage you may visit the real office that shows the idea. The second 7-Eleven shows a client who came back; the first shows play; IFF, a floor that changes mood; LinkedIn, a place to meet; TDCX, local art on a busy floor. What you see there gives you a piece to use in your own office: a swing, a canopy, a painted wall. Their five games stay.
 

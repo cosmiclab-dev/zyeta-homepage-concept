@@ -60,6 +60,8 @@ export function buildSound() {
     /** one note of the tune, for calls answered in time */
     note(i) { if (on) { pluck(note([0, 2, 4, 3, 5, 4, 2, 0][i % 8], 1), ac.currentTime, .5, fx); } },
     shift(ok) { if (on) { osc('square', ok ? 150 : 90, ac.currentTime, .07, .10, fx, .002, 60); hiss(ac.currentTime + .03, ok ? .10 : .22, .16, fx, ok ? 2600 : 900, .8); } },
+    /** a telephone, twice */
+    ring() { if (!on) return; const t = ac.currentTime; for (const a of [0, .42]) for (let i = 0; i < 6; i++) osc('sine', i % 2 ? 980 : 780, t + a + i * .05, .06, .10, fx, .003); },
     ding(i = 0) { if (on) [0, 4, 7].slice(0, 2 + (i > 1)).forEach((s, k) => osc('sine', 660 * 2 ** ((s + i * 2) / 12), ac.currentTime + k * .05, .9, .16, fx, .003)); },
     whoosh(d = .6, k = .2) { if (on) hiss(ac.currentTime, d, k, fx, 400, .6, 'bandpass', 1900); },
     pop() { if (on) osc('sine', 520, ac.currentTime, .09, .12, fx, .002, 880); },
