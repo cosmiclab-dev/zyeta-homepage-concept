@@ -17,7 +17,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
   let done = 0; const total = 12, step = (p) => p.then((v) => { onProgress(++done / total); return v; });
   const q = low ? '_s' : ''; let wx = await weather(look);
   const [city, asleep, awake, atlas, probe, shut, props, autoG, autoAO, folk, joints, data, lite, siteG] = await Promise.all([
-    step(parts(`${base}city.glb`)), step(tex(`${base}asleep${q}.webp`)), step(tex(`${base}${lightFor(wx)}${q}.webp`)), step(tex(`${base}atlas${q}.webp`, { aniso: 8 })), tex(`${base}probe.webp`),
+    step(parts(`${base}city${q}.glb`)), step(tex(`${base}asleep${q}.webp`)), step(tex(`${base}${lightFor(wx)}${q}.webp`)), step(tex(`${base}atlas${q}.webp`, { aniso: 8 })), tex(`${base}probe.webp`),
     step(parts(`${base}shutters.glb`)), step(parts(`${base}props.glb`)), step(parts(`${base}auto${q}.glb`)), step(tex(`${base}auto_ao.webp`)), step(parts(`${base}people.glb`)),
     step(fetch(`${base}people.json${V}`).then((r) => r.json())), step(fetch(`${base}district.json${V}`).then((r) => r.json())), parts(`${base}auto_lite.glb`), step(parts(`${base}pavilion.glb`))]);
   for (const n of ['shrub', 'wicket']) data.place[n] = data.place[n].filter((a) => !inSite(a));
