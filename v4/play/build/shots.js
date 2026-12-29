@@ -1,7 +1,8 @@
 // Pictures for review: each office from the street, each game in play, and the arrival card on a phone.
 // usage: node build/shots.js http://localhost:8123/v4/play/ ../v4/play/shots
 const { chromium } = require('playwright'); const [, , url, out] = process.argv;
-const OFFICES = [['linkedin', 'linkedin-bengaluru', 'run(4.4); g.games.press(0, true); run(.3)'], ['seven-eleven-2', 'seven-eleven-phase-2', 'run(3.4); g.games.press(0, true); run(1.2)'], ['iff', 'iff-hyderabad', 'run(1); for (const [k, s] of [[0, .9], [1, 1.1], [2, .5]]) { g.games.press(k, true); run(s); g.games.press(k, false); } g.games.press(2, true); run(.1)'], ['tdcx', 'tdcx-hyderabad', 'for (let i = 0; i < 840; i++) { g.tick(1 / 60); if (i % 31 === 0) for (const k of [0, 1, 2]) g.games.press(k, true); }'], ['seven-eleven-1', 'seven-eleven-bengaluru', 'run(2); g.games.press(0, true); run(2.4)']];
+const PT = "const pt = (k, x, y, h) => g.games.point(k, x * innerWidth, y * innerHeight, false, h);";
+const OFFICES = [['linkedin', 'linkedin-bengaluru', 'run(2.5)'], ['seven-eleven-2', 'seven-eleven-phase-2', `${PT} run(3.5); for (let i = 0; i < 500; i++) { const s = g.games.g.peek(); pt('move', s.next / 15 + .5, .5, false); g.tick(1 / 60); }`], ['iff', 'iff-hyderabad', `${PT} run(1); for (let r = 0; r < 4; r++) { pt('down', .2, .7, true); for (let i = 0; i < 24; i++) { pt('move', .2 + i * .022, .7 - i * .009, true); run(.05); } pt('up', .7, .5); }`], ['tdcx', 'tdcx-hyderabad', 'run(6)'], ['seven-eleven-1', 'seven-eleven-bengaluru', `${PT} run(1.6); pt('down', .5, .5, true); pt('move', .49, .74, true); run(.1)`]];
 (async () => {
   const only = process.argv[4];
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

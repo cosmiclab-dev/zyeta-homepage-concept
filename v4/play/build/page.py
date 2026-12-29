@@ -35,7 +35,7 @@ SAY = {'Strategy and space planning': 'Headcount, growth, ways of working. Then 
 def thumb(n): return f'<img data-src="../../media/img/{n}.webp" width="900" height="600" alt="" decoding="async">'
 def spot(i, name, head, body, foot): return f'<section class="here__c" id="s-{i}" data-name="{e(name)}" hidden>{head}{body}<p class="here__b">{foot}</p></section>'
 def lk(h, t, c='btn btn--m'): return f'<a class="{c}" href="{h}">{e(t)}</a>'
-PLAY = {'seven-eleven-bengaluru': 'Down the slide', 'seven-eleven-phase-2': 'Five gears', 'iff-hyderabad': 'The blend', 'linkedin-bengaluru': 'Connect', 'tdcx-hyderabad': 'Every call'}
+PLAY = {'seven-eleven-bengaluru': 'Snack toss', 'seven-eleven-phase-2': 'Neon run', 'iff-hyderabad': 'Scent lines', 'linkedin-bengaluru': 'Untangle', 'tdcx-hyderabad': 'Every call'}
 here = ''
 for s in order:
     f = F[s]; first = s == 'seven-eleven-bengaluru'
