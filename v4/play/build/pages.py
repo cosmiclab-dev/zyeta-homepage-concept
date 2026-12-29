@@ -79,7 +79,7 @@ def project(i, s):
 <div class="pj__o">{fig(g[0], False)}</div>
 <div class="pj__b"><div class="pj__p">{''.join(f'<p>{e(x)}</p>' for x in d['brief'])}</div><div class="pj__l"><h2>Look out for</h2><ul>{''.join(f'<li>{e(x)}</li>' for x in f['look'])}</ul></div></div>
 <div class="phs">{''.join(fig(q) for q in g[1:])}</div>
-<p class="pj__d"><a class="btn btn--i" href="../index.html?at={'slide' if s == 'seven-eleven-bengaluru' else s}">{'Play Down the slide' if s == 'seven-eleven-bengaluru' else 'Drive there and play'}</a></p></article>
+<p class="pj__d"><a class="btn btn--i" href="../index.html?at={'slide' if s == 'seven-eleven-bengaluru' else s}">{'Play Snack toss' if s == 'seven-eleven-bengaluru' else 'Drive there and play'}</a></p></article>
 <a class="nxt" href="{n}.html"><span class="nxt__t"><span>Next stop: {e(N['name'])}, {e(N['city'])}</span><strong>{e(N['idea'])}</strong></span><span class="nxt__r" aria-hidden="true"><img src="../img/auto.webp" width="228" height="404" alt=""></span><span class="nxt__i">{pic(p, N['hero'], '', '50vw')}</span></a>
 <dialog class="big" id="big" aria-label="Photograph"><img alt=""><p></p><button class="btn btn--w" type="button" data-close>Close</button><button class="btn btn--w big__n" type="button" data-go="-1" aria-label="Previous photograph">Back</button><button class="btn btn--w big__n" type="button" data-go="1" aria-label="Next photograph">Next</button></dialog>'''
     page(f'work/{s}.html', f"{f['name']}, {f['city']} | Zyeta concept", f['line'], body, 'work.html')
