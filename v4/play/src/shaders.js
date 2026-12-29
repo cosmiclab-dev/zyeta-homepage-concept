@@ -53,18 +53,18 @@ precision highp float; precision highp sampler2D; precision highp sampler2DShado
 uniform vec3 uHeadP, uHeadD, uSun, uFog, uSunC, uSkyT, uSkyH, uAmbLo, uAmbHi, uTint; uniform float uNight, uCloud, uWet, uRain, uDim, uTime, uWakeR, uShadowOn, uLampOn; uniform vec2 uWakeC; uniform vec4 uSite;
 uniform sampler2D uDetail, uProbe; uniform sampler2DShadow uShadow; uniform vec4 uProbeBox; uniform mat4 uShadowM;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float awake(vec2 p){ float d = distance(p, uWakeC) + (texture2D(uDetail, p * .013).g - .5) * 26.; return 1. - smoothstep(uWakeR - 20., uWakeR, d); }
+// the light is always that of the chosen sky. What wakes is the street's life: shutters, windows, neon, people
+float awake(vec2 p){ return 1.; }
+float life(vec2 p){ float d = distance(p, uWakeC) + (texture2D(uDetail, p * .013).g - .5) * 26.; return 1. - smoothstep(uWakeR - 20., uWakeR, d); }
 // light: x asleep, y awake
 #define SUN1 uSunC
 #define SKYT1 uSkyT
 #define SKYH1 uSkyH
 #define DARK(w) mix(1., uNight, w)
-const vec3 SKYT0 = vec3(.055, .095, .235), SKYH0 = vec3(.24, .27, .43);
 vec3 sky(vec3 d, float w){
   float h = max(d.y, 0.), s = max(dot(d, uSun), 0.);
-  vec3 asleep = mix(SKYH0, SKYT0, pow(h, .48)) + vec3(.34, .15, .10) * pow(s, 5.) * (1. - h); asleep *= uDim;
   vec3 day = mix(SKYH1, SKYT1, pow(h, .42)) + uSunC * .23 * (pow(s, 8.) * .55 + pow(s, 90.) * 1.6) * (1. - uCloud * .9);
-  return mix(asleep, day, w);
+  return day;
 }
 vec3 envir(vec3 d, float rough, float w){            // what a surface reflects: sky above, street below
   vec3 up = sky(normalize(vec3(d.x, abs(d.y) * .9 + rough * .25 + .02, d.z)), w);
@@ -155,18 +155,18 @@ void main(){ vec3 d = normalize(vD); vec2 at = cameraPosition.xz + normalize(d.x
   c = mix(c, mix(vec3(.36, .33, .46) * uDim, mix(mix(uSkyH * 1.22, uSkyH * (.62 + .75 * a), uCloud), vec3(.075, .07, .10), uNight), w) * (.75 + .5 * pow(max(dot(d, uSun), 0.), 3.) * (1. - uCloud)), cl * mix(.62, .95, cv * w));
   float st = step(.9986, hash(floor(d.xz / (d.y + .4) * 130.))) * DARK(w) * (1. - cl) * smoothstep(.22, .6, d.y) * (.4 + .6 * hash(floor(d.xz * 90.))); gl_FragColor = vec4(tone(c + st * .5) + (hash(gl_FragCoord.xy) - .5) / 255., 1.); }`;
 
-// ---------------------------------------------------------------- the city: light comes from two baked maps, asleep and awake
+// ---------------------------------------------------------------- the city: light comes from one baked map for each sky
 export const CITY_V = /* glsl */`
 attribute vec4 color; attribute vec3 _mat; varying vec3 vP, vN; varying vec3 vC; varying vec3 vM; varying vec2 vUv;
 void main(){ vC = color.rgb; vM = vec3(floor(_mat.x * 32.), _mat.yz); vUv = uv; vN = normal; vP = position + normal * (abs(vM.x - 22.) < .5 ? .016 : abs(vM.x - 18.) < .5 ? .007 : 0.);          // signs and glass stand clear of what is behind them
   gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`;
 export const CITY_F = /* glsl */`${COMMON}
-uniform sampler2D uAsleep, uAwake, uBefore, uAtlas; uniform float uTurn; varying vec3 vP, vN; varying vec3 vC; varying vec3 vM; varying vec2 vUv;
+uniform sampler2D uAwake, uBefore, uAtlas; uniform float uTurn; varying vec3 vP, vN; varying vec3 vC; varying vec3 vM; varying vec2 vUv;
 float brick(vec2 p, vec2 s, out vec2 id){ p /= s; float r = floor(p.y); p.x += .5 * mod(r, 2.); id = vec2(floor(p.x), r); vec2 f = fract(p); vec2 e = fwidth(p) + vec2(.02, .05); vec2 a = smoothstep(vec2(0.), e, f) * smoothstep(vec2(0.), e, 1. - f); return a.x * a.y; }
 void main(){
   int k = int(vM.x + .5); if (k == 21) discard;                         // puddles are drawn on their own, with soft edges
   vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (dot(N, V) < 0.) N = -N; float w = awake(vP.xz), dist = length(cameraPosition - vP);
-  vec3 a = texture2D(uAsleep, vUv).rgb, b = texture2D(uAwake, vUv).rgb; if (uTurn < 1.) b = mix(texture2D(uBefore, vUv).rgb, b, uTurn); a *= a * 8.8 * uDim; b *= b * 4. * uTint; vec3 c = vC;
+  vec3 b = texture2D(uAwake, vUv).rgb; if (uTurn < 1.) b = mix(texture2D(uBefore, vUv).rgb, b, uTurn); b *= b * 4. * uTint; vec3 c = vC;
   float near = 1. - smoothstep(18., 60., dist); vec4 d1 = detail(vP, N, .11), d2 = detail(vP, N, .9); float rough = .8, spec = 0.; vec3 add = vec3(0.);
   if (k == 8) {                                                         // painted plaster: rain streaks, patches, a dirty foot
     float st = texture2D(uDetail, vec2((vP.x + vP.z) * .55, vP.y * .035)).g; float drip = smoothstep(.50, .80, st) * (abs(N.y) < .5 ? 1. : 0.);
@@ -186,14 +186,14 @@ void main(){
   bool room = abs(vP.x + 5.) < 10.95 && vP.z < -12.02 && vP.z > -24.95 && vP.y < 5.9;                                   // the slide room: ribbed panels, and lights that graze the walls from above
   float wash = 0.; if (room && abs(N.y) < .5) { float u = abs(N.x) > .5 ? vP.z : vP.x, down = clamp((5.7 - vP.y) / 5.6, 0., 1.), q = abs(fract(u / 2.2) - .5) * 2.; wash = exp(-q * q * mix(26., 2.6, sqrt(down))) * exp(-down * 1.5) * smoothstep(0., .05, down);
     if (k == 8) { float r = fract(u / .16), e = fwidth(u / .16); float rib = mix(.5 + .5 * cos(r * 6.2832), .5, smoothstep(.2, .7, e)); c *= mix(.70, 1.16, rib); float seam = smoothstep(.0, .02, abs(fract(u / 2.2 + .5) - .5) - .004); c *= mix(.45, 1., seam); N = normalize(N + (abs(N.x) > .5 ? vec3(0., 0., 1.) : vec3(1., 0., 0.)) * sin(r * 6.2832) * .35 * (1. - smoothstep(.2, .7, e))); spec = .05; rough = .5; } }
-  if (k == 9 || k == 10) { b = max(b, mix(uAmbLo, uAmbHi, .8) * mix(.40, .10, uNight)); a = max(a, vec3(.045, .055, .085) * uDim); }
-  float s = 1.; if (uShadowOn > .5) { s = shade(vP + N * .06, .0016); vec3 am = mix(uAmbLo, uAmbHi, .6) * mix(.66, .40, uNight); b = mix(min(b, am * max(.4, N.y * .4 + .6)), b, s); a *= mix(.72, 1., s); }
-  vec3 lm = mix(a, b, w) + lamps(vP, N, w); if (room) lm = lm * 1.22 + vec3(.06) + vec3(1.15, .98, .76) * wash * 1.5; vec3 o = c * lm; float nv = clamp(dot(N, V), 0., 1.); vec3 R = reflect(-V, N); float open = clamp(dot(lm, vec3(.4)) * 1.4, 0., 1.);
+  if (k == 9 || k == 10) { b = max(b, mix(uAmbLo, uAmbHi, .8) * mix(.40, .10, uNight)); }
+  float s = 1.; if (uShadowOn > .5) { s = shade(vP + N * .06, .0016); vec3 am = mix(uAmbLo, uAmbHi, .6) * mix(.66, .40, uNight); b = mix(min(b, am * max(.4, N.y * .4 + .6)), b, s); }
+  vec3 lm = b + lamps(vP, N, w); if (room) lm = lm * 1.22 + vec3(.06) + vec3(1.15, .98, .76) * wash * 1.5; vec3 o = c * lm; float nv = clamp(dot(N, V), 0., 1.); vec3 R = reflect(-V, N); float open = clamp(dot(lm, vec3(.4)) * 1.4, 0., 1.);
   if (k == 18) {                                                        // windows: some lit, all reflecting
-    float seed = vM.y; float on = step(.42, fract(seed * 7.31)), wake2 = smoothstep(.0, .6, w - fract(seed * 3.7) * .4); vec3 room = mix(vec3(1., .66, .34), vec3(1., .84, .62), fract(seed * 13.)) * (.30 + .5 * fract(seed * 5.)); float cur = step(fract(seed * 17.), .5) * smoothstep(.2, .8, texture2D(uDetail, vec2((vP.x + vP.z) * .9, .2)).g);
+    float seed = vM.y; float on = step(.42, fract(seed * 7.31)), lf = life(vP.xz), wake2 = smoothstep(.0, .6, lf - fract(seed * 3.7) * .4); vec3 room = mix(vec3(1., .66, .34), vec3(1., .84, .62), fract(seed * 13.)) * (.30 + .5 * fract(seed * 5.)); float cur = step(fract(seed * 17.), .5) * smoothstep(.2, .8, texture2D(uDetail, vec2((vP.x + vP.z) * .9, .2)).g);
     vec2 wq = vec2(abs(N.x) > .5 ? vP.z : vP.x, vP.y); float fold = .72 + .28 * sin(wq.x * 46. + 3. * sin(wq.y * 1.3 + seed * 20.)), drawn = step(fract(seed * 29.3), .42), gap = smoothstep(.10, .16, abs(fract(wq.x * .62 + seed * 9.) - .5)); vec3 tint = mix(vec3(1., .80, .52), fract(seed * 41.) < .5 ? vec3(.95, .55, .40) : vec3(.62, .78, .72), drawn * .55); room *= mix(1., fold * mix(.35, 1., gap), drawn) * tint * (.62 + .55 * smoothstep(-.6, .9, sin(wq.y * 2.03 - 1.))); if (drawn < .5) { float shelf = step(.5, fract(wq.y * 1.9 + seed)) * step(.35, hash(floor(vec2(wq.x * 5., wq.y * 1.9)) + seed)); room *= mix(1., .55, shelf * near); }
-    vec3 inside = mix(vec3(.012, .016, .026), vec3(.05, .055, .06), w * (1. - uNight)) + room * on * mix(step(.86, fract(seed * 7.31)) * .9, wake2, w) * (.55 + .45 * cur); vec3 rf = envir(R, .03, w) * (.10 + .75 * pow(1. - nv, 3.)) * (.35 + .65 * open); o = inside * mix(1.15, mix(.8, 1.35, uNight), w) + rf; }
-  else if (k == 19) { float g = vM.y; if (g < .02) { float t = smoothstep(.1, .8, w); o = c * lm * .7 + c * t * mix(1.5, 2.6, uNight); } else o = c * (.75 + g * .9) + vec3(.12) * g; }
+    vec3 inside = mix(vec3(.012, .016, .026), vec3(.05, .055, .06), w * (1. - uNight)) + room * on * mix(step(.86, fract(seed * 7.31)) * .9, wake2, lf) * (.55 + .45 * cur); vec3 rf = envir(R, .03, w) * (.10 + .75 * pow(1. - nv, 3.)) * (.35 + .65 * open); o = inside * mix(1.15, mix(.8, 1.35, uNight), w) + rf; }
+  else if (k == 19) { float g = vM.y; if (g < .02) { float t = smoothstep(.1, .8, life(vP.xz)); o = c * lm * .7 + c * t * mix(1.5, 2.6, uNight); } else o = c * (.75 + g * .9) + vec3(.12) * g; }
   else if (k == 7) o = c * lm + c * DARK(w) * 1.4;
   else if (k == 21) { vec3 q = R; float rp = texture2D(uDetail, vP.xz * .5 + uTime * .012).g - .5; q.xz += rp * .05; vec3 m = envir(normalize(q), .02, w); float f = .10 + .85 * pow(1. - nv, 3.); o = c * lm * .35 + m * f; }
   else if (spec > 0.) { vec3 F = vec3(spec) + (max(vec3(1. - rough), vec3(spec)) - spec) * pow(1. - nv, 5.); o += envir(R, rough, w) * F * open; float nh = max(dot(N, normalize(V + uSun)), 0.), a2 = pow(rough, 4.), den = nh * nh * (a2 - 1.) + 1.; float lit = smoothstep(.75, 1.3, b.r) * s * w; o += SUN1 * lit * F * min(a2 / (3.14 * den * den) * .25, 5.); }
@@ -221,7 +221,7 @@ export const LITE_F = PROP_F.replace('varying vec2 vM, vAt;', 'varying vec2 vM, 
 // ---------------------------------------------------------------- shutters roll up as the light reaches them
 export const SHUT_V = /* glsl */`${COMMON.replace('precision highp sampler2DShadow;', '').replace(/vec3 lamps[\s\S]*?return c \* k; }\n/, '').replace(/float shade[\s\S]*?\n}\n/, '').replace(/vec3 bump[^\n]*\n/, '').replace('uniform sampler2DShadow uShadow;', '')}
 attribute vec4 color; attribute vec3 _mat; varying vec3 vP, vN; varying vec3 vC; varying float vH;
-void main(){ vC = color.rgb; vec3 p = position; float h = _mat.y * 4., t = _mat.z; float w = awake(p.xz + floor(p.xz * .3) * .4); float up = smoothstep(.25, 1., w); float open = .55 + .45 * hash(floor(p.xz * .25)); vH = t; p.y += min(1., up * 1.02 * mix(1., open, 0.)) * h * (1. - t) * .97; vP = p; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
+void main(){ vC = color.rgb; vec3 p = position; float h = _mat.y * 4., t = _mat.z; float w = life(p.xz + floor(p.xz * .3) * .4); float up = smoothstep(.25, 1., w); float open = .55 + .45 * hash(floor(p.xz * .25)); vH = t; p.y += min(1., up * 1.02 * mix(1., open, 0.)) * h * (1. - t) * .97; vP = p; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
 export const SHUT_F = /* glsl */`${COMMON}${LIT} varying vec3 vP, vN; varying vec3 vC; varying float vH;
 void main(){ vec3 V = normalize(cameraPosition - vP); vec3 N = normalize(vN); if (dot(N, V) < 0.) N = -N; float r = sin(vH * 88.); N = normalize(N + vec3(0., r * .55, 0.)); vec3 c = vC * (.82 + .18 * r); c = mix(c, c * vec3(.62, .52, .44), smoothstep(.62, .85, texture2D(uDetail, vP.xy * vec2(.4, .16) + vP.zz * .3).g)); vec3 q = vP; q.xz += V.xz * .4; gl_FragColor = vec4(tone(lit(c, 11., 0., vP, vP, vN, N, V, .8, vP.xz + vec2(V.x, V.z) * 1.2)), 1.); }`;
 
