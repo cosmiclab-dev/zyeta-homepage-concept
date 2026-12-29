@@ -163,7 +163,7 @@ uniform sampler2D uAsleep, uAwake, uAtlas; varying vec3 vP, vN; varying vec3 vC;
 float brick(vec2 p, vec2 s, out vec2 id){ p /= s; float r = floor(p.y); p.x += .5 * mod(r, 2.); id = vec2(floor(p.x), r); vec2 f = fract(p); vec2 e = fwidth(p) + vec2(.02, .05); vec2 a = smoothstep(vec2(0.), e, f) * smoothstep(vec2(0.), e, 1. - f); return a.x * a.y; }
 void main(){
   int k = int(vM.x + .5); vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (dot(N, V) < 0.) N = -N; float w = awake(vP.xz), dist = length(cameraPosition - vP);
-  vec3 a = texture2D(uAsleep, vUv).rgb, b = texture2D(uAwake, vUv).rgb; a *= a * 7.6 * uDim; b *= b * 4. * uTint; vec3 c = vC;
+  vec3 a = texture2D(uAsleep, vUv).rgb, b = texture2D(uAwake, vUv).rgb; a *= a * 8.8 * uDim; b *= b * 4. * uTint; vec3 c = vC;
   float near = 1. - smoothstep(18., 60., dist); vec4 d1 = detail(vP, N, .11), d2 = detail(vP, N, .9); float rough = .8, spec = 0.; vec3 add = vec3(0.);
   if (k == 8) {                                                         // painted plaster: rain streaks, patches, a dirty foot
     float st = texture2D(uDetail, vec2((vP.x + vP.z) * .55, vP.y * .035)).g; float drip = smoothstep(.50, .80, st) * (abs(N.y) < .5 ? 1. : 0.);

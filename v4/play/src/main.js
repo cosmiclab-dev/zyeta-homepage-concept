@@ -21,7 +21,7 @@ let game = null, loading = null;
 const begin = () => (loading ||= create().then((g) => { game = g; return g; }));
 
 function show(el, on) { el.classList.toggle('on', on); el.setAttribute('aria-hidden', String(!on)); if ('inert' in el) el.inert = !on; }
-let taskNow = ''; const task = (t) => { if (t === taskNow) return; taskNow = t; ui.task.textContent = t; show(ui.task, !!t); };
+let taskNow = ''; const task = (t) => { if (t === taskNow) return; taskNow = t; if (t) ui.task.textContent = t; show(ui.task, !!t); };
 let hintT = 0; const hint = (t, secs = 0) => { clearTimeout(hintT); if (t) ui.hint.textContent = t; show(ui.hint, !!t); if (t && secs) hintT = setTimeout(() => show(ui.hint, false), secs * 1000); };
 
 async function create() {
