@@ -19,7 +19,7 @@ export default (C) => {
   const here = () => folk.filter((f) => !f.out), want = () => (n < 4 ? n : Math.floor(Math.random() * 4));
   const come = () => { const open = SPOTS.map((_, i) => i).filter((i) => !here().some((f) => f.i === i)); if (!open.length) return; const i = n < 3 ? n : open[Math.floor(Math.random() * open.length)], [x, z] = SPOTS[i]; person({ i, want: want(), hx: x, hz: z, at: L(x, 0, z + (n < 3 ? .6 : 5.2)) }); };
   const mount = (r) => { const f = person({ ring: r, want: want(), at: L(0, 0, 0) }); f.hx = 0; f.hz = 0; return f; };
-  const run = () => { const deep = Math.random() < .5; person({ run: 1, want: -1, at: L(deep ? 8.6 : 6.9, 0, LANE + 6), v: -2.5 }).tag.innerHTML = '<b>+5</b>'; folk[folk.length - 1].tag.classList.add('tag--run'); C.pop('Quick!', folk[folk.length - 1].at.clone().setY(fl + 2.2), 'rise--gold'); };
+  const run = () => { const deep = Math.random() < .5; person({ run: 1, want: -1, at: L(deep ? 8.6 : 6.9, 0, LANE + 6), v: -2.5 }).tag.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="30" cy="8" r="5" fill="#1b2030"/><path d="M27 16l-10 3-4 8M27 16l-3 13 8 6 1 10M24 29l-5 8-10 2M27 16l6 8 8 1" fill="none" stroke="#1b2030" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'; folk[folk.length - 1].tag.classList.add('tag--run'); C.pop('Quick!', folk[folk.length - 1].at.clone().setY(fl + 2.2), 'rise--gold'); };
   const next = () => { if (round === 2) { load = Math.min(load, .5); return; } const a = here().filter((f) => f.want >= 0); item = a.length ? a[Math.floor(Math.random() * a.length)].want : item; load = 0; };
   const begin = (r) => {
     round = r; left = ROUNDS[r].secs; rest = 0; here().forEach((f) => { f.out = .95; f.tag.remove(); });

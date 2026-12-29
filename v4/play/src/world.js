@@ -5,6 +5,7 @@ import { parts, tex, splitFine, V } from './load.js';
 import { sunShadow } from './shadow.js';
 import { crowd } from './people.js';
 import { buildAuto, PAINTS } from './auto.js';
+import { paint } from './toy.js';
 import { MAX } from './mates.js';
 import { buildSite, inSite } from './build.js';
 import { buildOffices, inRoom } from './offices.js';
@@ -13,13 +14,13 @@ import { weather, lightFor, applySky, turnSky, stepSky, buildRain } from './sky.
 const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 export const rng = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 
-export async function buildWorld(canvas, { base, low, look = 'live', built = 0, woke = false, onProgress = () => {} }) {
+export async function buildWorld(canvas, { base, low, look = 'live', built = 0, onProgress = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low || devicePixelRatio < 2, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false; initDetail();
   let done = 0; const total = 12, step = (p) => p.then((v) => { onProgress(++done / total); return v; });
   const q = low ? '_s' : ''; let wx = await weather(look);
-  const [city, asleep, awake, atlas, probe, shut, props, autoG, autoAO, folk, joints, data, lite, siteG, goods] = await Promise.all([
-    step(parts(`${base}city_a.glb`)), step(woke ? tex(`${base}${lightFor(wx)}${q}.webp`) : tex(`${base}asleep${q}.webp`)), null, step(tex(`${base}atlas${q}.webp`, { aniso: 8 })), tex(`${base}probe.webp`),
+  const [city, baked, atlas, probe, shut, props, autoG, autoAO, folk, joints, data, lite, siteG, goods] = await Promise.all([
+    step(parts(`${base}city_a.glb`)), step(tex(`${base}${lightFor(wx)}${q}.webp`)), step(tex(`${base}atlas${q}.webp`, { aniso: 8 })), tex(`${base}probe.webp`),
     step(parts(`${base}shutters.glb`)), step(parts(`${base}props.glb`)), step(parts(`${base}auto${q}.glb`)), step(tex(`${base}auto_ao.webp`)), step(parts(`${base}people.glb`)),
     step(fetch(`${base}people.json${V}`).then((r) => r.json())), step(fetch(`${base}district.json${V}`).then((r) => r.json())), parts(`${base}auto_lite.glb`), step(parts(`${base}pavilion.glb`)), parts(`${base}office_goods.glb`)]);
   for (const n in data.place) data.place[n] = data.place[n].filter((a) => a.length < 4 || typeof a[2] !== 'number' || n === '_puddle' || !inRoom(a[0], a[2])); data.col.boxes = data.col.boxes.filter((b) => b[4] < .1 || !inRoom(b[0], b[2])); data.col.cyls = data.col.cyls.filter((b) => !inRoom(b[0], b[2]));
@@ -30,7 +31,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
 
   /* sky, city, shutters */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ uniforms: U, vertexShader: SKY_V, fragmentShader: SKY_F, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth })); sky.frustumCulled = false; sky.renderOrder = 1; scene.add(sky);
-  const cityM = new THREE.ShaderMaterial({ uniforms: { ...U, uAsleep: { value: asleep }, uAwake: { value: awake || asleep }, uBefore: { value: asleep }, uTurn: { value: 1 }, uAtlas: { value: atlas } }, vertexShader: CITY_V, fragmentShader: CITY_F, side: THREE.DoubleSide });
+  const cityM = new THREE.ShaderMaterial({ uniforms: { ...U, uAwake: { value: baked }, uBefore: { value: baked }, uTurn: { value: 1 }, uAtlas: { value: atlas } }, vertexShader: CITY_V, fragmentShader: CITY_F, side: THREE.DoubleSide });
   const crowns = [], pools = [], small = [], lay = (city) => { for (const k in city) { const q = splitFine(city[k].geometry), put = (g) => { const m = new THREE.Mesh(g, cityM); m.matrixAutoUpdate = false; scene.add(m); return m; }; if (q.big.index.count) put(q.big); q.small.forEach((c, i) => { if (c) small.push({ c, m: put(c.geometry), far: i ? (low ? 16 : 28) : (low ? 32 : 54) }); }); } }; lay(city);
   const fr = new THREE.Frustum(), fm = new THREE.Matrix4(), lastP = new THREE.Vector3(1e4, 0, 0), lastQ = new THREE.Quaternion(); let lastF = 0;
   const seen = () => { cam.updateMatrixWorld(); fr.setFromProjectionMatrix(fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); };
@@ -69,6 +70,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
 
   /* loose things, moved by the physics */
   const loose = {}; for (const n of ['ball', 'crate', 'cone', 'basket', 'scooter', 'stool', 'drum', 'barricade']) { const L = data.place[`_${n}`] || data.place[n], im = new THREE.InstancedMesh(props[n].geometry, propM, L.length); scene.add(im); loose[n] = pool(im, L.length, 1.1, null, n === 'scooter' ? props.scooter_far.geometry : null); L.forEach((q, i) => loose[n].set(i, mat(...q))); }
+  { const m = new THREE.InstancedMesh(paint(new THREE.BoxGeometry(6, 15, 22).translate(0, 7.5, 0), '#9C8A78', 8), propM, 1); m.setMatrixAt(0, mat(84, 0, 52)); m.frustumCulled = false; scene.add(m); }      // closes a gap at the end of the south street
   const train = new THREE.InstancedMesh(props.train.geometry, propM, 3); train.frustumCulled = false; scene.add(train); train.visible = false;
 
   let auto = buildAuto(autoG, autoAO, 'green', lite.lite.geometry); scene.add(auto.root); const ride = (m) => { scene.remove(auto.root); auto = m; scene.add(m.root); };
@@ -97,13 +99,12 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
 
   const site = buildSite(scene, siteG, built), offices = buildOffices(scene, base);
   applySky(wx); const rain = buildRain(scene, low); rain.set(wx.rain);
-  /** the rest: the other streets, and the light for when the city wakes. Asked for once the first street is on screen */
-  const light = async () => { let k, t; do { k = lightFor(wx); t && t.dispose(); t = await tex(`${base}${k}${q}.webp`); } while (k !== lightFor(wx)); const o = cityM.uniforms.uAwake.value; cityM.uniforms.uAwake.value = t; if (o !== asleep || woke) o.dispose(); lit = true; };      // the sky may change while its light is on the way
-  let rest = null, lit = woke; const whole = () => (rest ||= Promise.all([parts(`${base}city_b.glb`).then((c) => { lay(c); lastF = 0; }), lit ? null : light()]).catch((e) => { rest = null; throw e; }));
-  let old = null, asked = 0; const drop = () => { if (old && old !== asleep) old.dispose(); old = null; cityM.uniforms.uTurn.value = 1; };
+  /** the rest: the other streets. Asked for once the first street is on screen */
+  let rest = null; const whole = () => (rest ||= Promise.all([parts(`${base}city_b.glb`).then((c) => { lay(c); lastF = 0; })]).catch((e) => { rest = null; throw e; }));
+  let old = null, asked = 0; const drop = () => { cityM.uniforms.uBefore.value = cityM.uniforms.uAwake.value; cityM.uniforms.uTurn.value = 1; if (old) old.dispose(); old = null; };
   /** secs: how long the change takes. The new light is fetched first, then everything turns together */
   const setWeather = async (k, secs = 0) => {
-    const me = ++asked, n = await weather(k), name = lightFor(n); if (me !== asked) return wx; let t = null; if (lit && name !== lightFor(wx)) { t = await tex(`${base}${name}${q}.webp`); if (me !== asked) { t.dispose(); return wx; } } wx = n;
+    const me = ++asked, n = await weather(k), name = lightFor(n); if (me !== asked) return wx; let t = null; if (name !== lightFor(wx)) { t = await tex(`${base}${name}${q}.webp`); if (me !== asked) { t.dispose(); return wx; } } wx = n;
     if (t) { drop(); old = cityM.uniforms.uAwake.value; cityM.uniforms.uBefore.value = old; cityM.uniforms.uAwake.value = t; cityM.uniforms.uTurn.value = 0; } if (secs) turnSky(wx, secs); else { turnSky(wx, .01); stepWeather(1); } return wx;
   };
   /** every frame: carry on a change that has begun */
