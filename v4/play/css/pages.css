@@ -1,0 +1,126 @@
+/* The pages around the game. Colours, type and buttons come from play.css. */
+@view-transition { navigation: auto }
+:root { --plaster: #f0c49c; --road: #3a4050; --wide: 1400px; --edge: max(var(--gut), calc((100vw - var(--wide)) / 2 + var(--gut))); --gut: clamp(20px, 4.4vw, 72px); --far: clamp(88px, 11vw, 176px) }
+.pg { background: var(--cream); overflow-x: clip }
+.pg main { outline: 0; display: block }
+.pg h1, .pg h2 { letter-spacing: -.02em }
+.pg p, .pg dd, .pg li { text-wrap: pretty }
+.pg a:not(.btn) { text-decoration-thickness: 2px; text-underline-offset: .2em }
+
+/* bar */
+.bar { position: fixed; view-transition-name: bar; transition: transform .45s var(--out); align-items: center; padding-bottom: 12px }
+.bar .top__a { flex-direction: row; align-items: center; gap: 14px } .bar .top__z { padding: 6px 0 } .bar .top__n { margin: 0 }
+:is(.bar.solid, .pg--l .bar) .top__a { color: var(--ink); text-shadow: none } .bar .top__n { color: #fff }
+.bar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--cream); box-shadow: 0 1px 0 var(--line); opacity: 0; transition: opacity .25s } .bar.solid::before { opacity: 1 }
+.bar.solid { padding-top: calc(12px + var(--safe-t)); transition: transform .45s var(--out), padding .3s var(--out) } .bar.away { transform: translateY(-102%) }
+.bar__l { list-style: none; margin: 0; padding: 0 6px; display: flex; background: #fff; border-radius: 13px; box-shadow: 0 0 0 1px var(--line) }
+.bar__l a { display: flex; align-items: center; min-height: 44px; padding: 5px 13px 3px; font: 700 1.0625rem/1.1 "Baloo 2"; text-decoration: none } .bar__l a[aria-current] { color: var(--green) }
+@media (hover: hover) { .bar__l a:hover { text-decoration: underline } }
+.bar__m { display: none }
+@media (max-width: 1079px) { .bar__l, .bar__d { display: none } .bar__m { display: inline-flex } }
+@media (max-width: 720px) { .bar .top__r .btn--b { display: inline-flex } .bar .top__a { flex-direction: column; align-items: flex-start; gap: 0 } .bar .top__n { max-width: 17ch } .bar.solid .top__n { display: block } .bar { align-items: flex-start } }
+
+/* opening picture */
+.hero { position: relative; z-index: 3; min-height: min(82svh, 860px); display: flex; align-items: flex-end; color: #fff; background: var(--night); overflow: hidden }
+.scene { position: absolute; inset: 0; view-transition-name: scene } .scene__p, .scene__p img { position: absolute; inset: 0; width: 100%; height: 100% } .scene__p img { object-fit: cover } .scene__p { transition: opacity 1.2s } .scene__p.new { opacity: 0 } .scene__r { position: absolute; inset: 0; width: 100%; height: 100% }
+.scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 95% at 12% 100%, #0d1226e6, #0d122699 45%, transparent 75%), linear-gradient(transparent 55%, #0d1226a6) }
+.hero__t { position: relative; width: 100%; max-width: var(--wide); margin: 0 auto; padding: 150px var(--gut) clamp(28px, 4.6vw, 64px) }
+.hero h1 { font-size: clamp(2.6rem, 1.1rem + 6vw, 6.2rem); line-height: .9; max-width: 13ch } .hero__t p { font-size: clamp(1.125rem, 1rem + .6vw, 1.45rem); line-height: 1.4; max-width: 44ch; margin-top: 16px } .hero__t .hero__w { font-size: 1rem; margin-top: 12px }
+
+/* rows of words */
+.sec { max-width: var(--wide); margin: 0 auto; padding: var(--far) var(--gut) 0 }
+.sec > h2, .two > h2 { font-size: clamp(2rem, 1.3rem + 2.7vw, 3.7rem); max-width: 12ch }
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(24px, 4vw, 64px); align-items: start }
+.two .lead { margin-top: 0 }
+.rows { list-style: none; padding: 0 } .rows > * { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 28px; padding: 18px 0 16px; border-top: 2px solid var(--line) } .rows > :first-child { border-top: 0; padding-top: 6px }
+.rows dt, .rows a { font: 700 1.375rem/1.2 "Baloo 2" } .rows dd { margin: 0; font-size: 1.125rem }
+.tick { padding: 0; list-style: none; font-size: 1.25rem; line-height: 1.35 } .tick li { padding: 13px 0 11px 40px; position: relative } .tick li::before { content: ""; position: absolute; left: 0; top: 16px; width: 22px; height: 22px; border-radius: 50%; border: 5px dotted #e8860f }
+.names { list-style: none; padding: 0; columns: 2; column-gap: 40px } .names li { break-inside: avoid; padding: 0 0 20px } .names strong { display: block; font: 700 1.375rem/1.2 "Baloo 2" }
+.duo { display: grid; grid-template-columns: 11fr 9fr; gap: clamp(14px, 2vw, 28px); align-items: end } .duo img { width: 100%; height: clamp(230px, 44vw, 660px); object-fit: cover; border-radius: 22px }
+.wide { max-width: var(--wide); margin: var(--far) auto 0; padding: 0 var(--gut) } .wide img { width: 100%; max-height: 82vh; object-fit: cover; border-radius: 24px }
+.ask .ask__c { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px } .ask > h2 { max-width: 16ch }
+
+/* the road */
+.road { --w: 100px; position: relative; overflow-x: clip; padding: clamp(110px, 14vw, 220px) 0 clamp(120px, 14vw, 230px) }
+.road__s { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+.stps { position: relative; z-index: 1; list-style: none; padding: 0 var(--gut); max-width: 1560px; margin: 0 auto; display: grid; gap: clamp(130px, 16vw, 250px) }
+.stp { display: grid; grid-template-columns: minmax(0, 6.6fr) minmax(0, 3.6fr) calc(var(--w) + 20px); gap: 0 clamp(20px, 3vw, 52px); align-items: center } .stp:nth-child(even) { grid-template-columns: calc(var(--w) + 20px) minmax(0, 3.6fr) minmax(0, 6.6fr) }
+.stp > * { grid-row: 1 } .stp__s { grid-column: 3; align-self: stretch } .stp:nth-child(even) .stp__s { grid-column: 1 } .stp:nth-child(even) .stp__i { grid-column: 3 } .stp:nth-child(even) .stp__t { grid-column: 2 }
+.stp__i { display: block; overflow: hidden; border-radius: 24px } .stp__i img { width: 100%; aspect-ratio: 4/3; object-fit: cover; transition: filter 1s, transform 1.1s var(--out) }
+.live .stp:not(.lit) .stp__i img { filter: saturate(.25) brightness(.72) } @media (hover: hover) { .stp:hover .stp__i img { transform: scale(1.03) } }
+.stp h2 { font-size: clamp(1.9rem, 1.1rem + 2.3vw, 3.3rem) } .stp h2 a { text-decoration: none } .stp h2 a:hover { text-decoration: underline } .stp__w { font-weight: 600; margin: 12px 0 10px } .stp__t { font-size: 1.125rem }
+.ring circle { animation: spin 26s linear infinite } .ring { opacity: .9 } .ring.here circle { animation-duration: 6s } @keyframes spin { to { rotate: 360deg } }
+.road__a { position: absolute; z-index: 2; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform }
+.road__a img { position: absolute; width: calc(var(--w) * .58); max-width: none; left: calc(var(--w) * -.29); top: calc(var(--w) * -.5); filter: drop-shadow(4px 7px 3px #0d122673) } 
+.road__a i { position: absolute; left: calc(var(--w) * -.6); top: calc(var(--w) * -2.5); width: calc(var(--w) * 1.2); height: calc(var(--w) * 2.2); background: radial-gradient(60% 100% at 50% 100%, #ffedb8b3, #ffe9a800); clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0); opacity: 0; transition: opacity .6s } [data-light="night"] .road__a i { opacity: 1 }
+
+/* a project */
+.pj__h { background: var(--bg); color: var(--fg); padding: clamp(150px, 17vw, 240px) var(--gut) clamp(150px, 20vw, 300px); display: grid; gap: 36px }
+.pj__h > * { width: 100%; max-width: calc(var(--wide) - 2 * var(--gut)); margin-inline: auto } .pj h1 { font-size: clamp(2.7rem, 1.1rem + 6.4vw, 6.8rem); line-height: .9; max-width: 13ch } .pj .lead { max-width: 44ch }
+.pj__f { display: flex; flex-wrap: wrap; gap: 16px 52px } .pj__f dt { opacity: .82 } .pj__f dd { margin: 0; font: 700 1.25rem/1.25 "Baloo 2" }
+.pj__o, .phs, .pj__b, .pj__d { max-width: var(--wide); margin-inline: auto; padding-inline: var(--gut) } .pj__o { margin-top: calc(-1 * clamp(110px, 15vw, 236px)) }
+.ph { margin: 0 } .ph__b { display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 24px; overflow: hidden; cursor: zoom-in } .ph__b img { width: 100%; object-fit: cover; transition: transform .8s var(--out) } @media (hover: hover) { .ph__b:hover img { transform: scale(1.02) } } .ph figcaption { margin-top: 10px; max-width: 60ch }
+.pj__b { display: grid; grid-template-columns: 7fr 4fr; gap: 32px clamp(32px, 7vw, 120px); padding-block: clamp(56px, 7vw, 110px) } .pj__p { font-size: clamp(1.1875rem, 1.05rem + .6vw, 1.5rem); line-height: 1.45; display: grid; gap: 1em; max-width: 56ch } .pj__l h2 { font-size: 1.625rem } .pj__l ul { list-style: none; padding: 0; margin-top: 10px } .pj__l li { padding: 11px 0 9px; border-top: 2px solid var(--line); font-size: 1.125rem } .pj__l li:first-child { border: 0 }
+.phs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(26px, 3.4vw, 52px) clamp(14px, 2vw, 28px); align-items: start } .ph--full { grid-column: span 12 } .ph--wide { grid-column: span 7 } .ph--narrow { grid-column: span 5 } .ph--wide img, .ph--narrow img { height: clamp(240px, 38vw, 560px) }
+.pj__d { padding-top: 44px }
+.nxt { margin-top: var(--far); position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); align-items: stretch; min-height: 340px; background: var(--road); color: #fff; text-decoration: none; overflow: hidden }
+.nxt__t { padding: clamp(28px, 4vw, 60px) var(--gut) 150px var(--edge); display: grid; gap: 8px; align-content: start; font-size: 1.125rem } .nxt__t strong { font: 800 clamp(1.9rem, 1.2rem + 2.6vw, 3.6rem)/1 "Baloo 2"; max-width: 14ch } .nxt:hover strong { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .14em }
+.nxt__i { position: relative; z-index: 1; overflow: hidden } .nxt__i img { width: 100%; height: 100%; position: absolute; object-fit: cover; transition: transform .9s var(--out) } .nxt:hover .nxt__i img { transform: scale(1.03) }
+.nxt__r { position: absolute; left: 0; right: 0; bottom: 0; height: 124px } .nxt__r::before { content: ""; position: absolute; left: 0; right: 0; top: 60px; height: 4px; background: repeating-linear-gradient(90deg, #fff 0 30px, transparent 0 64px); opacity: .85 } .nxt__r img { position: absolute; width: 58px; left: calc(var(--edge) + 22px); top: 10px; rotate: 90deg; transition: translate 1s cubic-bezier(.5, 0, .2, 1); filter: drop-shadow(5px -3px 3px #0d122680) } .motion .nxt:is(:hover, :focus-visible) .nxt__r img { translate: 26vw 0 }
+.big { width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #10131f; color: #fff } .big[open] { display: grid; grid-template: minmax(0, 1fr) auto / 1fr auto auto auto; gap: 14px 8px; padding: clamp(12px, 2vw, 26px); align-items: center } .big img { grid-column: 1 / -1; width: 100%; height: 100%; object-fit: contain; cursor: zoom-out }
+
+/* services and the model */
+.svs { max-width: var(--wide); margin: 0 auto; padding: clamp(40px, 5vw, 80px) var(--gut) 0; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 72px) } .svs__l { list-style: none; padding: 12vh 0 20vh } .svs__m { position: sticky; top: 0; height: 100svh; display: grid; align-content: center }
+.sv { padding: clamp(24px, 3.2vw, 44px) 0; border-top: 2px solid var(--line); transition: opacity .35s } .sv:first-child { border-top: 0 } .sv h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 3.2rem) } .sv h2 a { text-decoration: none } .sv h2 a:hover { text-decoration: underline } .sv p { font-size: 1.1875rem; margin-top: 8px } .js .sv:not(.now) h2 { opacity: .62 } .js .sv:not(.now) .sv__c { opacity: .5 }
+.sv__c { display: flex; gap: 6px } .sv__c i { width: 30px; height: 9px; border-radius: 5px; background: #1b203026 } .sv__c .on { background: #e8860f }
+.turn__v { position: relative; aspect-ratio: 4/3; } .turn__v img, .turn__v canvas { position: absolute; inset: 0; width: 100%; height: 100% } .turn__v canvas { opacity: 0; touch-action: pan-y; cursor: grab } .turn__v canvas:active { cursor: grabbing } .turn__v.live canvas { opacity: 1 } .turn__v.live img { visibility: hidden }
+.turn__v::after { content: "Drag to turn it"; position: absolute; left: 50%; bottom: 2%; translate: -50% 0; font: 600 1rem/1 "Baloo 2"; background: var(--ink); color: #fff; padding: 9px 14px 6px; border-radius: 11px; opacity: 0; transition: opacity .3s; pointer-events: none } .turn__v.live:not(.touched)::after { opacity: 1 }
+.turn__l { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 12px } .turn__l button { min-height: 44px; padding: 6px 14px 3px; border: 0; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1.5px #1b203033; font: 600 1rem/1.1 "Baloo 2"; cursor: pointer; transition: background-color .25s, transform .16s var(--out) } .turn__l button.on { background: var(--marigold); box-shadow: none } .turn__l button[aria-pressed="true"] { background: var(--ink); color: #fff } .turn__l button:active { transform: scale(.96) }
+.turn__p { text-align: center; min-height: 3em; margin: 12px auto 0; max-width: 40ch }
+.sd { max-width: var(--wide); margin: 0 auto; padding: clamp(140px, 13vw, 190px) var(--gut) 0; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 32px clamp(24px, 4vw, 72px); align-items: center } .sd h1 { font-size: clamp(2.6rem, 1.4rem + 4.4vw, 5.4rem); line-height: .92 } .sd__t > p { margin-top: 18px; font-size: 1.1875rem; max-width: 46ch } .sd__t .sd__s { font: 700 1.5rem/1.2 "Baloo 2"; color: var(--green) }
+.stat { display: flex; align-items: baseline; gap: 12px } .stat strong { font: 800 3.4rem/1 "Baloo 2" }
+
+/* twelve shops */
+.shops > h2 { max-width: 20ch } .street { list-style: none; padding: 0; margin-top: 40px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 40px }
+.shop { position: relative; background: #d9b48c; padding: 0 7px 0; border-bottom: 16px solid; border-image: repeating-linear-gradient(90deg, #22252d 0 34px, #cfc8b8 0 68px) 16 } .shop:nth-child(even) { background: #c8a07c }
+.shop__s { background: var(--c); color: #fff; margin: 0 -2px; padding: 13px 12px 9px; display: grid; gap: 1px; border-radius: 0 0 7px 7px; box-shadow: 0 4px 0 #0000002e; position: relative; z-index: 2 } .shop__s strong { font: 800 1.3125rem/1.05 "Baloo 2" } .shop__s span { font-size: 1rem }
+.shop__w { position: relative; height: 212px; overflow: hidden; background: linear-gradient(#ffdf9e, #f2b65f); padding: 62px 12px 12px; display: grid; align-content: start; gap: 6px; line-height: 1.35 } .shop__w a { font-weight: 600; padding: 9px 0 }
+.shop__d { position: absolute; inset: 0; border: 0; padding: 0 8px 12px; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; color: #1b2030; font: 700 1rem/1 "Baloo 2"; background: repeating-linear-gradient(#a9b1b8 0 3px, #cfd5d9 6px 9px, #8d959c 13px); border-bottom: 5px solid #4b5259; transition: transform .8s cubic-bezier(.3, 1.25, .5, 1) } .js .shop.open .shop__d { transform: translateY(calc(-100% + 46px)) } .shop__d span { background: #f4f6f7; padding: 8px 11px 5px; border-radius: 8px } html:not(.js) .shop__d { display: none }
+
+/* the wall */
+.wall { background: var(--plaster); margin-top: 0; padding: clamp(28px, 4vw, 56px) var(--gut) clamp(60px, 8vw, 130px) } .wall > * { max-width: var(--wide); margin-inline: auto }
+.chips { display: flex; flex-wrap: wrap; gap: 8px } .chips button { min-height: 46px; padding: 7px 18px 4px; border: 0; border-radius: 13px; background: #fff; font: 700 1.0625rem/1.1 "Baloo 2"; cursor: pointer } .chips [aria-pressed="true"] { background: var(--ink); color: #fff }
+.poss { list-style: none; padding: 0; columns: 3; column-gap: clamp(20px, 2.6vw, 40px); margin-top: 34px } .pos { break-inside: avoid; padding: 0 0 clamp(24px, 3vw, 44px) } .pos a { display: block; background: #fff; padding: 12px 12px 18px; text-decoration: none; rotate: var(--r); box-shadow: 0 1px 0 #7a4a2059, 0 10px 18px -12px #5a321099; transition: rotate .5s var(--out), translate .5s var(--out) } .pos img { width: 100%; max-height: 420px; object-fit: cover } .pos:nth-child(3n + 1) a { background: #ffd35c } .pos:nth-child(5n) a { background: #cfe6d6 }
+.pos strong { display: block; font: 800 1.4375rem/1.12 "Baloo 2"; margin: 14px 4px 8px } .pos span { margin: 0 4px } @media (hover: hover) { .pos a:hover { rotate: 0deg; translate: 0 -4px } }
+
+/* the meter */
+.brief { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px clamp(28px, 6vw, 110px); align-items: start } .fm { display: grid; gap: 34px } .fm fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px } .fm legend { font: 800 clamp(1.8rem, 1.3rem + 1.5vw, 2.6rem)/1 "Baloo 2"; margin-bottom: 18px } .fd:nth-of-type(n + 3) { grid-column: 1 / -1 }
+.fd label { display: block; font-weight: 600; margin-bottom: 6px } .fd input, .fd select { width: 100%; min-height: 54px; padding: 8px 14px 6px; border: 2px solid #1b203059; border-radius: 13px; background: #fff; color: var(--ink); font: 500 1.1875rem/1.2 Anek } .fd :is(input, select):focus { outline: 3px solid var(--marigold); outline-offset: 1px; border-color: var(--ink) } .fd [aria-invalid="true"] { border-color: var(--red) } .fd__e { color: var(--red); margin-top: 6px; font-weight: 600 } .fd ::placeholder { color: #5b6177 }
+.fm__s { min-height: 58px; font-size: 1.25rem; justify-self: start; padding-inline: 28px } .fm__m:empty { display: none } .fm__m { outline: 0; font-size: 1.125rem; font-weight: 500 }
+.mtr { position: sticky; top: 96px; margin-top: 36px; background: #20242e; color: #fff; border-radius: 26px; padding: 30px 26px 24px; box-shadow: inset 0 0 0 5px #3c4250 } .mtr__f { position: absolute; top: -26px; right: 34px; transform-origin: 100% 100%; transition: transform .8s cubic-bezier(.3, 1.5, .5, 1) } .mtr__u { display: block; background: var(--red); font: 800 1.1875rem/1 "Baloo 2"; padding: 13px 18px 9px; border-radius: 10px } .mtr.hired .mtr__u { background: var(--green) } .mtr.hired .mtr__f { transform: rotate(10deg) translateY(12px) }
+.mtr dl > div { display: grid; gap: 4px; margin-bottom: 16px } .mtr dt { font-weight: 500 } .mtr dd { margin: 0 } .dig { display: inline-flex; gap: 4px; background: #0b0c10; padding: 8px 10px; border-radius: 12px } .dig i { display: block; height: 1.06em; width: .72em; overflow: hidden; text-align: center; font: 700 clamp(2rem, 3.4vw, 3rem)/1.06 "Baloo 2"; color: #ff6a47; transition: opacity .3s } .dig b { display: block; font-weight: 700; transition: transform .7s var(--out) } .dig .off { opacity: .17 } .mtr__p { font-size: 1.125rem; border-top: 2px solid #ffffff2b; padding-top: 14px }
+.faq details { border-top: 2px solid var(--line) } .faq details:first-child { border: 0 } .faq summary { cursor: pointer; padding: 17px 40px 14px 0; font: 700 1.3125rem/1.2 "Baloo 2"; position: relative; list-style: none } .faq summary::-webkit-details-marker { display: none } .faq summary::after { content: ""; position: absolute; right: 6px; top: 24px; width: 11px; height: 11px; border: solid var(--ink); border-width: 0 3px 3px 0; rotate: 45deg; transition: rotate .3s var(--out) } .faq [open] summary::after { rotate: 225deg } .faq details p { padding: 0 40px 20px 0; max-width: 62ch }
+
+/* end of the road */
+.end { margin-top: var(--far); background: var(--road); color: #fff } .wall + .end, .road + .end, main:has(> .nxt:last-of-type) + .end, main:has(> .wall:last-child) + .end, main:has(> .road:last-child) + .end { margin-top: 0 } .end__k { height: 18px; background: repeating-linear-gradient(90deg, #23262e 0 44px, #f4f1ea 0 88px) }
+.end--s .end__g { margin-top: 0 } .end__b { max-width: var(--wide); margin: 0 auto; padding: clamp(44px, 6vw, 90px) var(--gut) calc(30px + var(--safe-b)) } .end__t { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 26px } .end__h { font: 800 clamp(2.1rem, 1.2rem + 3.4vw, 4.4rem)/.95 "Baloo 2"; letter-spacing: -.02em; max-width: 14ch } .end__c { display: flex; flex-wrap: wrap; gap: 10px }
+.end__g { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 26px; margin: clamp(40px, 5vw, 72px) 0 30px } .end ul { list-style: none; padding: 0 } .end li a { display: inline-block; padding: 7px 0 } .end__s { opacity: .86; max-width: 70ch }
+
+/* from page to page the camera pans down the street */
+@keyframes pan-out { to { translate: -9% 0; opacity: 0 } } @keyframes pan-in { from { translate: 9% 0; opacity: 0 } }
+::view-transition-group(scene) { animation-duration: .5s } ::view-transition-old(scene) { animation: pan-out .5s cubic-bezier(.4, 0, .2, 1) both } ::view-transition-new(scene) { animation: pan-in .5s cubic-bezier(.4, 0, .2, 1) both } ::view-transition-image-pair(scene) { overflow: clip }
+::view-transition-group(photo) { animation-duration: .42s; animation-timing-function: cubic-bezier(.22, 1, .36, 1) } ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s }
+
+@media (max-width: 899px) {
+  .two, .brief, .sd, .pj__b { grid-template-columns: minmax(0, 1fr) } .two > h2 { max-width: 18ch }
+  .stp, .stp:nth-child(even) { grid-template-columns: minmax(0, 1fr) calc(var(--w) + 18px); gap: 16px 14px } .stp:nth-child(even) { grid-template-columns: calc(var(--w) + 18px) minmax(0, 1fr) } .stp .stp__s { grid-row: 1 / 3 !important; grid-column: 2 } .stp:nth-child(even) .stp__s { grid-column: 1 } .stp .stp__i, .stp .stp__t { grid-column: 1 !important } .stp:nth-child(even) .stp__i, .stp:nth-child(even) .stp__t { grid-column: 2 !important } .stp__t { grid-row: 2 } .stps { padding-inline: 16px } .stp__i { border-radius: 18px }
+  .svs { display: flex; flex-direction: column-reverse; padding-top: 0; gap: 0 } .svs__m { top: 0; height: auto; z-index: 3; background: var(--cream); margin-inline: calc(-1 * var(--gut)); padding: 8px var(--gut) 10px; box-shadow: 0 1px 0 var(--line) } .svs__m .turn__v { aspect-ratio: auto; height: 36svh } .svs__m .turn__l, .svs__m .turn__p { display: none } .svs__l { padding: 0 0 6vh }
+  .street { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px } .poss { columns: 2 } .names { columns: 2 }
+  .ph--wide, .ph--narrow { grid-column: span 12 } .ph--wide img, .ph--narrow img { height: auto } .ph__b, .wide img { border-radius: 16px }
+  .nxt { grid-template-columns: 1fr } .nxt__i { min-height: 56vw; order: -1 } .mtr { position: relative; top: 0; order: -1; padding: 24px 18px 16px } .mtr dl { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 0 10px } .mtr dl > div { margin-bottom: 12px } .mtr__e { grid-row: 1; grid-column: 2 } .dig { padding: 6px 7px; gap: 2px } .dig i { font-size: 1.7rem } .end__g { grid-template-columns: 1fr 1fr } .end__g p { grid-column: 1 / -1 }
+  .big[open] { grid-template: minmax(0, 1fr) auto auto / 1fr 1fr 1fr } .big p { grid-column: 1 / -1 }
+}
+@media (max-width: 560px) { .rows > * { grid-template-columns: 1fr } .poss, .names { columns: 1 } .fm fieldset + fieldset { grid-template-columns: 1fr } .hero { min-height: 78svh } .menu__l { columns: 1 } .menu__b { display: block } }
+@media (max-width: 370px) { .mtr { padding-inline: 14px } .dig { padding: 5px } .dig i { font-size: 1.4rem } }
+@media (max-height: 480px) { .hero { min-height: 100svh } .hero__t { padding-top: 90px } .hero h1 { font-size: clamp(2rem, 12vh, 3.2rem) } .svs__m .turn__v { height: 50svh; aspect-ratio: auto } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none } .ring circle { animation: none } }

@@ -20,7 +20,7 @@ export function buildSite(scene, G, stage) {
   const pieces = [1, 2, 3, 4, 5, 6, 7].map((n, i) => { const m = new THREE.InstancedMesh(G[`s${n}`].geometry, mat, 1); m.frustumCulled = false; m.userData.depth = dep; m.layers.enable(1); scene.add(m); return { m, k: want(i, stage), was: -1 }; });
   const stands = new THREE.InstancedMesh(G.board.geometry, mat, BOARDS.length); stands.frustumCulled = false; stands.matrixAutoUpdate = false; scene.add(stands);
   const boards = BOARDS.map(([slug, x, z, turn, sx, sz], i) => { const m = new THREE.Matrix4().makeRotationY(turn).setPosition(x, 0, z); stands.setMatrixAt(i, m); return { slug, x, z, sx, sz, m, asked: false }; });
-  const s = { stage, moving: 0, boards,
+  const s = { stage, moving: 0, boards, meshes: pieces.map((p) => p.m),
     /** pieces rise out of the ground with a small overshoot; what is no longer needed sinks */
     step(dt, cam, focus) {
       const far = cam.distanceTo(at) > 105; s.moving = 0; U.uSite.value.w += ((s.stage > PRE ? 1 : 0) - U.uSite.value.w) * Math.min(1, dt * .8);

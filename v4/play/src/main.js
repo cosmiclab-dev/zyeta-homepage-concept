@@ -40,6 +40,7 @@ async function create() {
   for (const n in w.loose) if (n !== 'barricade') (D.place[`_${n}`] || D.place[n]).forEach((a, i) => { const b = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(a[0], a[1] + .01, a[2]).setRotation(Q.setFromAxisAngle(Y, a[3])).setLinearDamping(.35).setAngularDamping(n === 'drum' || n === 'ball' ? .3 : .8)); world.createCollider(shapes[n]().setFriction(n === 'scooter' ? .95 : .6).setRestitution(n === 'ball' ? .72 : .2), b); b.sleep(); loose.push({ n, i, b, hit: 0, was: true }); });
 
   /* the first passenger, the ring she waits by, and where she is going */
+  const AT = { 'linkedin-bengaluru': [47.5, -1.7, Math.PI / 2], 'seven-eleven-phase-2': [-54, -1.2, -Math.PI / 2], 'iff-hyderabad': [-53.5, 44.4, -Math.PI / 2], 'tdcx-hyderabad': [48, -55.6, Math.PI / 2], site: [0, 22, 0], 'seven-eleven-bengaluru': [-5, 1.7, -Math.PI / 2] }, at = new URLSearchParams(location.search).get('at'); if (AT[at]) car.place(...AT[at]);      // a link from a page can start you at its stop
   const G = { mode: 'title', stage: saved.woke ? 'free' : 'wait', t: 0, now: 0, ride: 0, wake: saved.woke ? 400 : 0, waking: false, aboard: saved.woke ? 0 : 0, said: {}, honk: -9, spill: 0 };
   const PICK = { x: 21.5, z: 42.7, r: 3.0 }, WAIT = new V(22.6, .13, 40.45), DROP = { x: -5, z: 0, r: 3.9 }, DOOR = new V(-9, .13, -9.2);
   const ajji = { p: WAIT.clone(), h: 0, walk: 0, on: !saved.woke, k: 1, mood: 'wave' };
@@ -120,7 +121,7 @@ async function create() {
   const tell = () => task({ wait: trip.step >= 0 ? `Next stage: ${STAGES[trip.step][0]}. Pick them up at ${trip.from[4]}.` : trip.from ? `Someone is waiting at ${trip.from[4]}.` : 'Someone is waving by the chai stall. Pull up beside her.', board: '', ride: trip.to ? `Take them to ${trip.to[4]}. Follow the arrow.` : 'Take her to the office with the slide. Follow the arrow.', off: '', free: built < STAGES.length ? 'Zyeta is building an office in the park. Someone will need a lift.' : 'The office in the park is open. Drive wherever you like.' }[G.stage] ?? '');
   const api = {
     w, car, G, toy, get mode() { return G.mode; },
-    play() { sound.start(); sound.pause(false); root.classList.add('playing'); if (G.mode === 'title') { go('drive'); tell(); hint(HOW, 9); } cv.focus({ preventScroll: true }); },
+    play() { sound.start(); sound.pause(false); root.classList.add('playing'); if (G.mode === 'title') { if (at === 'seven-eleven-bengaluru' && !G.been) { G.been = 1; api.toOffice(); } else { go('drive'); tell(); hint(HOW, 9); if (AT[at]) { camH = AT[at][2]; cut = true; } } } cv.focus({ preventScroll: true }); },
     leave() { root.classList.remove('playing'); clear(); sound.pause(true); if (G.mode === 'drive') { G.mode = 'title'; root.dataset.mode = 'title'; task(''); hint(''); } },
     reset() { try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } location.reload(); },
     photo(on) { if (on) { G.ph = Math.atan2(camEye.x - carV.x, camEye.z - carV.z); G.pv = .28; go('photo'); } else go('drive'); },

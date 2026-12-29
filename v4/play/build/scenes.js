@@ -1,0 +1,28 @@
+// Takes the pictures the other pages open with, from inside the game: every scene in sun, cloud and night,
+// the auto from straight above for the road, and the pavilion stage by stage for devices without 3D.
+// usage: node build/scenes.js URL OUTDIR [scenes|cuts] [name]      then: python build/scenes.py OUTDIR
+const { chromium } = require('playwright'), fs = require('fs'), [, , url, out, what, only] = process.argv; fs.mkdirSync(out, { recursive: true });
+// name: [car x, z, heading], stage of the pavilion, wide eye, wide aim, field of view, tall eye, tall aim, field of view
+const S = {
+  work: [[-27, -1.7, 1.57], 7, [-34.6, 1.35, 1.9], [-18, 3.0, -5.6], 52, [-33, 1.4, .4], [-20, 3.3, -3.6], 66],
+  services: [[0, 26.5, 0], 7, [1.9, 3.3, 40.2], [-9.5, 2.1, 30.6], 50, [1.9, 4.4, 42.6], [-9, 2.4, 31], 60],
+  studio: [[4, -52.8, -1.57], 7, [17, 1.5, -57.2], [-6, 3.7, -48.5], 50, [15, 1.5, -57], [-4, 4.4, -49], 64],
+  insights: [[.9, 26.4, 0], 7, [-10.6, 1.5, 25.6], [2.6, 2.1, 22.0], 50, [-9.4, 1.6, 24.4], [3, 2.7, 22.4], 60],
+  careers: [[-1.5, -1.9, -1.57], 7, [1.6, 1.55, -7.6], [-14.2, 2.1, -19.0], 62, [-2, 1.7, -7.2], [-8.4, 2.6, -20], 72],
+  contact: [[0, 24, 0], 1, [-3.7, 1.75, 25.3], [-11.6, 1.6, 33.6], 56, [-3.6, 1.9, 24.6], [-10.6, 1.9, 33], 68],
+};
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const open = async (w, h, sky) => { const c = await b.newContext({ viewport: { width: w, height: h } }), p = await c.newPage(); p.on('pageerror', (e) => console.log('ERR', e.message)); await p.route('**/api.open-meteo.com/**', (r) => r.abort()); await p.addInitScript((s) => localStorage.setItem('zyeta-v4-play', JSON.stringify({ sky: s, woke: 1, quiet: 1 })), sky); await p.goto(url); await p.waitForFunction('window.__g', null, { timeout: 90000 }); await p.addStyleTag({ content: '.stage{position:fixed!important;inset:0;height:100vh!important}.stage>*:not(canvas),.top{display:none!important}' }); await p.evaluate(() => { __g.hold = true; document.documentElement.classList.add('ready'); __g.play(); __g.newTrip = () => {}; __g.trip.next = 1e9; }); return p; };
+  if (!what || what === 'scenes') for (const sky of ['sunny', 'cloudy', 'night']) for (const tall of [0, 1]) {
+    const [W, H] = tall ? [900, 1240] : [1800, 960], p = await open(W, H, sky);
+    for (const n in S) { if (only && n !== only) continue; const [car, st, e1, a1, f1, e2, a2, f2] = S[n]; await p.evaluate(([car, st, e, a, f]) => { const g = __g; g.w.quality(1); g.built = st; g.car.place(...car); g.G.stage = 'free'; for (let i = 0; i < 150; i++) g.tick(1 / 30); g.w.cam.position.set(...e); g.w.cam.fov = f; g.w.cam.updateProjectionMatrix(); g.w.cam.lookAt(...a); g.eye.set(...e); }, [car, st, ...(tall ? [e2, a2, f2] : [e1, a1, f1])]); await p.waitForTimeout(700); await p.evaluate(([e, a, f]) => { const g = __g, c = g.camera; g.tick(1 / 60); g.w.cam.position.set(...e); g.w.cam.fov = f; g.w.cam.updateProjectionMatrix(); g.w.cam.lookAt(...a); g.w.arrow.visible = g.w.ring.visible = false; g.render(); void c; }, tall ? [e2, a2, f2] : [e1, a1, f1]); await p.screenshot({ path: `${out}/${n}-${sky}${tall ? '-tall' : ''}.png` }); } await p.context().close();
+  }
+  if (!what || what === 'cuts') {      // see-through pictures, drawn at double size and read back
+    const p = await open(800, 600, 'sunny'); const cut = async (name, W, H, code) => { const d = await p.evaluate(async ([W, H, code]) => { const g = __g, T = g.w.THREE, r = g.w.renderer, keep = []; const o = new Function('g', 'T', 'W', 'H', code)(g, T, W, H); g.w.scene.traverse((x) => { if (x.isMesh) { keep.push([x, x.visible]); let on = 0, q = x; while (q) { if (o.show.includes(q)) on = 1; q = q.parent; } x.visible = !!on && x.visible; } }); const flat = new T.DataTexture(new Uint8Array([255, 255, 0, 255]), 1, 1); flat.needsUpdate = true; const pr = g.w.U.uProbe.value; g.w.U.uProbe.value = flat; const rt = new T.WebGLRenderTarget(W * 2, H * 2, { samples: 4 }), c0 = new T.Color(); r.getClearColor(c0); r.setClearColor(0, 0); r.setRenderTarget(rt); r.clear(); r.render(g.w.scene, o.cam); const px = new Uint8Array(W * H * 16); r.readRenderTargetPixels(rt, 0, 0, W * 2, H * 2, px); g.w.U.uProbe.value = pr; r.setRenderTarget(null); keep.forEach(([x, v]) => { x.visible = v; }); const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const x = c.getContext('2d'), im = x.createImageData(W * 2, H * 2); for (let y = 0; y < H * 2; y++) im.data.set(px.subarray((H * 2 - 1 - y) * W * 8, (H * 2 - y) * W * 8), y * W * 8); x.putImageData(im, 0, 0); return c.toDataURL('image/png'); }, [W, H, code]); fs.writeFileSync(`${out}/${name}.png`, Buffer.from(d.split(',')[1], 'base64')); };
+    await p.evaluate('__g.car.place(-20, 43, Math.PI); for (let i = 0; i < 40; i++) __g.tick(1/30); __g.w.auto.root.rotation.set(0, Math.PI, 0); __g.w.auto.root.position.set(-20, 0, 43); __g.w.U.uShadowOn.value = 0');
+    await cut('auto', 300, 480, 'const c = new T.OrthographicCamera(-1, 1, 1.6, -1.6, .1, 30); c.position.set(-20, 12, 43.1); c.up.set(0, 0, -1); c.lookAt(-20, 0, 43.1); c.updateMatrixWorld(); return { cam: c, show: [g.w.auto.root] };');
+    for (let i = 1; i <= 7; i++) { await p.evaluate((i) => { __g.built = i; for (let k = 0; k < 120; k++) __g.tick(1 / 30); __g.w.U.uShadowOn.value = 0; }, i); await cut(`stage-${i}`, 1200, 900, 'const c = new T.PerspectiveCamera(30, W / H, .1, 200); c.position.set(6.6, 6.9, 41.6); c.lookAt(-10, 1.55, 31.4); c.updateMatrixWorld(); return { cam: c, show: g.w.site.meshes };'); }
+  }
+  await b.close();
+})();
