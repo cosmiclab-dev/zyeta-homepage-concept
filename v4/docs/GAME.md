@@ -144,7 +144,7 @@ Four closed streets end in a billboard with a photograph of a real office: Linke
 ## The game is the way round the website
 
 - Scroll: one road (`src/tour.js`) passes ten places. Scrolling drives the auto along it, with the same physics as driving by hand, and stops at every place. Scrolling back reverses. On the first screen, scrolling starts the ride.
-- Places: 7-Eleven (both floors), LinkedIn, IFF, TDCX, Services (the pavilion), Studio, Insights, Careers and Start a brief (the chai stall). Each has a label. Click the label or the place itself to go there. On arrival its details open, with links to the full pages.
+- Places: 7-Eleven (both floors), LinkedIn, IFF, TDCX, Services (the pavilion), Studio, Insights, Careers and Start a brief (the chai stall). The order tells the story: the work first (7-Eleven, second 7-Eleven, IFF, LinkedIn, TDCX), then Services, Careers, Studio and Insights, and the brief last. One instruction shows at a time: the next stop while riding, the passenger while driving by hand. Each has a label. The brief's label waits until late in the ride. Click the label or the place itself to go there. On arrival its details open, with links to the full pages.
 - The header and the menu drive to the same places. "See the work without driving" leaves the game.
 - Keys: W A S D or arrows, Space brakes, H horn, N next stop, Enter opens the place beside you, Esc closes or opens the menu. Brake and Horn are also buttons. Clicking any button never takes the keys away from driving.
 - Leaving a page with "Drive" returns you to that page's stop (`index.html?at=...`).
