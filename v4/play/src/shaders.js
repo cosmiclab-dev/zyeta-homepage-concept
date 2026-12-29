@@ -42,7 +42,7 @@ export const U = {
   uWakeC: { value: new THREE.Vector2(0, 0) }, uWakeR: { value: 0 },          // the line of sunlight moving outwards
   uDetail: { value: null }, uProbe: { value: white }, uProbeBox: { value: new THREE.Vector4(-100, -100, 200, 200) },
   uShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 },
-  uLampOn: { value: 1 }, uFog: v3(.0065, 0, 0),
+  uLampOn: { value: 1 }, uHeadP: v3(0, -99, 0), uHeadD: v3(0, 0, 1), uFog: v3(.0065, 0, 0),
   // what it is like once awake: set from the real weather by sky.js
   uSunC: v3(4.5, 3.4, 2.2), uSkyT: v3(.1, .3, .74), uSkyH: v3(.98, .8, .62), uAmbLo: v3(.6, .5, .38), uAmbHi: v3(.6, .68, .84), uTint: v3(1, 1, 1), uNight: { value: 0 }, uCloud: { value: .2 }, uWet: { value: 0 }, uRain: { value: 0 }, uDim: { value: 1 },
 };
@@ -50,7 +50,7 @@ export const initDetail = () => { U.uDetail.value = detailTexture(); };
 
 export const COMMON = /* glsl */`
 precision highp float; precision highp sampler2D; precision highp sampler2DShadow;
-uniform vec3 uSun, uFog, uSunC, uSkyT, uSkyH, uAmbLo, uAmbHi, uTint; uniform float uNight, uCloud, uWet, uRain, uDim, uTime, uWakeR, uShadowOn, uLampOn; uniform vec2 uWakeC;
+uniform vec3 uHeadP, uHeadD, uSun, uFog, uSunC, uSkyT, uSkyH, uAmbLo, uAmbHi, uTint; uniform float uNight, uCloud, uWet, uRain, uDim, uTime, uWakeR, uShadowOn, uLampOn; uniform vec2 uWakeC;
 uniform sampler2D uDetail, uProbe; uniform sampler2DShadow uShadow; uniform vec4 uProbeBox; uniform mat4 uShadowM;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float awake(vec2 p){ float d = distance(p, uWakeC) + (texture2D(uDetail, p * .013).g - .5) * 26.; return 1. - smoothstep(uWakeR - 20., uWakeR, d); }
@@ -82,6 +82,10 @@ vec3 air(vec3 c, vec3 w, float wake){
   vec3 v = w - cameraPosition; float d = length(v); float f = 1. - exp(-max(0., d - 14.) * uFog.x * mix(1.25, 1., clamp(w.y / 20., 0., 1.)));
   return mix(c, sky(normalize(vec3(v.x, max(v.y, 0.) * .4 + 2., v.z)), wake) * mix(.8, .92, wake), f * .86);
 }
+vec3 lamps(vec3 P, vec3 N, float w){                     // street lamps and the auto's headlight, when it is dark
+  float k = DARK(w); if (k < .02) return vec3(0.); float pool = texture2D(uProbe, (P.xz - uProbeBox.xy) / uProbeBox.zw).b; pool = pool * pool * 1.5 + pool * .22;
+  vec3 c = vec3(1.5, .84, .36) * pool * (.30 + .70 * max(N.y, 0.) + .28 * (1. - abs(N.y))) * smoothstep(7.5, 3.2, P.y);
+  vec3 d = P - uHeadP; float r = length(d); d /= max(r, .01); float cone = smoothstep(.80, .975, dot(d, uHeadD)); c += vec3(1.9, 1.55, 1.05) * cone * max(.12, dot(N, -d)) * 1.5 / (1. + r * r * .016) * smoothstep(34., 20., r) * smoothstep(.2, .9, r); return c * k; }
 float shade(vec3 w, float bias){                       // shadows of moving things
   if (uShadowOn < .5) return 1.; vec4 p = uShadowM * vec4(w, 1.); vec3 q = p.xyz * .5 + .5;
   if (q.x < .01 || q.y < .01 || q.x > .99 || q.y > .99) return 1.; float s = 0.; vec2 t = vec2(1. / 1024.);
@@ -115,7 +119,7 @@ vec3 lit(vec3 col, float id, float extra, vec3 P, vec3 Lp, vec3 Ln, vec3 N, vec3
   if (k == 2) dif = max(dif, .34 * max(-nl, 0.) + .16);
   if (k == 16) dif = max(nl * .85 + .15, 0.);
   vec3 S = SUN1 * sun; float up = N.y * .5 + .5;
-  vec3 lampL = vec3(1.25, .78, .38) * pr.b * DARK(w) * (.35 + .65 * max(N.y, 0.) + .25 * max(0., 1. - abs(N.y)));
+  vec3 lampL = lamps(P, N, w) * .85;
   vec3 amb = lampL + mix(mix(vec3(.19, .19, .24), vec3(.36, .42, .62), up) * uDim, mix(uAmbLo, uAmbHi, up), w) * open;
   if (k == 2) amb *= 1.55; vec3 dc = col * (1. - metal), f0 = mix(vec3(spec), col, metal);
   vec3 F = f0 + (max(vec3(1. - rough), f0) - f0) * pow(1. - nv, 5.);
@@ -159,7 +163,7 @@ uniform sampler2D uAsleep, uAwake, uAtlas; varying vec3 vP, vN; varying vec3 vC;
 float brick(vec2 p, vec2 s, out vec2 id){ p /= s; float r = floor(p.y); p.x += .5 * mod(r, 2.); id = vec2(floor(p.x), r); vec2 f = fract(p); vec2 e = fwidth(p) + vec2(.02, .05); vec2 a = smoothstep(vec2(0.), e, f) * smoothstep(vec2(0.), e, 1. - f); return a.x * a.y; }
 void main(){
   int k = int(vM.x + .5); vec3 N = normalize(vN), V = normalize(cameraPosition - vP); if (dot(N, V) < 0.) N = -N; float w = awake(vP.xz), dist = length(cameraPosition - vP);
-  vec3 a = texture2D(uAsleep, vUv).rgb, b = texture2D(uAwake, vUv).rgb; a *= a * 4. * uDim; b *= b * 4. * uTint; vec3 c = vC;
+  vec3 a = texture2D(uAsleep, vUv).rgb, b = texture2D(uAwake, vUv).rgb; a *= a * 7.6 * uDim; b *= b * 4. * uTint; vec3 c = vC;
   float near = 1. - smoothstep(18., 60., dist); vec4 d1 = detail(vP, N, .11), d2 = detail(vP, N, .9); float rough = .8, spec = 0.; vec3 add = vec3(0.);
   if (k == 8) {                                                         // painted plaster: rain streaks, patches, a dirty foot
     float st = texture2D(uDetail, vec2((vP.x + vP.z) * .55, vP.y * .035)).g; float drip = smoothstep(.50, .80, st) * (abs(N.y) < .5 ? 1. : 0.);
@@ -177,7 +181,7 @@ void main(){
   else if (k == 3) { spec = .25; rough = .4; c *= .85 + .3 * d1.g; }
   else if (k == 5 || k == 15) { c *= .9 + .2 * d1.g; }
   float s = 1.; if (uShadowOn > .5) { s = shade(vP + N * .06, .0016); vec3 am = mix(uAmbLo, uAmbHi, .6) * mix(.66, .40, uNight); b = mix(min(b, am * max(.4, N.y * .4 + .6)), b, s); a *= mix(.72, 1., s); }
-  vec3 lm = mix(a, b, w); vec3 o = c * lm; float nv = clamp(dot(N, V), 0., 1.); vec3 R = reflect(-V, N); float open = clamp(dot(lm, vec3(.4)) * 1.4, 0., 1.);
+  vec3 lm = mix(a, b, w) + lamps(vP, N, w); vec3 o = c * lm; float nv = clamp(dot(N, V), 0., 1.); vec3 R = reflect(-V, N); float open = clamp(dot(lm, vec3(.4)) * 1.4, 0., 1.);
   if (k == 18) {                                                        // windows: some lit, all reflecting
     float seed = vM.y; float on = step(.42, fract(seed * 7.31)), wake2 = smoothstep(.0, .6, w - fract(seed * 3.7) * .4); vec3 room = mix(vec3(1., .66, .34), vec3(1., .84, .62), fract(seed * 13.)) * (.30 + .5 * fract(seed * 5.)); float cur = step(fract(seed * 17.), .5) * smoothstep(.2, .8, texture2D(uDetail, vec2((vP.x + vP.z) * .9, .2)).g);
     vec3 inside = mix(vec3(.012, .016, .026), vec3(.05, .055, .06), w * (1. - uNight)) + room * on * mix(step(.86, fract(seed * 7.31)) * .9, wake2, w) * (.55 + .45 * cur); vec3 rf = envir(R, .03, w) * (.10 + .75 * pow(1. - nv, 3.)) * (.35 + .65 * open); o = inside * mix(1.15, mix(.8, 1.35, uNight), w) + rf; }
@@ -207,7 +211,7 @@ export const LITE_V = PROP_V.replace('varying vec2 vM, vAt;', 'varying vec2 vM, 
 export const LITE_F = PROP_F.replace('varying vec2 vM, vAt;', 'varying vec2 vM, vAt; varying vec2 vUv; uniform sampler2D uAO;').replace('V, vC.a, vAt', 'V, mix(.12, 1., texture2D(uAO, vUv).r), vAt');
 
 // ---------------------------------------------------------------- shutters roll up as the light reaches them
-export const SHUT_V = /* glsl */`${COMMON.replace('precision highp sampler2DShadow;', '').replace(/float shade[\s\S]*?\n}\n/, '').replace(/vec3 bump[^\n]*\n/, '').replace('uniform sampler2DShadow uShadow;', '')}
+export const SHUT_V = /* glsl */`${COMMON.replace('precision highp sampler2DShadow;', '').replace(/vec3 lamps[\s\S]*?return c \* k; }\n/, '').replace(/float shade[\s\S]*?\n}\n/, '').replace(/vec3 bump[^\n]*\n/, '').replace('uniform sampler2DShadow uShadow;', '')}
 attribute vec4 color; attribute vec3 _mat; varying vec3 vP, vN; varying vec3 vC; varying float vH;
 void main(){ vC = color.rgb; vec3 p = position; float h = _mat.y * 4., t = _mat.z; float w = awake(p.xz + floor(p.xz * .3) * .4); float up = smoothstep(.25, 1., w); float open = .55 + .45 * hash(floor(p.xz * .25)); vH = t; p.y += min(1., up * 1.02 * mix(1., open, 0.)) * h * (1. - t) * .97; vP = p; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
 export const SHUT_F = /* glsl */`${COMMON}${LIT} varying vec3 vP, vN; varying vec3 vC; varying float vH;
