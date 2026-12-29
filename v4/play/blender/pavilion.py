@@ -194,17 +194,4 @@ for i, f in enumerate((s1, s2, s3, s4, s5, s6, s7)):
     o = K.take(f's{i + 1}')
     K.vertex_ao(o, 16, .8, False)
     O.append(o)
-# a billboard for the other real offices; the photograph is put in by the game
-for x in (-2.1, 2.1):
-    tube('#3A3F43', [(x, .12, 0), (x, .12, 4.6)], .07, 10, 1)
-    tube('#3A3F43', [(x, 1.1, 0), (x, .15, 2.4)], .04, 8, 1)
-box('#2A2E30', 0, .06, 1.72, 5.3, .10, 3.06, .02, PAINT)
-box('#F2ECDF', 0, .02, 1.78, 5.18, .06, 2.94, .01, PAINT)
-for x in (-1.6, 0, 1.6):
-    tube('#2A2E30', [(x, .05, 4.78), (x, -.35, 5.02), (x, -.62, 4.96)], .016, 6, 3)
-    box('#2A2E30', x, -.66, 4.88, .34, .14, .07, .02, METAL)
-    box('#FFE2AE', x, -.66, 4.872, .28, .10, .01, 0, LAMP, extra=.9)
-b = K.take('board')
-K.vertex_ao(b, 14, .6)
-O.append(b)
 K.export(f'{OUT}/pavilion.glb', O)

@@ -54,6 +54,9 @@ export function buildSound() {
     bark() { if (on) [0, .19].forEach((d) => osc('sawtooth', 420, ac.currentTime + d, .09, .13, fx, .004, 210)); },
     metro(k) { if (on && k > .02) { eng.metro ||= (() => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = G(0, fx); s.buffer = noise; s.loop = true; f.type = 'lowpass'; f.frequency.value = 320; s.connect(f).connect(g); s.start(); return g; })(); eng.metro.gain.setTargetAtTime(k * .5, ac.currentTime, .2); } else if (eng?.metro) eng.metro.gain.setTargetAtTime(0, ac.currentTime, .4); },
     rain(k) { if (!on) return; eng.rain ||= (() => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = G(0, fx); s.buffer = noise; s.loop = true; f.type = 'highpass'; f.frequency.value = 1400; s.connect(f).connect(g); s.start(); return g; })(); eng.rain.gain.setTargetAtTime(k * .07, ac.currentTime, .8); },
+    /** one note of the tune, for calls answered in time */
+    note(i) { if (on) { pluck(note([0, 2, 4, 3, 5, 4, 2, 0][i % 8], 1), ac.currentTime, .5, fx); } },
+    shift(ok) { if (on) { osc('square', ok ? 150 : 90, ac.currentTime, .07, .10, fx, .002, 60); hiss(ac.currentTime + .03, ok ? .10 : .22, .16, fx, ok ? 2600 : 900, .8); } },
     ding(i = 0) { if (on) [0, 4, 7].slice(0, 2 + (i > 1)).forEach((s, k) => osc('sine', 660 * 2 ** ((s + i * 2) / 12), ac.currentTime + k * .05, .9, .16, fx, .003)); },
     whoosh(d = .6, k = .2) { if (on) hiss(ac.currentTime, d, k, fx, 400, .6, 'bandpass', 1900); },
     pop() { if (on) osc('sine', 520, ac.currentTime, .09, .12, fx, .002, 880); },

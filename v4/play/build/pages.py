@@ -79,7 +79,7 @@ def project(i, s):
 <div class="pj__o">{fig(g[0], False)}</div>
 <div class="pj__b"><div class="pj__p">{''.join(f'<p>{e(x)}</p>' for x in d['brief'])}</div><div class="pj__l"><h2>Look out for</h2><ul>{''.join(f'<li>{e(x)}</li>' for x in f['look'])}</ul></div></div>
 <div class="phs">{''.join(fig(q) for q in g[1:])}</div>
-<p class="pj__d"><a class="btn btn--i" href="../index.html?at={'slide' if s == 'seven-eleven-bengaluru' else s}">{'Try the slide in the game' if s == 'seven-eleven-bengaluru' else 'Drive there in the game'}</a></p></article>
+<p class="pj__d"><a class="btn btn--i" href="../index.html?at={'slide' if s == 'seven-eleven-bengaluru' else s}">{'Play Down the slide' if s == 'seven-eleven-bengaluru' else 'Drive there and play'}</a></p></article>
 <a class="nxt" href="{n}.html"><span class="nxt__t"><span>Next stop: {e(N['name'])}, {e(N['city'])}</span><strong>{e(N['idea'])}</strong></span><span class="nxt__r" aria-hidden="true"><img src="../img/auto.webp" width="228" height="404" alt=""></span><span class="nxt__i">{pic(p, N['hero'], '', '50vw')}</span></a>
 <dialog class="big" id="big" aria-label="Photograph"><img alt=""><p></p><button class="btn btn--w" type="button" data-close>Close</button><button class="btn btn--w big__n" type="button" data-go="-1" aria-label="Previous photograph">Back</button><button class="btn btn--w big__n" type="button" data-go="1" aria-label="Next photograph">Next</button></dialog>'''
     page(f'work/{s}.html', f"{f['name']}, {f['city']} | Zyeta concept", f['line'], body, 'work.html')
@@ -129,7 +129,7 @@ def careers():
     page('careers.html', 'Careers | Zyeta concept', 'Work at Zyeta: designers, architects, engineers and technologists.', hero('', 'careers', 'Your commute should be worth it too', 'Zyeta is designers, architects, engineers and technologists, from concept through completion.') + f'''
 <section class="sec two"><h2>What it is like</h2><dl class="rows">{''.join(f'<div><dt>{e(t)}</dt><dd>{e(d)}</dd></div>' for t, d in C.CAREERS)}</dl></section>
 <section class="sec duo duo--b">{pic('', 'people-zyeta-employes', 'The Zyeta team on an outing', '55vw')}{pic('', 'careers-5', 'A lounge with paper lanterns, a long planted bar and red stools', '45vw')}</section>
-<section class="sec ask"><h2>Open roles are on LinkedIn</h2><p class="lead">Send your CV with the role and the city you want.</p><p class="ask__c"><a class="btn btn--m" href="https://www.linkedin.com/company/9431681/jobs/">See open roles</a><a class="btn btn--w" href="index.html?at=slide">Have a go on the slide first</a></p></section>''', 'careers.html')
+<section class="sec ask"><h2>Open roles are on LinkedIn</h2><p class="lead">Send your CV with the role and the city you want.</p><p class="ask__c"><a class="btn btn--m" href="https://www.linkedin.com/company/9431681/jobs/">See open roles</a><a class="btn btn--w" href="index.html?at=slide">Play on the slide first</a></p></section>''', 'careers.html')
 
 
 def contact():

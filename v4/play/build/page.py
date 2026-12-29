@@ -31,10 +31,11 @@ SAY = {'Strategy and space planning': 'Headcount, growth, ways of working. Then 
 def thumb(n): return f'<img data-src="../../media/img/{n}.webp" width="900" height="600" alt="" decoding="async">'
 def spot(i, name, head, body, foot): return f'<section class="here__c" id="s-{i}" data-name="{e(name)}" hidden>{head}{body}<p class="here__b">{foot}</p></section>'
 def lk(h, t, c='btn btn--m'): return f'<a class="{c}" href="{h}">{e(t)}</a>'
+PLAY = {'seven-eleven-bengaluru': 'Down the slide', 'seven-eleven-phase-2': 'Five gears', 'iff-hyderabad': 'The blend', 'linkedin-bengaluru': 'Connect', 'tdcx-hyderabad': 'Every call'}
 here = ''
 for s in order:
     f = F[s]; first = s == 'seven-eleven-bengaluru'
-    here += spot(s, f['name'], thumb(f['hero']), f'<h2>{e(f["idea"])}</h2><p class="here__w">{e(f["name"])}, {e(f["city"])}, {P[s]["year"]}</p><p>{e(f["line"])}</p><ul class="here__k">' + ''.join(f'<li>{e(x)}</li>' for x in f['look'][:4]) + '</ul>', f'<button class="btn btn--m" type="button" data-do="{"real" if first else "inside"}" data-slug="{s}">See inside</button>' + ('<button class="btn btn--b" type="button" data-do="slide">Try the slide</button>' if first else '') + lk(f'work/{s}.html', 'Full project page', 'btn btn--w'))
+    here += spot(s, f['name'], thumb(f['hero']), f'<h2>{e(f["idea"])}</h2><p class="here__w">{e(f["name"])}, {e(f["city"])}, {P[s]["year"]}</p><p>{e(f["line"])}</p><ul class="here__k">' + ''.join(f'<li>{e(x)}</li>' for x in f['look'][:4]) + '</ul>', f'<button class="btn btn--b" type="button" data-do="play" data-slug="{s}">Play: {PLAY[s]}</button><button class="btn btn--m" type="button" data-do="{"real" if first else "inside"}" data-slug="{s}">See the real one</button>' + lk(f'work/{s}.html', 'Full project page', 'btn btn--w'))
 rows = lambda xs: '<ul class="here__l">' + ''.join(f'<li><a href="{h}"><strong>{e(a)}</strong><span>{e(b)}</span></a></li>' for h, a, b in xs) + '</ul>'
 here += spot('services', 'Services', '', '<h2>How an office gets built</h2><p>Seven stages, from strategy to the keys. The pavilion beside you goes up one stage with each passenger you bring.</p>' + rows((f'services/{x["slug"]}.html', x['name'], x['line']) for x in C.SERVICES), lk('services.html', 'All services'))
 here += spot('studio', 'Studio', thumb('people-zyeta-bangalore'), f'<h2>Architects, engineers and builders, together</h2><p>One team runs the whole project, from strategy to the keys. Find it in {len(C.OFFICES)} cities, from {C.OFFICES[0][0]} to {C.OFFICES[-1][0]}.</p>', lk('studio.html', 'Meet the studio') + lk('studio.html#sh-h', 'Find a city', 'btn btn--w'))
@@ -73,7 +74,8 @@ out = f'''<!doctype html>
 <div class="title"><h1>Worth the commute</h1><p>The city is still half asleep. Scroll to ride through it, or take the handlebars yourself. Every stop is part of Zyeta.</p>
 <button class="go" id="start" type="button" hidden><i></i><b>Start driving</b></button><a class="title__s" href="#work" data-do="work">See the work without driving</a><p class="title__w" data-wx hidden></p><p class="title__f" id="fail" hidden>The game could not start on this device. Every project is below.</p></div>
 <div class="pins" id="pins"></div>
-<div class="dock"><button class="next" id="next-stop" type="button">Next stop: <b></b></button>
+<div class="mates" id="names" aria-hidden="true"></div><p class="count" id="count" role="status"></p>
+<div class="dock"><ul class="mlog" id="mlog" role="log" aria-label="Messages"></ul><div class="chat"><button class="chat__b" id="together" type="button" data-do="mates"><span>Play together</span></button><button class="chat__b chat__on" id="saybtn" type="button" data-do="chat">Say</button><button class="chat__b chat__on" id="talk" type="button">Hold to talk</button></div><button class="next" id="next-stop" type="button">Next stop: <b></b></button>
 <p class="task" id="task" role="status" aria-hidden="true"><span></span><b class="pips" id="pips" role="img" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i></b></p></div>
 <div class="card" id="card" role="status" aria-hidden="true"><small></small><strong></strong><p></p></div>
 <aside class="here" id="here" aria-hidden="true" inert><button class="btn btn--w here__x" type="button" data-do="here-off">Close</button>{here}<p class="here__n"><button class="btn btn--i" type="button" data-do="drive-on">Drive on</button></p></aside>
@@ -82,28 +84,32 @@ out = f'''<!doctype html>
 <p class="vh" id="status" role="status"></p>
 <div class="ctl"><button class="horn horn--b" id="brake" type="button">Brake</button><button class="horn" id="horn" type="button">Horn</button></div>
 <div class="stick" id="stick" aria-hidden="true"><i></i></div>
-<div class="toy" id="toy" aria-hidden="true" inert><div class="rings" id="rings" aria-hidden="true"><i></i><i></i><i></i></div>
-<button class="hold" id="hold" type="button">Hold to lie back</button>
-<div class="after" id="after" hidden><p></p><div><button class="btn btn--g" id="again" type="button" data-do="again">Send her down again</button><button class="btn btn--m" id="next" type="button" data-do="real" hidden>See the real one</button></div></div></div>
+<div class="toy" id="toy" aria-hidden="true" inert><div class="gm" id="gm"><div class="gm__h"><strong class="gm__n"></strong><span data-n></span><span data-t></span><button class="btn btn--g" type="button" data-do="end">Leave</button></div><p class="gm__l" role="status"></p><div class="gm__s"></div><div class="gm__b"></div></div>
+<div class="after" id="after" hidden><b class="stars" role="img"></b><strong></strong><small></small><p></p><ol class="rivals" hidden></ol><div><button class="btn btn--b" id="again" type="button" data-do="again">Play again</button><button class="btn btn--m" id="next" type="button" data-do="real">See the real office</button><button class="btn btn--g" type="button" data-do="end">Back to driving</button></div></div></div>
 <div class="snap"><button class="btn btn--m" type="button" data-do="snap">Save the picture</button><button class="btn btn--w" type="button" data-do="photo-off">Back to driving</button></div>
 </section>
 <section class="work" id="work" tabindex="-1"><h2>Five offices people travel to</h2><p class="lead">Nobody crosses a city for a desk. They cross it for a place. Zyeta designed and built these five in Bengaluru and Hyderabad.</p><ol class="wks">{work}</ol></section>
 <section class="serv"><h2>What Zyeta does</h2><ul>{serv}</ul><p class="serv__c"><a class="btn btn--m" href="contact.html">Start a brief</a><a class="btn btn--w can" href="#stage" data-do="top">Back to the auto</a></p></section>
 </main>
 <footer class="foot"><p>An unofficial design concept. The city is a model. Project photographs are of the real offices. Weather by <a href="https://open-meteo.com/">Open-Meteo</a>.</p><p><a href="studio.html">Studio</a><a href="insights.html">Insights</a><a href="careers.html">Careers</a><a href="contact.html">Contact</a></p></footer>
-<dialog class="sheet" id="real" aria-labelledby="real-t"><button class="sheet__x btn btn--w" type="button" data-do="close">Close and wake the street</button>
-<div class="won"><span class="won__i" aria-hidden="true"></span><p><strong>You won the slide.</strong> It is waiting on your own plot.</p></div>
+<dialog class="sheet" id="real" aria-labelledby="real-t"><button class="sheet__x btn btn--w" type="button" data-do="close">Back to the street</button>
 <h2 id="real-t">{e(s1['idea'])}</h2><p class="lead">{e(s1['line'])}</p><dl class="facts">{facts}</dl>
 <div class="rls"><figure class="rl rl--full">{pic(s1['hero'], 'The real floor: a red spiral slide, ring swings and a seesaw beside deep planting')}<figcaption>The real floor: a red spiral slide, ring swings and a seesaw beside deep planting</figcaption></figure>{real}</div>
-<p class="sheet__f"><a class="btn btn--m" href="work/seven-eleven-bengaluru.html">Read the project</a><button class="btn btn--w" type="button" data-do="close">Close and wake the street</button></p></dialog>
+<p class="sheet__f"><a class="btn btn--m" href="work/seven-eleven-bengaluru.html">Read the project</a><button class="btn btn--w" type="button" data-do="close">Back to the street</button></p></dialog>
 {peeks}<dialog class="sheet sheet--s" id="keys" aria-labelledby="keys-t"><h2 id="keys-t">The keys are yours</h2><p class="lead">You drove seven stages of a Zyeta project to the park, and the office is open. {e(T['Handover'])}</p><p class="sheet__f"><a class="btn btn--m" href="contact.html">Start a brief</a><button class="btn btn--w" type="button" data-do="close">Keep driving</button></p></dialog>
 <script type="application/json" id="facts">{facts_js}</script>
+<dialog class="menu mt" id="mates" aria-labelledby="mates-t"><div class="menu__h"><h2 id="mates-t">Drive together</h2><button class="btn btn--w" type="button" data-do="close">Close</button></div>
+<form class="mt__f" id="mates-f"><label>Your name<input name="name" maxlength="16" autocomplete="nickname" placeholder="Someone" required></label><button class="btn btn--m" type="submit"><span class="mt__new">Start a room</span><span class="mt__join">Join the room</span></button></form>
+<div class="mt__in"><p>Send this link to up to seven people. They land in your street.</p><div class="mt__l"><input id="mates-l" readonly aria-label="Invitation link"><button class="btn btn--b" type="button" data-do="invite">Share the link</button></div><ul class="mt__p" id="mates-p"></ul><p class="mt__a"><button class="btn btn--m" type="button" data-do="race">Race to the slide</button><button class="btn btn--w" type="button" data-do="unmate">Leave the room</button></p></div>
+<p class="mt__s" role="status" id="mates-s"></p><p class="mt__n">Only people with your link can join. Your browsers connect directly, so people in the room could see your network address. The microphone is off until you hold the talk button.</p></dialog>
+<dialog class="menu mt" id="chat" aria-labelledby="chat-t"><div class="menu__h"><h2 id="chat-t">Say something</h2><button class="btn btn--w" type="button" data-do="close">Close</button></div><p class="mt__q">{"".join(f'<button class="btn btn--w" type="button" data-say>{q}</button>' for q in ("Follow me", "Wait for me", "Which office next?", "Nice one", "Mind the cow", "Chai?"))}</p><form class="mt__f" id="chat-f"><label>Message<input name="t" maxlength="120" autocomplete="off"></label><button class="btn btn--m" type="submit">Send</button></form></dialog>
 <dialog class="menu" id="menu" aria-labelledby="menu-t"><div class="menu__h"><h2 id="menu-t">Menu</h2><button class="btn btn--w" type="button" data-do="close">Close</button></div>
 <div class="menu__b"><div><ul class="menu__l">{bar}<li><a href="contact.html" data-go="contact">Start a brief</a></li></ul><p class="menu__g menu__o">{"".join(f'<button class="btn btn--w" type="button" data-go="{s}">{e(F[s]["name"])}</button>' for s in order)}</p><p class="menu__n"><span class="menu__g">Choosing a place drives you there. </span><a href="#work" data-do="work">See the work without driving</a></p></div>
-<div class="menu__g"><fieldset id="paints"><legend>Paint the auto</legend>{paints}</fieldset>
+<div class="menu__g"><fieldset class="plays"><legend>With friends</legend><button class="btn btn--m" type="button" data-do="mates">Play together</button></fieldset><fieldset class="plays"><legend>Play a game</legend>{"".join(f'<button class="btn btn--b" type="button" data-do="play" data-slug="{s}">{PLAY[s]}</button>' for s in order)}</fieldset>
+<fieldset id="paints"><legend>Paint the auto</legend>{paints}</fieldset>
 <fieldset id="skies"><legend>Sky</legend>{skies}</fieldset><p class="menu__w" data-wx hidden></p>
-<p class="menu__k"><button class="btn btn--w" type="button" data-do="photo">Take a postcard</button><button class="btn btn--w" type="button" data-do="slide">Go straight to the slide</button><button class="btn btn--w" type="button" data-do="sound" aria-pressed="true">Sound</button><button class="btn btn--w" type="button" data-do="reset">Start again</button></p>
-<p class="menu__n">Scroll to ride from place to place. Or drive: W A S D or the arrow keys, Space to brake, H for the horn, N for the next stop. On a touch screen, press anywhere and push, or tap a place.</p></div></div></dialog>
+<p class="menu__k"><button class="btn btn--w" type="button" data-do="photo">Take a postcard</button><button class="btn btn--w" type="button" data-do="sound" aria-pressed="true">Sound</button><button class="btn btn--w" type="button" data-do="reset">Start again</button></p>
+<p class="menu__n">Scroll to ride from place to place. Or drive: W A S D or the arrow keys, Space to brake, H for the horn, N for the next stop. In a room, hold T to talk and press C to write. On a touch screen, press anywhere and push, or tap a place.</p></div></div></dialog>
 <script type="module" src="js/play.js"></script>
 </body>
 </html>

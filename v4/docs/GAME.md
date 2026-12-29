@@ -136,7 +136,7 @@ three.js draws it, Rapier does the physics, Blender scripts model and light it. 
 
 After the slide, seven people need a lift, one for each stage of a Zyeta project: strategy and space planning, design, MEP and networking, build, furniture, commissioning, handover. Each is driven to the plot by the park's east gate, and their stage goes up while you watch. A card says what the stage is, in the words of `v3/build/content3.py`. Stages two, four and six earn a new horn. After handover the office stands open, lit at night, and passengers share Zyeta's own published numbers.
 
-Four closed streets end in a billboard with a photograph of a real office: LinkedIn, 7-Eleven's second floor, IFF and TDCX. Slow down in front of one and "See inside" opens its photographs. Shop signs carry Zyeta's services.
+Shop signs carry Zyeta's services.
 
 - Model: `blender/pavilion.py`. Code: `src/build.js`, and the story in `src/main.js`.
 - `blender/covered.py` finds ground hidden under slabs, so its black bake no longer shows as a dirty edge. Run it after `district.py OUT export` and before `encode.py`.
@@ -148,3 +148,27 @@ Four closed streets end in a billboard with a photograph of a real office: Linke
 - The header and the menu drive to the same places. "See the work without driving" leaves the game.
 - Keys: W A S D or arrows, Space brakes, H horn, N next stop, Enter opens the place beside you, Esc closes or opens the menu. Brake and Horn are also buttons. Clicking any button never takes the keys away from driving.
 - Leaving a page with "Drive" returns you to that page's stop (`index.html?at=...`).
+
+## Five offices, five games
+
+Every real office is a place you can look into, modelled from its own photographs (`blender/offices.py`, `src/offices.js`). Each loads only when you come near. Each has one short game (`src/games.js`), taken from what the company does and what Zyeta made for it:
+
+| Office | Game | What you do |
+|---|---|---|
+| 7-Eleven, the first | Down the slide | Send each customer what they ask for, down the red slide |
+| 7-Eleven, the second | Five gears | Launch and shift the red Mustang in the green |
+| IFF | The blend | Pour three notes to match a recipe |
+| LinkedIn | Connect | Remember who likes what, and join two who share it |
+| TDCX | Every call | Answer in time, and the brick mural paints itself |
+
+The first game anyone finishes wakes the city. Best scores are kept in the browser. `build/bots.js` plays all five, quickly and clumsily, to check that the stars are fair. The passenger no longer goes down the slide: orders do.
+
+## Driving together
+
+Up to eight people share a street. One opens a room and sends the link; nobody else can join, and rooms are not listed. `src/net.js` (loaded only when needed) uses Trystero: browsers connect directly by WebRTC, and public Nostr relays only introduce them, locked with the code in the link. There is no server of ours, and nothing is stored.
+
+- You see each other's autos, names and paint, hear horns, write, and hold T (or the button) to talk. The microphone is asked for on first use and is off whenever the button is up. Anyone can be muted.
+- A race goes once round the block to the slide. Game scores show to everyone, and results list the whole room.
+- Friends' autos push each other softly and never as solid bodies: two in one spot used to throw one into the sky.
+- Limits: no relay server for strict company networks, so some offices may not connect. People in a room could see each other's network address; the room dialog says so.
+- Test: `node build/test.js URL together` (needs the internet, so it is not part of `ship.sh`).
