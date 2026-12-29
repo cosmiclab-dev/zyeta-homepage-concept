@@ -23,7 +23,7 @@ export default (C) => {
   const next = () => { if (round === 2) { load = Math.min(load, .5); return; } const a = here().filter((f) => f.want >= 0); item = a.length ? a[Math.floor(Math.random() * a.length)].want : item; load = 0; };
   const begin = (r) => {
     round = r; left = ROUNDS[r].secs; rest = 0; here().forEach((f) => { f.out = .95; f.tag.remove(); });
-    if (r === 0) { come(); come(); come(); item = folk[0].want; C.words(ROUNDS[0].say, 5); C.show('pull'); } if (r === 1) { shout('On the swings'); mount(1); mount(2); come(); next(); runner = 6; }
+    if (r === 0) { come(); come(); come(); item = folk[0].want; C.words(ROUNDS[0].say, 5); C.show('pull', () => pouch); } if (r === 1) { shout('On the swings'); mount(1); mount(2); come(); next(); runner = 6; }
     if (r === 2) { item = 3; shout('Coffee for everyone!', 2.2); sound.fanfare(); [1, 2].forEach((i) => slide.ride(i, 0)); for (let i = 0; i < 10; i++) { const x = 4.4 + (i % 2) * 1.7 + (i % 3) * .35, z = LANE - 1.5 + Math.floor(i / 2) * 1.05; person({ rush: 1, want: 3, i: 90 + i, hx: x, hz: z, at: L(x, 0, z + 5 + i * .2) }); } load = 1; }
   }; begin(0);
 

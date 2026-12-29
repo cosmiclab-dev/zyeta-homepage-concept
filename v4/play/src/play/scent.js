@@ -1,9 +1,9 @@
 // IFF. Three scents rise from their bottles. Sweep the air to carry each one to the people whose ring has its colour.
 // A ring of two colours wants both.
 export default (C, id) => {
-  const { V, THREE, sound, clamp, mix, sm, POSE } = C, r = C.room(id), mat = C.roomMat(r.glow), glow0 = r.glow.value.clone(), port = C.port, X = port ? 1.75 : 3.7, Y0 = .62, Y1 = port ? 4.0 : 3.55, Z = -.75, COL = ['#FFC21F', '#F0588A', '#35C6A0'], NAME = ['citrus', 'rose', 'mint'], N = C.w.low ? 90 : 130, BEADS = 18;
+  const { V, THREE, sound, clamp, mix, sm, POSE } = C, r = C.room(id), mat = C.roomMat(r.glow), glow0 = r.glow.value.clone(), port = C.port, X = port ? 1.75 : 3.7, Y0 = .62, Y1 = port ? 4.0 : 3.55, Z = -.30, COL = ['#FFC21F', '#F0588A', '#35C6A0'], NAME = ['citrus', 'rose', 'mint'], N = C.w.low ? 90 : 130, BEADS = 18;
   const LEVELS = [
-    { from: [[-.78, 0]], to: [[.62, .52, [0]]], say: 'Sweep the air towards the yellow ring.' },
+    { from: [[-.56, 0]], to: [[.02, .46, [0]]], head: .45, say: 'The scent rises from the yellow bottle. Sweep it into the ring.' },
     { from: [[-.85, 0], [.85, 1]], to: [[-.42, .62, [1]], [.42, .62, [0]]], say: 'Now two. Each ring wants its own colour.' },
     { from: [[-.8, 2]], to: [[.70, .22, [2]], [.70, .84, [2]]], breeze: -.55, say: 'There is a breeze in here. Push against it.' },
     { from: [[-.85, 0], [.85, 1]], to: [[-.50, .80, [1, 0]], [.50, .80, [0, 1]]], say: 'Two colours in a ring: they like a blend. Bring both.' },
@@ -13,15 +13,15 @@ export default (C, id) => {
   const bottle = COL.map((c) => { const g = C.group(r.root); C.mesh(paintLathe(c), mat, g); C.mesh(C.boxGeo(.10, .09, .10, '#E8D9B8', 0, 3), mat, g).position.y = .47; g.visible = false; return g; });
   function paintLathe(c) { return C.paint(new THREE.LatheGeometry([[0, 0], [.17, .0], [.20, .04], [.20, .26], [.13, .33], [.055, .36], [.055, .43], [0, .43]].map((q) => new THREE.Vector2(...q)), 20), c, 5, 0); }
   let lv = -1, L = null, t = 0, won = 0, tint = 0, last = null, cur = null; const P = [], gust = [], rings = [], p = new V();
-  const next = () => { lv++; L = LEVELS[lv]; won = 0; P.length = 0; gust.length = 0; rings.length = 0; for (const [u, v, cols] of L.to) rings.push({ x: u * X, y: mix(Y0, Y1, v), cols, have: cols.map(() => 0), full: 0, i: rings.length, pulse: 0 }); [0, 1, 2].forEach((c) => { bottle[c].visible = false; }); for (const [u, c] of L.from) { bottle[c].visible = true; bottle[c].position.set(u * X, .14, Z); } beads.concat(dull).forEach((q) => { for (let i = 0; i < q.n; i++) q.hide(i); }); C.words(L.say, 4.5); };
-  next(); C.show('sweep'); const need = (g) => BEADS / g.cols.length, plane = () => [r.root.localToWorld(new V(0, 0, Z)), new V(0, 0, 1).transformDirection(r.root.matrixWorld)], spot = (q) => { const h = C.hit(q, ...plane()); return h && r.root.worldToLocal(h); };
+  const next = () => { lv++; L = LEVELS[lv]; won = 0; P.length = 0; gust.length = 0; rings.length = 0; for (const [u, v, cols] of L.to) rings.push({ x: u * X, y: mix(Y0, Y1, v), cols, have: cols.map(() => (L.head || 0) * BEADS / cols.length), full: 0, i: rings.length, pulse: 0 }); [0, 1, 2].forEach((c) => { bottle[c].visible = false; }); for (const [u, c] of L.from) { bottle[c].visible = true; bottle[c].position.set(u * X, .14, Z); } beads.concat(dull).forEach((q) => { for (let i = 0; i < q.n; i++) q.hide(i); }); C.words(L.say, 4.5); };
+  next(); C.show('sweep', () => r.root.localToWorld(new V(L.from[0][0] * X, 1.25, Z))); const need = (g) => BEADS / g.cols.length, plane = () => [r.root.localToWorld(new V(0, 0, Z)), new V(0, 0, 1).transformDirection(r.root.matrixWorld)], spot = (q) => { const h = C.hit(q, ...plane()); return h && r.root.worldToLocal(h); };
   const blow = (x, y, vx, vy) => { const s = Math.hypot(vx, vy); if (s < .05) return; const k = Math.min(1, 7 / s); gust.push({ x, y, vx: vx * k, vy: vy * k, t: 1 }); if (gust.length > 60) gust.shift(); };
   const emit = L ? [0, 0, 0] : null;
   return {
     peek() { const job = []; for (const g of rings) g.cols.forEach((c, j) => { if (g.have[j] < need(g) - .01) { const u = L.from.find((q) => q[1] === c)[0] * X; job.push([u - Math.sign(g.x - u) * .3, .95, g.x, g.y]); } }); return { job: job.length ? job : null, world: (x, y) => r.root.localToWorld(new V(x, y, Z)) }; },
     down(q) { const s = spot(q); last = s && { x: s.x, y: s.y, at: C.G.t }; }, move(q) { if (!q.held) return; const s = spot(q); if (!s) return; if (!last) { last = { x: s.x, y: s.y, at: C.G.t }; return; } const dx = s.x - last.x, dy = s.y - last.y, d = Math.hypot(dx, dy); if (d < .16) return; const dt = Math.max(.012, C.G.t - last.at), n = Math.min(6, Math.ceil(d / .3)), sp = clamp(d / dt, 2.2, 7) / d; for (let i = 1; i <= n; i++) blow(last.x + dx * i / n, last.y + dy * i / n, dx * sp, dy * sp); last = { x: s.x, y: s.y, at: C.G.t }; C.shown(); if (Math.random() < .12) sound.whoosh(.25, .05); }, up() { last = null; },
     step(dt) {
-      if (won < 1e-6) t += dt; C.hud(`${lv + 1} of ${LEVELS.length}`, `${t.toFixed(0)} s`);
+      if (won < 1e-6) t += dt; for (const [u, c] of L.from) { const s = lv === 0 && rings[0].have[0] < BEADS * .6 ? 1 + .14 * Math.max(0, Math.sin(C.G.t * 5)) : 1; bottle[c].scale.setScalar(s); void u; } C.hud(`${lv + 1} of ${LEVELS.length}`, `${t.toFixed(0)} s`);
       const k = C.keys; if (k.x || k.y || k.fire) { cur ||= { x: 0, y: 2, a: 0 }; cur.x = clamp(cur.x + k.x * dt * 3.2, -X, X); cur.y = clamp(cur.y + k.y * dt * 3.2, Y0, Y1); if ((k.x || k.y) && C.G.t - cur.a > .05) { cur.a = C.G.t; blow(cur.x, cur.y, k.x * 4.5, k.y * 4.5); C.shown(); } }
       // scent rises from each bottle
       if (!won) for (const [u, c] of L.from) { emit[c] += dt * (C.w.low ? 15 : 20); while (emit[c] > 1) { emit[c]--; if (P.reduce((a, q) => a + (q.c === c), 0) < N) P.push({ c, x: u * X + (Math.random() - .5) * .1, y: .62, vx: (Math.random() - .5) * .2, vy: .8, t: 0, life: 6 + Math.random() * 3, w: Math.random() * 6 }); } }

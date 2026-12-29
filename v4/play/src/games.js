@@ -22,7 +22,7 @@ export const GAMES = {
 
 export function buildGames(X) {
   const { w, slide, sound, el, CALM } = X, $ = (s) => el.querySelector(s), P = w.people, M = new THREE.Matrix4(), t1 = new V(), t2 = new V(), q1 = new THREE.Quaternion(), UP = new V(0, 1, 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-  const tray = $('.gm__b'), area = $('.gm__s'), line = $('.gm__l'), num = $('[data-n]'), clock = $('[data-t]'); let made = [], floats = [], quiet = 0, hand = null;
+  const tray = $('.gm__b'), area = $('.gm__s'), line = $('.gm__l'), num = $('[data-n]'), clock = $('[data-t]'); let made = [], floats = [], quiet = 0, hand = null, handAt = null, handT = 0;
   const G = { id: null, on: false, t: 0, g: null, last: null };
   const C = {
     THREE, V, POSE, G, w, slide, sound, CALM, area, goods: X.goods, paint, roomMat, clamp, sm, mix, keys: { x: 0, y: 0, fire: false }, get port() { return w.size[0] / w.size[1] < .8; },
@@ -34,13 +34,13 @@ export function buildGames(X) {
     hud(a, b) { if (num.textContent !== a) num.textContent = a; if (clock.textContent !== b) clock.textContent = b; },
     tag(cls, html) { const b = document.createElement('div'); b.className = `tag ${cls}`; b.innerHTML = html; area.append(b); return b; },
     /** keep a label over a point */
-    place(b, p, dy = 0, edge = -1e4) { t2.copy(p).project(w.cam); const [W, H] = w.size; b.style.transform = `translate(${clamp((t2.x * .5 + .5) * W, edge, W - edge).toFixed(1)}px, ${((-t2.y * .5 + .5) * H + dy).toFixed(1)}px) translate(-50%, -100%)`; },
+    place(b, p, dy = 0, edge = -1e4, top = -1e4) { t2.copy(p).project(w.cam); const [W, H] = w.size; b.style.transform = `translate(${clamp((t2.x * .5 + .5) * W, edge, W - edge).toFixed(1)}px, ${Math.max(top, (-t2.y * .5 + .5) * H + dy).toFixed(1)}px) translate(-50%, -100%)`; },
     /** a word that rises from a point and fades */
     pop(text, p, cls = '') { const b = document.createElement('b'); b.className = `rise ${cls}`; b.textContent = text; area.append(b); const f = { b, p: p.clone(), t: 0 }; floats.push(f); return f; },
     /** a round button, for the one thing that is not done in the room itself */
     button(label, on) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pad pad--one'; b.innerHTML = '<span></span>'; b.firstChild.textContent = label; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); sound.start(); on(); }); b.addEventListener('keydown', (e) => { if (/Space|Enter/.test(e.code) && !e.repeat) { e.preventDefault(); e.stopPropagation(); on(); } }); tray.append(b); return b; },
     /** a hand that shows the first move, until you make it */
-    show(kind) { C.shown(); hand = document.createElement('i'); hand.className = `tip tip--${kind}`; hand.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 24V9a4 4 0 0 1 8 0v12l10 2.500a5 5 0 0 1 3.800 5.700L39 39a7 7 0 0 1-7 6H23a8 8 0 0 1-6.500-3.300L9 31a3.600 3.600 0 0 1 5.500-4.600z" fill="#fff" stroke="#1b2030" stroke-width="2.500" stroke-linejoin="round"/></svg>'; area.append(hand); }, shown() { if (hand) { hand.remove(); hand = null; } },
+    show(kind, where) { C.shown(); handAt = where; handT = 0; hand = document.createElement('i'); hand.className = 'tip'; hand.innerHTML = `<i class="tip--${kind}">` + '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 24V9a4 4 0 0 1 8 0v12l10 2.500a5 5 0 0 1 3.800 5.700L39 39a7 7 0 0 1-7 6H23a8 8 0 0 1-6.500-3.300L9 31a3.600 3.600 0 0 1 5.500-4.600z" fill="#fff" stroke="#1b2030" stroke-width="2.500" stroke-linejoin="round"/></svg></i>'; hand.style.visibility = 'hidden'; area.append(hand); }, shown() { if (hand) { hand.remove(); hand = null; } },
     mesh(geo, mat, parent = w.scene) { const m = new THREE.InstancedMesh(geo, mat, 1); m.setMatrixAt(0, new THREE.Matrix4()); m.frustumCulled = false; const h = new THREE.Group(); h.add(m); parent.add(h); made.push(() => { parent.remove(h); m.dispose(); }); return h; },
     group(parent = w.scene) { const h = new THREE.Group(); parent.add(h); made.push(() => parent.remove(h)); return h; },
     /** many copies of one shape. at() places one, rod() stretches one between two points */
@@ -63,7 +63,7 @@ export function buildGames(X) {
     /** what: down, move or up. touch: a finger rather than a mouse */
     point(what, x, y, touch, held) { if (G.on && G.g && G.g[what]) G.g[what]({ x, y, touch, held }); },
     key(c, on) { const k = C.keys, ax = { ArrowLeft: ['x', -1], KeyA: ['x', -1], ArrowRight: ['x', 1], KeyD: ['x', 1], ArrowUp: ['y', 1], KeyW: ['y', 1], ArrowDown: ['y', -1], KeyS: ['y', -1] }[c]; if (ax) { const [a, s] = ax; if (on) k[a] = s; else if (k[a] === s) k[a] = 0; return true; } if (c === 'Space' || c === 'Enter') { if (on !== k.fire) { k.fire = on; if (G.on && G.g && G.g.fire) G.g.fire(on); } return true; } return false; },
-    step(dt, now) { if (!G.g) return; if (G.on) { G.t += dt; G.g.step(dt, now); if (hand && G.t > 9) C.shown(); } quiet -= dt; line.classList.toggle('gone', quiet <= 0); for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; if (f.t > .95) { f.b.remove(); floats.splice(i, 1); continue; } f.b.style.opacity = f.t < .6 ? 1 : 1 - (f.t - .6) / .35; C.place(f.b, f.p, -46 * sm(f.t * 1.6)); } }, folk(now) { if (G.g && G.g.folk) G.g.folk(now); }, cam: (port) => { const c = G.g.cam(port); if (G.fresh) { G.fresh = false; c.cut = true; } return c; },
+    step(dt, now) { if (!G.g) return; if (G.on) { G.t += dt; G.g.step(dt, now); if (hand) { handT += dt; if (handT > 6.2) C.shown(); else if (handT > .3) { const [x, y] = C.screen(handAt()); hand.style.left = `${x.toFixed(0)}px`; hand.style.top = `${y.toFixed(0)}px`; hand.style.visibility = ''; } } } quiet -= dt; line.classList.toggle('gone', quiet <= 0); for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; if (f.t > .95) { f.b.remove(); floats.splice(i, 1); continue; } f.b.style.opacity = f.t < .6 ? 1 : 1 - (f.t - .6) / .35; C.place(f.b, f.p, -46 * sm(f.t * 1.6)); } }, folk(now) { if (G.g && G.g.folk) G.g.folk(now); }, cam: (port) => { const c = G.g.cam(port); if (G.fresh) { G.fresh = false; c.cut = true; } return c; },
   });
   void q1; return G;
 }
