@@ -57,6 +57,7 @@ button { font: inherit; color: inherit }
 /* bottom left: what to do, and where the ride goes next */
 .dock { position: absolute; z-index: 4; left: calc(var(--pad) + var(--safe-l)); bottom: calc(var(--pad) + var(--safe-b)); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; pointer-events: none }
 .next { pointer-events: auto; min-height: 48px; padding: 8px 18px 5px; border: 0; border-radius: 14px; background: var(--marigold); color: var(--ink); font: 600 1.0625rem/1.15 "Baloo 2"; text-align: left; cursor: pointer; opacity: 0; visibility: hidden; transition: transform .16s var(--out), background-color .16s } .next b { font-weight: 800 } .playing[data-mode="drive"] .next { opacity: 1; visibility: visible } .next:active { transform: scale(.97) } @media (hover: hover) { .next:hover { background: #ffc34d } }
+.stage.hand .next, .stage:not(.hand) .task { display: none }
 .dock .task { position: relative; left: 0; bottom: 0 } .dock .task:not(.on) { position: absolute }
 .task { max-width: min(25ch, 62vw); font-weight: 700; font-size: clamp(1.125rem, 1rem + .55vw, 1.45rem); line-height: 1.16; background: var(--green); padding: 14px 20px 11px; border-radius: 16px; box-shadow: inset 0 0 0 2px #0b6b43, inset 0 0 0 3.5px #ffffffcc; transform: translateY(16px) }
 .task.on { transform: none }
