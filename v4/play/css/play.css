@@ -153,7 +153,9 @@ html:not(.can) .menu__g, html:not(.can) .stage canvas { display: none }
 }
 /* phones held sideways */
 @media (max-height: 480px) {
-  .title { bottom: calc(14px + var(--safe-b)); max-width: 54% } .title h1 { font-size: clamp(2.2rem, 11.5vh, 3.4rem) } .title p { font-size: 1rem; margin: 8px 0 12px } .go { min-height: 48px; font-size: 1.15rem; padding: 6px 22px 3px }
+  .stage { min-height: 280px }
+  .title .title__w { display: inline-block; vertical-align: middle; width: 9.5rem; margin: 0 0 0 14px; font-size: .875rem; line-height: 1.25 } .go { vertical-align: middle }
+  .title { bottom: calc(14px + var(--safe-b)); max-width: 60% } .title h1 { font-size: clamp(2.2rem, 11.5vh, 3.4rem) } .title p { font-size: 1rem; margin: 8px 0 12px } .go { min-height: 48px; font-size: 1.15rem; padding: 6px 22px 3px }
   .top__z { padding: 0; font-size: 1.4rem } .top__n { margin-top: 0; max-width: none; font-size: .75rem }
   .task { font-size: 1.0625rem; padding: 10px 15px 7px; max-width: 24ch } .hint { bottom: auto; top: calc(72px + var(--safe-t)); font-size: 1rem } .horn { width: 70px; height: 70px; font-size: 1rem }
   .playing[data-mode="toy"] .hint { bottom: auto }

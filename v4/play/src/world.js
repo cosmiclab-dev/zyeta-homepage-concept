@@ -1,7 +1,7 @@
 // Everything you see: the city, its props, people, traffic, the light and the camera's picture.
 import * as THREE from 'three';
 import { U, initDetail, CITY_V, CITY_F, PROP_V, PROP_F, LITE_V, LITE_F, SHUT_V, SHUT_F, DEPTH_F, SKY_V, SKY_F, PUFF_V, PUFF_F, SKID_V, SKID_F, COMMON } from './shaders.js';
-import { parts, tex, splitFine } from './load.js';
+import { parts, tex, splitFine, V } from './load.js';
 import { sunShadow } from './shadow.js';
 import { crowd } from './people.js';
 import { buildAuto, PAINTS } from './auto.js';
@@ -18,7 +18,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', onProgress 
   const [city, asleep, awake, atlas, probe, shut, props, autoG, autoAO, folk, joints, data, lite] = await Promise.all([
     step(parts(`${base}city.glb`)), step(tex(`${base}asleep${q}.webp`)), step(tex(`${base}${lightFor(wx)}${q}.webp`)), step(tex(`${base}atlas.webp`, { aniso: 8 })), tex(`${base}probe.webp`),
     step(parts(`${base}shutters.glb`)), step(parts(`${base}props.glb`)), step(parts(`${base}auto.glb`)), step(tex(`${base}auto_ao.webp`)), step(parts(`${base}people.glb`)),
-    step(fetch(`${base}people.json`).then((r) => r.json())), step(fetch(`${base}district.json`).then((r) => r.json())), parts(`${base}auto_lite.glb`)]);
+    step(fetch(`${base}people.json${V}`).then((r) => r.json())), step(fetch(`${base}district.json${V}`).then((r) => r.json())), parts(`${base}auto_lite.glb`)]);
   probe.generateMipmaps = false; probe.minFilter = THREE.LinearFilter; U.uProbe.value = probe; U.uProbeBox.value.set(...data.probe);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .12, 420), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), Z = new THREE.Vector3();
   const mat = (x, y, z, t = 0, s = 1) => M.compose(P.set(x, y, z), Q.setFromAxisAngle(Y, t), Z.set(s, s, s));
