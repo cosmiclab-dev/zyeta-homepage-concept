@@ -19,7 +19,7 @@ export function crowd(geo, joints, max) {
   const root = new THREE.Matrix4(), last = new Int16Array(max).fill(-1); let n = 0;
   return {
     mesh, joints: J, max,
-    dress(i, o = {}) { const pick = (a, k) => lin(a[(i * 7 + k * 5) % a.length]); const s = { iTop: o.top ? lin(o.top) : pick(TOPS, 0), iLow: o.low ? lin(o.low) : pick(LOWS, 1), iSkin: o.skin ? lin(o.skin) : pick(SKINS, 2), iHair: o.hair ? lin(o.hair) : pick(HAIRS, 3), iAcc: o.acc ? lin(o.acc) : pick(ACCS, 4) }; wear[i] = s; last.fill(-1); },
+    dress(i, o = {}) { const pick = (a, k) => lin(a[Math.floor(Math.abs(Math.sin(i * 12.9898 + k * 78.233)) * 43758.5) % a.length]); const s = { iTop: o.top ? lin(o.top) : pick(TOPS, 0), iLow: o.low ? lin(o.low) : pick(LOWS, 1), iSkin: o.skin ? lin(o.skin) : pick(SKINS, 2), iHair: o.hair ? lin(o.hair) : pick(HAIRS, 3), iAcc: o.acc ? lin(o.acc) : pick(ACCS, 4) }; wear[i] = s; last.fill(-1); },
     begin() { n = 0; mesh.userData.near = 0; },
     /** m: where the figure stands; pose: { bone: [x, y, z] turns, y: hip lift } */
     put(id, m, pose, near = true) {
