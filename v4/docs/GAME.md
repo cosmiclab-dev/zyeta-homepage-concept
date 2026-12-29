@@ -1,6 +1,6 @@
 # Worth the commute: the game
 
-Version 4, second edition. This replaces the fixed ride. Read it in five minutes.
+Version 4, second edition. It lives in `v4/play/`. The first ride stays in `v4/`, and versions 1 to 3 stay in their own places. Read it in five minutes.
 
 ## The idea
 The city starts half asleep. You drive an auto-rickshaw. Each person you bring to a place worth coming to wakes a part of the city: sun reaches the street, shutters roll up, windows light, a new instrument joins the music.
@@ -130,4 +130,4 @@ three.js draws it, Rapier does the physics, Blender scripts model and light it. 
 1. **The first stretch** (`v4/play/`): the new auto, the playground quarter, one passenger, the slide, one waking.
 2. The garage, the lake and the market.
 3. The highway, the scent hill and the gate.
-4. The plot, the ending and the brief form. Then it replaces the current home page.
+4. The plot, the ending and the brief form. It stays in its own folder. Every earlier version is kept.
