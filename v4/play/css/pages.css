@@ -13,9 +13,6 @@
 :is(.bar.solid, .pg--l .bar) .top__a { color: var(--ink); text-shadow: none } .bar .top__n { color: #fff }
 .bar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--cream); box-shadow: 0 1px 0 var(--line); opacity: 0; transition: opacity .25s } .bar.solid::before { opacity: 1 }
 .bar.solid { padding-top: calc(12px + var(--safe-t)); transition: transform .45s var(--out), padding .3s var(--out) } .bar.away { transform: translateY(-102%) }
-.bar__l { list-style: none; margin: 0; padding: 0 6px; display: flex; background: #fff; border-radius: 13px; box-shadow: 0 0 0 1px var(--line) }
-.bar__l a { display: flex; align-items: center; min-height: 44px; padding: 5px 13px 3px; font: 700 1.0625rem/1.1 "Baloo 2"; text-decoration: none } .bar__l a[aria-current] { color: var(--green) }
-@media (hover: hover) { .bar__l a:hover { text-decoration: underline } }
 .bar__m { display: none }
 @media (max-width: 1079px) { .bar__l, .bar__d { display: none } .bar__m { display: inline-flex } }
 @media (max-width: 720px) { .bar .top__r .btn--b { display: inline-flex } .bar .top__a { flex-direction: column; align-items: flex-start; gap: 0 } .bar .top__n { max-width: 17ch } .bar.solid .top__n { display: block } .bar { align-items: flex-start } }
