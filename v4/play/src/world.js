@@ -5,7 +5,9 @@ import { parts, tex, splitFine, V } from './load.js';
 import { sunShadow } from './shadow.js';
 import { crowd } from './people.js';
 import { buildAuto, PAINTS } from './auto.js';
+import { MAX } from './mates.js';
 import { buildSite, inSite } from './build.js';
+import { buildOffices, inRoom } from './offices.js';
 import { weather, lightFor, applySky, buildRain } from './sky.js';
 
 const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
@@ -16,10 +18,13 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false; initDetail();
   let done = 0; const total = 12, step = (p) => p.then((v) => { onProgress(++done / total); return v; });
   const q = low ? '_s' : ''; let wx = await weather(look);
-  const [city, asleep, awake, atlas, probe, shut, props, autoG, autoAO, folk, joints, data, lite, siteG] = await Promise.all([
+  const [city, asleep, awake, atlas, probe, shut, props, autoG, autoAO, folk, joints, data, lite, siteG, goods] = await Promise.all([
     step(parts(`${base}city${q}.glb`)), step(tex(`${base}asleep${q}.webp`)), step(tex(`${base}${lightFor(wx)}${q}.webp`)), step(tex(`${base}atlas${q}.webp`, { aniso: 8 })), tex(`${base}probe.webp`),
     step(parts(`${base}shutters.glb`)), step(parts(`${base}props.glb`)), step(parts(`${base}auto${q}.glb`)), step(tex(`${base}auto_ao.webp`)), step(parts(`${base}people.glb`)),
-    step(fetch(`${base}people.json${V}`).then((r) => r.json())), step(fetch(`${base}district.json${V}`).then((r) => r.json())), parts(`${base}auto_lite.glb`), step(parts(`${base}pavilion.glb`))]);
+    step(fetch(`${base}people.json${V}`).then((r) => r.json())), step(fetch(`${base}district.json${V}`).then((r) => r.json())), parts(`${base}auto_lite.glb`), step(parts(`${base}pavilion.glb`)), parts(`${base}office_goods.glb`)]);
+  for (const n in data.place) data.place[n] = data.place[n].filter((a) => a.length < 4 || typeof a[2] !== 'number' || n === '_puddle' || !inRoom(a[0], a[2])); data.col.boxes = data.col.boxes.filter((b) => b[4] < .1 || !inRoom(b[0], b[2])); data.col.cyls = data.col.cyls.filter((b) => !inRoom(b[0], b[2]));
+  // what closed those streets is taken out of the city: only pieces that stand wholly inside a room's place
+  for (const k in city) { const g = city[k].geometry, p = g.attributes.position, ix = g.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) { let inside = true, top = 0; for (let j = 0; j < 3 && inside; j++) { const v = ix[i + j]; inside = inRoom(p.getX(v), p.getZ(v), .3); top = Math.max(top, p.getY(v)); } if (!inside || top < .16 || top > 6.4) keep.push(ix[i], ix[i + 1], ix[i + 2]); } if (keep.length < ix.length) g.setIndex(keep); }
   for (const n of ['shrub', 'wicket']) data.place[n] = data.place[n].filter((a) => !inSite(a));
   probe.generateMipmaps = false; probe.minFilter = THREE.LinearFilter; U.uProbe.value = probe; U.uProbeBox.value.set(...data.probe);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .12, 420), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), Z = new THREE.Vector3();
@@ -57,9 +62,9 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
     const p = { set(i, m) { all[i].copy(m); }, gather(focus) { e.length = 0; for (let i = 0; i < n; i++) { const q = all[i].elements; ball.center.set(q[12], q[13] + .8, q[14]); const f = Math.hypot(q[12] - focus.x, q[14] - focus.z); if (f < 13 || (fr.intersectsSphere(ball) && ball.center.distanceTo(cam.position) < 95)) e.push([f, i]); } e.sort((a, b) => a[0] - b[0]); e.forEach(([, i], k) => { mesh.setMatrixAt(k, all[i]); if (paint) o.setXYZ(k, ...paint[i]); }); mesh.count = e.length; if (far) mesh.geometry = e.some((q) => Math.hypot(all[q[1]].elements[12] - cam.position.x, all[q[1]].elements[14] - cam.position.z) < (low ? 8 : 15)) ? near3 : far; mesh.visible = e.length > 0; mesh.userData.near = e.filter((q) => q[0] < (low ? 7 : 11)).length; mesh.instanceMatrix.needsUpdate = true; if (paint) o.needsUpdate = true; } }; pools.push(p); return p; };
 
   /* autos parked and passing */
-  const paints = ['green', 'green', 'black', 'green', 'blue', 'green', 'black'], nT = low ? 2 : 3, liteN = data.place.auto.length + nT;
+  const paints = ['green', 'green', 'black', 'green', 'blue', 'green', 'black'], nT = low ? 2 : 3, liteN = data.place.auto.length + nT + MAX;
   const lg = lite.lite.geometry; const ip = new THREE.InstancedBufferAttribute(new Float32Array(liteN * 3), 3);  lg.setAttribute('iPaint', ip);
-  const liteM = new THREE.InstancedMesh(lg, new THREE.ShaderMaterial({ uniforms: { ...U, uAO: { value: autoAO } }, vertexShader: LITE_V, fragmentShader: LITE_F, side: THREE.DoubleSide }), liteN); scene.add(liteM); const autos = pool(liteM, liteN, 2.4, Array.from({ length: liteN }, (_, i) => lin(PAINTS[paints[i % 7]][0]))); data.place.auto.forEach((a, i) => autos.set(i, mat(...a)));
+  const liteM = new THREE.InstancedMesh(lg, new THREE.ShaderMaterial({ uniforms: { ...U, uAO: { value: autoAO } }, vertexShader: LITE_V, fragmentShader: LITE_F, side: THREE.DoubleSide }), liteN); scene.add(liteM); const autoPaint = Array.from({ length: liteN }, (_, i) => lin(PAINTS[paints[i % 7]][0])), autos = pool(liteM, liteN, 2.4, autoPaint); data.place.auto.forEach((a, i) => autos.set(i, mat(...a)));
 
   /* two footballs in the park, in the colours of the autos */
   { const g = new THREE.IcosahedronGeometry(.23, 3), p = g.attributes.position, c = new Float32Array(p.count * 4), m = new Float32Array(p.count * 3), v = new THREE.Vector3(), col = [lin('#F6EEDC'), lin('#0E7A46'), lin('#F2A51A')]; for (let i = 0; i < p.count; i += 3) { v.set(0, 0, 0); for (let k = 0; k < 3; k++) { v.x += p.getX(i + k); v.y += p.getY(i + k); v.z += p.getZ(i + k); } v.normalize(); const s = Math.max(...[[0, 1, 1.618], [0, 1, -1.618], [1, 1.618, 0], [1, -1.618, 0], [1.618, 0, 1], [1.618, 0, -1]].map((a) => Math.abs(v.x * a[0] + v.y * a[1] + v.z * a[2]) / 1.902)); const q = s > .93 ? col[1 + (i / 3 | 0) % 1] : s > .80 && s < .83 ? col[2] : col[0]; for (let k = 0; k < 3; k++) { c.set([...q, 1], (i + k) * 4); m.set([.5 / 32, 0, 0], (i + k) * 3); } } g.computeVertexNormals(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); g.attributes.normal.setXYZ(i, v.x, v.y, v.z); } g.setAttribute('color', new THREE.BufferAttribute(c, 4)); g.setAttribute('_mat', new THREE.BufferAttribute(m, 3)); props.ball = { geometry: g }; data.place.ball = [[-24.5, .36, 21.5, 0], [-15.5, .36, 22.6, 1]]; }
@@ -92,7 +97,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
   sg.setAttribute('position', sp); sg.setAttribute('aA', sa); sg.setAttribute('uv', new THREE.BufferAttribute(su, 2)); sg.setIndex(si); const skids = new THREE.Mesh(sg, new THREE.ShaderMaterial({ vertexShader: SKID_V, fragmentShader: SKID_F, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide })); skids.frustumCulled = false; skids.renderOrder = 2; scene.add(skids); let sk = 0; const lastSkid = [null, null, null];
   const skid = (i, p, right, a) => { const o = lastSkid[i]; if (a > .05) { const L = [p.x - right.x * .05, p.y + .012, p.z - right.z * .05], R2 = [p.x + right.x * .05, p.y + .012, p.z + right.z * .05]; if (o) { sp.array.set([...o.L, ...o.R, ...R2, ...L], sk * 12); sa.array.fill(a, sk * 4, sk * 4 + 4); sk = (sk + 1) % sn; sp.needsUpdate = sa.needsUpdate = true; } lastSkid[i] = { L, R: R2 }; } else lastSkid[i] = null; };
 
-  const site = buildSite(scene, siteG, built);
+  const site = buildSite(scene, siteG, built), offices = buildOffices(scene, base);
   applySky(wx); const rain = buildRain(scene, low); rain.set(wx.rain);
   const setWeather = async (k) => { const n = await weather(k); if (lightFor(n) !== lightFor(wx)) { const t = await tex(`${base}${lightFor(n)}${q}.webp`), o = cityM.uniforms.uAwake.value; cityM.uniforms.uAwake.value = t; o.dispose(); } wx = n; applySky(n); rain.set(n.rain); return n; };
   /* puddles */
@@ -103,7 +108,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
   let w = 1, h = 1, dpr = Math.min(devicePixelRatio, low ? 1.6 : 2);
   const resize = () => { w = canvas.clientWidth || innerWidth; h = canvas.clientHeight || innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; resize();
   return {
-    THREE, scene, cam, renderer, data, auto, people, loose, train, autos, nT, parked: data.place.auto.length, ring, ringN, arrow, site, puff, stepPuffs, skid, mat, resize, low, U,
+    THREE, scene, cam, renderer, data, auto, people, loose, train, autos, nT, parked: data.place.auto.length, ring, ringN, arrow, site, offices, goods, paintAuto(i, h) { autoPaint[i] = lin(h); }, puff, stepPuffs, skid, mat, resize, low, U,
     setWeather, ripple, get wx() { return wx; },
     get size() { return [w, h]; }, get dpr() { return dpr; }, quality(d) { d = Math.min(Math.max(d, low ? .8 : .75), Math.min(devicePixelRatio, low ? 1.6 : 2)); if (Math.abs(d - dpr) > .04) { dpr = d; resize(); } },
     render(focus) { renderer.info.reset(); closeUp(focus); scene.updateMatrixWorld(); shadow.render(focus); renderer.render(scene, cam); },

@@ -1,6 +1,7 @@
 // The auto as a physical thing: one body, three sprung wheels. Rapier moves the body and answers the ray casts;
 // springs, tyres and the balance that keeps it from rolling over are worked out here.
 import * as THREE from 'three';
+import { ROOMS } from './offices.js';
 
 export const STEP = 1 / 60;
 const V = THREE.Vector3, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -15,6 +16,7 @@ export function buildPhysics(RAPIER, city) {
   const free = [...(city.place?.scooter || []), ...(city.place?.drum || [])], moves = (x, z) => free.some((a) => Math.hypot(a[0] - x, a[2] - z) < .05);      // these have bodies of their own
   for (const [x, y, z, hx, hy, hz, t] of city.col.boxes) { if (moves(x, z)) continue; q.setFromAxisAngle(up, t); world.createCollider(CD.cuboid(hx, hy, hz).setTranslation(x, y, z).setRotation(q).setFriction(.25)); }
   for (const [x, y, z, r, h] of city.col.cyls) if (!moves(x, z)) world.createCollider(CD.cylinder(h, r).setTranslation(x, y, z).setFriction(.25));
+  for (const r of ROOMS) world.createCollider(CD.cuboid(4.7, 2.4, 4.15).setTranslation(r.x + Math.sin(r.turn) * -4.2, 2.4, r.z + Math.cos(r.turn) * -4.2).setRotation(q.setFromAxisAngle(up, r.turn)).setFriction(.25));
   for (const m of city.col.meshes) world.createCollider(CD.trimesh(new Float32Array(m.v), new Uint32Array(m.i)).setFriction(.7));
   return { world, ground };
 }
