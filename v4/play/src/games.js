@@ -27,6 +27,8 @@ export function buildGames(X) {
   const C = {
     THREE, V, POSE, G, w, slide, sound, CALM, area, goods: X.goods, paint, roomMat, clamp, sm, mix, keys: { x: 0, y: 0, fire: false }, get port() { return w.size[0] / w.size[1] < .8; },
     room: (id) => w.offices.get(id), inside: (r, x, y, z, o) => w.offices.world(r, x, y, z, o),
+    /** tell friends in the room how it is going */
+    live(d) { if (X.live) X.live({ id: G.id, ...d }); },
     /** one line of help or praise. It leaves by itself */
     words(t, secs = 2.4) { if (line.textContent !== t) { line.textContent = t; line.classList.remove('pop'); void line.offsetWidth; line.classList.add('pop'); } quiet = secs; },
     hud(a, b) { if (num.textContent !== a) num.textContent = a; if (clock.textContent !== b) clock.textContent = b; },
@@ -34,7 +36,7 @@ export function buildGames(X) {
     /** keep a label over a point */
     place(b, p, dy = 0, edge = -1e4) { t2.copy(p).project(w.cam); const [W, H] = w.size; b.style.transform = `translate(${clamp((t2.x * .5 + .5) * W, edge, W - edge).toFixed(1)}px, ${((-t2.y * .5 + .5) * H + dy).toFixed(1)}px) translate(-50%, -100%)`; },
     /** a word that rises from a point and fades */
-    pop(text, p, cls = '') { const b = document.createElement('b'); b.className = `rise ${cls}`; b.textContent = text; area.append(b); floats.push({ b, p: p.clone(), t: 0 }); },
+    pop(text, p, cls = '') { const b = document.createElement('b'); b.className = `rise ${cls}`; b.textContent = text; area.append(b); const f = { b, p: p.clone(), t: 0 }; floats.push(f); return f; },
     /** a round button, for the one thing that is not done in the room itself */
     button(label, on) { const b = document.createElement('button'); b.type = 'button'; b.className = 'pad pad--one'; b.innerHTML = '<span></span>'; b.firstChild.textContent = label; b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); sound.start(); on(); }); b.addEventListener('keydown', (e) => { if (/Space|Enter/.test(e.code) && !e.repeat) { e.preventDefault(); e.stopPropagation(); on(); } }); tray.append(b); return b; },
     /** a hand that shows the first move, until you make it */
@@ -56,6 +58,8 @@ export function buildGames(X) {
     keys: C.keys, ready: (id) => id === 'seven-eleven-bengaluru' || !!C.room(id)?.ready,
     start(id) { G.stop(); G.id = id; el.dataset.game = id; G.t = 0; $('.gm__n').textContent = GAMES[id].name; line.textContent = num.textContent = clock.textContent = ''; G.on = true; G.fresh = true; G.g = GAMES[id].make(C, id); },
     stop() { if (G.g) { G.g.off && G.g.off(); G.g = null; } made.forEach((f) => f()); made = []; floats = []; G.on = false; C.shown(); Object.assign(C.keys, { x: 0, y: 0, fire: false }); tray.replaceChildren(); area.replaceChildren(); },
+    /** news of a friend who is playing the same game */
+    heard(name, d) { if (G.on && G.g && G.g.heard && d.id === G.id) G.g.heard(name, d); },
     /** what: down, move or up. touch: a finger rather than a mouse */
     point(what, x, y, touch, held) { if (G.on && G.g && G.g[what]) G.g[what]({ x, y, touch, held }); },
     key(c, on) { const k = C.keys, ax = { ArrowLeft: ['x', -1], KeyA: ['x', -1], ArrowRight: ['x', 1], KeyD: ['x', 1], ArrowUp: ['y', 1], KeyW: ['y', 1], ArrowDown: ['y', -1], KeyS: ['y', -1] }[c]; if (ax) { const [a, s] = ax; if (on) k[a] = s; else if (k[a] === s) k[a] = 0; return true; } if (c === 'Space' || c === 'Enter') { if (on !== k.fire) { k.fire = on; if (G.on && G.g && G.g.fire) G.g.fire(on); } return true; } return false; },
