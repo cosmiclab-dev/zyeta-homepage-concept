@@ -26,8 +26,8 @@ const set = (u, a, b, t) => u.value.set(...a.map((v, i) => mix(v, b ? b[i] : v, 
 export function applySky(w) {
   const kind = lightFor(w), low = clamp((w.alt - 3) / 26), gold = 1 - low; U.uNight.value = w.night ? 1 : 0; U.uCloud.value = Math.max(w.cloud, w.rain ? 1 : 0); U.uWet.value = w.rain ? .75 + w.rain * .25 : 0; U.uRain.value = w.rain; U.uDim.value = w.night ? .95 : 1;
   if (kind === 'awake') { set(U.uSunC, [4.5, 3.75, 2.75], [4.5, 2.75, 1.35], gold); set(U.uSkyT, [.10, .30, .74], [.15, .27, .60], gold); set(U.uSkyH, [.82, .87, .92], [1.12, .70, .42], gold); set(U.uAmbLo, [.60, .52, .42], [.60, .44, .32], gold); set(U.uAmbHi, [.58, .69, .88], [.62, .60, .76], gold); set(U.uTint, [.98, 1.04, 1.12], [1.08, .92, .78], gold); }
-  else if (kind === 'cloudy') { const k = w.rain ? .78 : 1; set(U.uSunC, [.35, .35, .36]); set(U.uSkyT, [.50 * k, .56 * k, .66 * k]); set(U.uSkyH, [.78 * k, .80 * k, .84 * k]); set(U.uAmbLo, [.46 * k, .45 * k, .44 * k]); set(U.uAmbHi, [.80 * k, .84 * k, .90 * k]); set(U.uTint, [k, k, k * 1.03]); }
-  else { set(U.uSunC, [.10, .12, .20]); set(U.uSkyT, [.012, .020, .060]); set(U.uSkyH, [.105, .085, .125]); set(U.uAmbLo, [.17, .13, .11]); set(U.uAmbHi, [.14, .16, .26]); set(U.uTint, [1.05, 1, 1]); }
+  else if (kind === 'cloudy') { const k = w.rain ? .78 : 1; set(U.uSunC, [.35, .35, .36]); set(U.uSkyT, [.50 * k, .56 * k, .66 * k]); set(U.uSkyH, [.78 * k, .80 * k, .84 * k]); set(U.uAmbLo, [.56 * k, .55 * k, .53 * k]); set(U.uAmbHi, [.96 * k, 1.0 * k, 1.06 * k]); set(U.uTint, [k, k, k * 1.03]); }
+  else { set(U.uSunC, [.10, .12, .20]); set(U.uSkyT, [.012, .020, .060]); set(U.uSkyH, [.105, .085, .125]); set(U.uAmbLo, [.17, .13, .11]); set(U.uAmbHi, [.14, .16, .26]); set(U.uTint, [1.5, 1.42, 1.42]); }
   U.uFog.value.x = .0040 + w.mist * .02 + w.rain * .006;
 }
 

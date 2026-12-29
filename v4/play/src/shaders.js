@@ -121,7 +121,7 @@ vec3 lit(vec3 col, float id, float extra, vec3 P, vec3 Lp, vec3 Ln, vec3 N, vec3
   vec3 S = SUN1 * sun; float up = N.y * .5 + .5;
   vec3 lampL = lamps(P, N, w) * .85;
   vec3 amb = lampL + mix(mix(vec3(.19, .19, .24), vec3(.36, .42, .62), up) * uDim, mix(uAmbLo, uAmbHi, up), w) * open;
-  if (k == 2) amb *= 1.55; vec3 dc = col * (1. - metal), f0 = mix(vec3(spec), col, metal);
+  if (k == 2) amb *= 1.85; vec3 dc = col * (1. - metal), f0 = mix(vec3(spec), col, metal);
   vec3 F = f0 + (max(vec3(1. - rough), f0) - f0) * pow(1. - nv, 5.);
   vec3 c = dc * (S * dif * .3183 * 3.1416 * .34 + amb * ao);
   vec3 H = normalize(V + uSun); float nh = max(dot(N, H), 0.), a2 = pow(rough, 4.), den = nh * nh * (a2 - 1.) + 1.;

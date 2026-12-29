@@ -7,6 +7,17 @@ a = np.load(f'{out}/lm_{name}.npy').astype(np.float32)
 m = a[..., 3] > .5
 c = np.where(m[..., None], np.minimum(a[..., :3], 4), 0)
 N = c.shape[0]
+# specks: a texel far darker or brighter than most of its neighbours takes their middle value
+for _ in range(2):
+    lum = c.mean(2)
+    N8 = [(dy, dx) for dy in (-2, -1, 0, 1, 2) for dx in (-2, -1, 0, 1, 2) if (dy or dx) and abs(dy) + abs(dx) < 4]
+    st = np.stack([np.where(np.roll(m, q, (0, 1)), np.roll(lum, q, (0, 1)), np.nan).astype(np.float16) for q in N8[::2]])
+    srt = np.sort(st, axis=0)                          # gaps sort to the end
+    cnt = (~np.isnan(st)).sum(0)
+    med = np.take_along_axis(srt, np.maximum((cnt - 1) // 2, 0)[None], 0)[0].astype(np.float32)
+    del st, srt
+    odd = m & (cnt > 4) & ((lum < med * .72 - .004) | (lum > med * 1.6 + .02))
+    c = np.where(odd[..., None], c * (med / np.maximum(lum, 1e-4))[..., None] * (lum > .01)[..., None] + (lum <= .01)[..., None] * med[..., None], c)
 for step, sig in ((1, .55), (2, .30), (1, .2)):          # edge-aware: shadows stay sharp, grain goes
     lum = c.mean(2)
     acc, ws = c * 1.0, m.astype(np.float32)[..., None] * 1.0

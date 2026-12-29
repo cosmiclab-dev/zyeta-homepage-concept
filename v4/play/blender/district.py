@@ -195,9 +195,14 @@ def streets():
     # manhole covers and patches give the road a history
     for x, y in ((-36, 1.2), (12, -1.4), (-55.8, -28), (41.6, 18), (-20, 54), (18, -45.6)):
         cyl('#3B3A3C', x, y, -.012, .33, .02, n=24, mat=METAL)
+    laid = []
     for i in range(16):
         x, y, w, d = R.choice([(R.uniform(-50, 38), R.uniform(-3, 3), R.uniform(1, 3), R.uniform(.7, 1.5)), (R.uniform(-50, 38), R.uniform(52, 58), 2, 1), (-55 + R.uniform(-3, 3), R.uniform(-40, 50), 1, 2.4)])
-        flat(R.choice(['#3C3C41', '#56555A', '#434247']), x, x + w, y, y + d, .003, ASPHALT)
+        tone = R.choice(['#3C3C41', '#56555A', '#434247'])
+        if any(x < b and x + w > a and y < f and y + d > e for a, b, e, f in laid) or abs(y) > 48 and x > 5 and x < 11 or abs(x + 28) < 3.2:
+            continue                                         # repairs never overlap each other or a speed breaker
+        laid.append((x, x + w, y, y + d))
+        flat(tone, x, x + w, y, y + d, .003, ASPHALT)
     # the six ways out are closed for now
     for x, y, t in ((-63, 0, 1), (-63, 55, 1), (-63, -45, 1), (56, 0, -1), (56, 55, -1), (56, -45, -1)):
         for i in (-1, 0, 1):
@@ -1007,7 +1012,32 @@ def bake(state, size, spp):
     print('baked', state, 'cover', round(len(v) / size / size, 2), np.percentile(v, [5, 50, 95, 99.5]).round(2))
 
 
-if CMD == 'build':
+def export_again():
+    """write the game's files from the saved scene, without touching the light map layout. Drops road repairs that baked black."""
+    bpy.ops.wm.open_mainfile(filepath=f'{OUT}/district.blend')
+    a = np.load(f'{OUT}/lm_awake.npy').astype(np.float32)
+    N = a.shape[0]
+    o = bpy.data.objects['city']; me = o.data
+    uv = me.uv_layers['LM'].uv
+    gone = []
+    for p in me.polygons:
+        if .0015 < p.center.z < .0045 and p.normal.z > .9 and p.area > .5:
+            u = sum((uv[i].vector for i in p.loop_indices), Vector((0, 0))) / len(p.loop_indices)
+            if a[int((1 - u.y) * N), int(u.x * N), :3].mean() < .03:
+                gone.append(p.index)
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in gone], context='FACES'); bm.to_mesh(me); bm.free()
+    for k in ('em_day', 'em_night'):
+        if k in me.attributes:
+            me.attributes.remove(me.attributes[k])
+    me.materials.clear()
+    split(o)
+    print('dropped', len(gone), 'black repairs')
+
+
+if CMD == 'export':
+    export_again()
+elif CMD == 'build':
     build()
 else:
     bake(sys.argv[3], int(sys.argv[4]), int(sys.argv[5]))
