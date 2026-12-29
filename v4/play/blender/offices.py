@@ -122,7 +122,9 @@ def linkedin():
             x, z = -2.4 + i * .52, .75 + j * .52
             tube('#8C939A', [(x + .2 * math.cos(a * .5236), 8.24, z + .2 * math.sin(a * .5236)) for a in range(13)], .009, 4, 1, METAL); tube('#B9BEC3', [(x - .14, 8.24, z - .14), (x + .14, 8.24, z + .14)], .006, 4, 1, METAL); tube('#B9BEC3', [(x - .14, 8.24, z + .14), (x + .14, 8.24, z - .14)], .006, 4, 1, METAL)
     text('#1F62B4', 'LinkedIn', .46, T(.42, 8.20, 2.18), PAINT, .03, F, 4)
-    box('#1F62B4', -W / 2 + .10, 2.6, 1.25, .10, 1.7, 1.7, .10, PAINT); text('#FFFFFF', 'in', 1.45, T(-W / 2 + .17, 2.6, 1.55, rz=math.pi / 2), PAINT, .03, F, 5)
+    # a woven cane screen on the timber wall. Clients' logos are never copied: names appear in plain letters only
+    box('#B98448', -W / 2 + .09, 2.6, 1.0, .06, 2.2, .07, 0, WOOD); box('#B98448', -W / 2 + .09, 2.6, 3.13, .06, 2.2, .07, 0, WOOD)
+    for i in range(12): tube('#D9B476', [(-W / 2 + .10, 1.55 + i * .19, 1.05), (-W / 2 + .10, 1.55 + i * .19, 3.13)], .014, 5, 1, WOOD); tube('#E6C78E', [(-W / 2 + .115, 1.5, 1.12 + i * .175), (-W / 2 + .115, 3.7, 1.12 + i * .175)], .014, 5, 1, WOOD)
     for i in range(8): box('#A97B45', -W / 2 + .04, .4 + i * 1.1, FL, .05, .06, H - .3, 0, WOOD)
     # the sofa island on its woven rug
     sheet('#8B4A3E', (-2.6, 1.0, FL + .012), (5.0, 0, 0), (0, 3.6, 0), 10, 8, CLOTH)
