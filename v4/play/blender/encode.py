@@ -1,10 +1,11 @@
 """Baked light to small pictures: sqrt(light / 4) in 8 bits. Grain is smoothed inside each piece, gaps are filled
 so edges never go dark.   Usage: python encode.py OUT ASSETS asleep|awake|cloudy|night"""
-import sys, numpy as np
+import sys, os, numpy as np
 from PIL import Image
 out, assets, name = sys.argv[1:4]
 a = np.load(f'{out}/lm_{name}.npy').astype(np.float32)
 m = a[..., 3] > .5
+if os.path.exists(f'{out}/covered.npy'): m &= ~np.load(f'{out}/covered.npy')      # ground under slabs, see covered.py
 c = np.where(m[..., None], np.minimum(a[..., :3], 4), 0)
 N = c.shape[0]
 # specks: a texel far darker or brighter than most of its neighbours takes their middle value

@@ -131,3 +131,12 @@ three.js draws it, Rapier does the physics, Blender scripts model and light it. 
 2. The garage, the lake and the market.
 3. The highway, the scent hill and the gate.
 4. The plot, the ending and the brief form. It stays in its own folder. Every earlier version is kept.
+
+## Free roam: always Zyeta's world
+
+After the slide, seven people need a lift, one for each stage of a Zyeta project: strategy and space planning, design, MEP and networking, build, furniture, commissioning, handover. Each is driven to the plot by the park's east gate, and their stage goes up while you watch. A card says what the stage is, in the words of `v3/build/content3.py`. Stages two, four and six earn a new horn. After handover the office stands open, lit at night, and passengers share Zyeta's own published numbers.
+
+Four closed streets end in a billboard with a photograph of a real office: LinkedIn, 7-Eleven's second floor, IFF and TDCX. Slow down in front of one and "See inside" opens its photographs. Shop signs carry Zyeta's services.
+
+- Model: `blender/pavilion.py`. Code: `src/build.js`, and the story in `src/main.js`.
+- `blender/covered.py` finds ground hidden under slabs, so its black bake no longer shows as a dirty edge. Run it after `district.py OUT export` and before `encode.py`.
