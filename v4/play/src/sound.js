@@ -23,6 +23,7 @@ export function buildSound() {
   };
   const bird = () => { if (!on) return; const t = ac.currentTime + rnd() * 2, f = 2300 + rnd() * 1500; for (let i = 0; i < 2 + rnd() * 3; i++) osc('sine', f * (1 + rnd() * .1), t + i * .13, .07, .018, layers.birds, .01, f * (.8 + rnd() * .5)); };
 
+  let kind = 'auto';
   const api = {
     get on() { return on; },
     start() {
@@ -38,7 +39,9 @@ export function buildSound() {
     mute(m) { muted = m; if (out) out.gain.setTargetAtTime(m ? 0 : .8, ac.currentTime, .05); },
     pause(p) { if (ac) (p ? ac.suspend() : ac.resume()); },
     /** v: speed, go: throttle, slip: tyre slide, dirt: off the road */
-    engine(v, go, slip, dirt) { if (!on) return; const t = ac.currentTime, f = 23 + v * 3.6 + go * 5; eng.a.frequency.setTargetAtTime(f * 2, t, .07); eng.b.frequency.setTargetAtTime(f, t, .07); eng.am.frequency.setTargetAtTime(f / 2, t, .07); eng.f.frequency.setTargetAtTime(300 + v * 45 + go * 260, t, .08); eng.g.gain.setTargetAtTime(.10 + go * .07, t, .1); eng.nf.frequency.setTargetAtTime(slip > .1 ? 1500 : 420, t, .05); eng.ng.gain.setTargetAtTime(Math.min(.16, slip * .15 + dirt * Math.min(1, v / 6) * .07 + v * .0018), t, .06); },
+    /** auto: a single cylinder. x3: a smooth four. models: no engine, only a faint whine and the tyres */
+    vehicle(k) { kind = k; },
+    engine(v, go, slip, dirt) { if (!on) return; const t = ac.currentTime; if (kind !== 'auto') { const S = kind === 'models', f = S ? 90 + v * 26 : 34 + (v % 5.6) * 5.2 + v * 1.1 + go * 8; eng.a.frequency.setTargetAtTime(f * 2, t, .08); eng.b.frequency.setTargetAtTime(f * (S ? 2.01 : 1), t, .08); eng.am.frequency.setTargetAtTime(S ? 0 : f * 2, t, .08); eng.f.frequency.setTargetAtTime(S ? 700 + v * 60 : 220 + v * 26 + go * 150, t, .08); eng.g.gain.setTargetAtTime(S ? Math.min(.012, v * .0012) : .055 + go * .045, t, .1); eng.nf.frequency.setTargetAtTime(slip > .1 ? 1500 : 520, t, .05); eng.ng.gain.setTargetAtTime(Math.min(.16, slip * .15 + dirt * Math.min(1, v / 6) * .07 + v * .0028), t, .06); return; } const f = 23 + v * 3.6 + go * 5; eng.a.frequency.setTargetAtTime(f * 2, t, .07); eng.b.frequency.setTargetAtTime(f, t, .07); eng.am.frequency.setTargetAtTime(f / 2, t, .07); eng.f.frequency.setTargetAtTime(300 + v * 45 + go * 260, t, .08); eng.g.gain.setTargetAtTime(.10 + go * .07, t, .1); eng.nf.frequency.setTargetAtTime(slip > .1 ? 1500 : 420, t, .05); eng.ng.gain.setTargetAtTime(Math.min(.16, slip * .15 + dirt * Math.min(1, v / 6) * .07 + v * .0018), t, .06); },
     silence() { if (on) { eng.g.gain.setTargetAtTime(0, ac.currentTime, .2); eng.ng.gain.setTargetAtTime(0, ac.currentTime, .1); } },
     /** which instruments play, from 0 to 1 each */
     layers(o) { if (on) for (const k in o) layers[k].gain.setTargetAtTime(o[k], ac.currentTime, 1.6); },

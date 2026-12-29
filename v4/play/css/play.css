@@ -175,6 +175,7 @@ fieldset { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 4px }
 [data-do="sound"]::after { content: ": on" } [data-do="sound"][aria-pressed="false"]::after { content: ": off" } [data-do="sound"]::after { white-space: pre }
 html:not(.can) .menu__g, html:not(.can) .stage canvas { display: none }
 
+.title .title__m { font: 700 1.1875rem/1.3 "Baloo 2"; margin: 14px 0 0; padding: 9px 16px 6px; border-radius: 12px; background: #141a30d9; width: fit-content; text-shadow: none } .plain { border: 0; background: none; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; font-weight: 600; cursor: pointer } #cars { margin-bottom: 18px }
 .title .title__w { font-size: 1rem; margin: 12px 0 0 }
 #skies, #times { margin-top: 18px; gap: 6px } .skies label { position: relative; cursor: pointer } .skies input { position: absolute; opacity: 0; inset: 0 } .skies span { display: block; padding: 11px 14px 8px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line); font: 600 1rem/1.1 "Baloo 2" } .skies input:checked + span { background: var(--ink); color: #fff } .skies input:focus-visible + span { outline: 3px solid var(--marigold); outline-offset: 2px }
 .menu__w { margin-top: 10px }
