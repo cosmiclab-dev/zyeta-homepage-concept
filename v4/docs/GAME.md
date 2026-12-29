@@ -172,3 +172,11 @@ Up to eight people share a street. One opens a room and sends the link; nobody e
 - Friends' autos push each other softly and never as solid bodies: two in one spot used to throw one into the sky.
 - Limits: no relay server for strict company networks, so some offices may not connect. People in a room could see each other's network address; the room dialog says so.
 - Test: `node build/test.js URL together` (needs the internet, so it is not part of `ship.sh`).
+
+## The streets around the offices
+
+Each office stands in a real street front, made by the same building maker as the first street (`fronts()` and `over()` in `blender/district.py`). LinkedIn: pale walls, pink trees and a lotus pool. The second 7-Eleven: a market with fruit carts and string lights. IFF: balconies, palms and planted boxes. TDCX: old brick, a book stall and a cart. The rows along both side roads used to face away from the road; they now face it, with shops, balconies and signs.
+
+The city comes in two files. `city_a` holds the first street and is all the first screen needs; `city_b` follows as soon as that is showing, with the light for when the city wakes. A link to a stop, or a choice from the menu, waits for both. Someone who has already woken the city only gets the light they will see.
+
+After changing `district.py`: `build`, then `bake` for each of awake, asleep, night and cloudy (3072 pixels, 20 samples), then `export`, `covered.py`, `encode.py` for each, and `pack.sh OUT city_a city_b shutters`.

@@ -179,7 +179,7 @@ def streets():
     for a in isl:
         island(*a)
     island(-50.5, -3, -41, -4.5, '#8C7A5C', EARTH)
-    for x0, x1, y in ((-50, -6, 0), (5, 38, 0), (-50, 38, 55), (-50, 38, -45), (-84, -61, 0), (52, 84, 0)):
+    for x0, x1, y in ((-50, -6, 0), (5, 38, 0), (-50, 38, 55), (-50, 38, -45), (-60, -56, 0), (49, 53, 0)):
         dashes(x0, y, x1, y)
     for y0, y1 in ((-40, -6), (6, 50)):
         dashes(-55, y0, -55, y1)
@@ -203,17 +203,12 @@ def streets():
             continue                                         # repairs never overlap each other or a speed breaker
         laid.append((x, x + w, y, y + d))
         flat(tone, x, x + w, y, y + d, .003, ASPHALT)
-    # the six ways out are closed for now
-    for x, y, t in ((-63, 0, 1), (-63, 55, 1), (-63, -45, 1), (56, 0, -1), (56, 55, -1), (56, -45, -1)):
+    # two ways out are closed; at the other four stand the offices (see blender/offices.py)
+    for x, y, t in ((-63, 55, 1), (56, -45, -1)):
         for i in (-1, 0, 1):
             put('barricade', x, y + i * 2.6, 0, math.pi / 2 + R.uniform(-.06, .06))
         solid(x, y, .5, 9.4, 1.2)
         solid(x + (-3 if t > 0 else 3), y, .5, 10, 4)
-    for x, y in ((60, 0),):
-        for s in (-1, 1):
-            tube('#8A8F93', [(x, y + s * 4.0, 0), (x, y + s * 4.0, 5.6)], .08, 8, 1)
-        box('#0B6B43', x + .03, y, 4.1, .06, 8.6, 1.12, .02, PAINT)
-        sheet('road', 8.4, 1.05, T(x - .01, y, 4.135, rz=-math.pi / 2))
 
 
 # ------------------------------------------------------------------ ordinary buildings
@@ -300,32 +295,34 @@ def flat_in(P, col, x, y, z, w, d, up=1, mat=CONCRETE):
     return K.piece(bm, col, mat, P, 30)
 
 
-def building(x, y, turn, w, d, floors, shops=(), wall=None, trim=None, balcony=None, detail=2):
+def building(x, y, turn, w, d, floors, shops=(), wall=None, trim=None, balcony=None, detail=2, brick=False, lift=0.):
     """front centre at (x, y), facing -Y before turning. detail 1 is for buildings seen from far away."""
-    P = T(x, y, KERB if detail > 1 else 0, rz=turn)
+    P = T(x, y, lift or (KERB if detail > 1 else 0), rz=turn)
+    WM = BRICK if brick else PLASTER
     wall = wall or R.choice(WALLS)
     trim = trim or R.choice(TRIMS)
-    G, F = 3.55, 3.05
+    G, F = (.35 if lift else 3.55), 3.05
     H = G + F * floors
-    solid_in(P, 0, d / 2, w, d, 8)
+    if not lift:
+        solid_in(P, 0, d / 2, w, d, 8)
     if shops:
         dep = 2.2
-        box(wall, 0, dep + (d - dep) / 2, 0, w, d - dep, G, 0, PLASTER, P)
+        box(wall, 0, dep + (d - dep) / 2, 0, w, d - dep, G, 0, WM, P)
         n = len(shops)
         bw = w / n
         for i in range(n + 1):
             pw = .30
             px = min(max(-w / 2 + bw * i, -w / 2 + pw / 2), w / 2 - pw / 2)
-            box(wall, px, dep / 2, 0, pw, dep, G, 0, PLASTER, P)
+            box(wall, px, dep / 2, 0, pw, dep, G, 0, WM, P)
         for i, s in enumerate(shops):
             lo = -w / 2 + bw * i + (.30 if i == 0 else .15)
             hi = -w / 2 + bw * (i + 1) - (.30 if i == n - 1 else .15)
             shop(P, (lo + hi) / 2, hi - lo, 2.5, s, dep, detail > 1)
-        box(wall, 0, dep / 2, 2.5, w, dep, G - 2.5, 0, PLASTER, P)
-        box(wall, 0, d / 2, G, w, d, H - G, 0, PLASTER, P)
+        box(wall, 0, dep / 2, 2.5, w, dep, G - 2.5, 0, WM, P)
+        box(wall, 0, d / 2, G, w, d, H - G, 0, WM, P)
     else:
-        box(wall, 0, d / 2, 0, w, d, H, 0, PLASTER, P)
-        box(trim, 0, d / 2, 0, w + .06, d + .06, .75, .02, PLASTER, P)
+        box(wall, 0, d / 2, 0, w, d, H, 0, WM, P)
+        box(trim, 0, d / 2, 0, w + .06, d + .06, .30 if lift else .75, .02, PLASTER, P)
     if detail < 2:
         n = max(2, int(w / 2.6))
         for f in range(floors + (0 if shops else 1)):
@@ -375,9 +372,9 @@ def building(x, y, turn, w, d, floors, shops=(), wall=None, trim=None, balcony=N
                 quad('#8FB1B8', 1.1, 1.2, P @ T(-w / 4 + i * w / 2, d + .01, z + 1., rz=math.pi), WINDOW, R.random() * .98 + .01)
     # roof: parapet, stair head, water tank, dish
     for a, b, ww, dd in ((0, .1, w + .2, .2), (0, d - .1, w + .2, .2), (-w / 2 + .1, d / 2, .2, d), (w / 2 - .1, d / 2, .2, d)):
-        box(wall, a, b, H, ww, dd, .85, 0, PLASTER, P)
+        box(wall, a, b, H, ww, dd, .85, 0, WM, P)
     box(trim, 0, .06, H + .85, w + .3, .34, .08, 0, CONCRETE, P)
-    box(wall, -w * .22, d * .62, H, 2.6, 2.8, 2.3, 0, PLASTER, P)
+    box(wall, -w * .22, d * .62, H, 2.6, 2.8, 2.3, 0, WM, P)
     box(trim, -w * .22, d * .62, H + 2.3, 3.1, 3.3, .12, 0, CONCRETE, P)
     tx, ty = w * .22, d * .55
     for a in (-1, 1):
@@ -389,6 +386,96 @@ def building(x, y, turn, w, d, floors, shops=(), wall=None, trim=None, balcony=N
         lathe('#C9CCCE', [(0, 0), (.2, .02), (.38, .10), (.42, .14)], 16, METAL, mx=P @ T(w * .35, .7, H + 1.1, rx=.9, rz=.6))
         tube('#6B6E70', [P @ Vector((w * .35, .8, H + .5)), P @ Vector((w * .35, .8, H + 1.15))], .02, 5, 1)
     return P
+
+
+def over(side, y0, y1, floors, wall, trim, balcony, brick=False, kiosk=None):
+    """the building an office belongs to: floors above it, and walls down to the ground on either side.
+    side 1 is the east end of a street, -1 the west"""
+    x, t = (54.6, -math.pi / 2) if side > 0 else (-63., math.pi / 2)
+    cy = {(1, 0): 0, (1, 1): 55, (-1, 0): 0, (-1, -1): -45}[(side, (y0 + y1 > 60) - (y0 + y1 < -60))]
+    building(x, (y0 + y1) / 2, t, y1 - y0, 9.4, floors, (), wall, trim, balcony, brick=brick, lift=5.02)
+    m = BRICK if brick else PLASTER
+    for a, b in ((y0, cy - 4.98), (cy + 4.98, y1)):
+        if b - a < .15:
+            continue
+        P = T(x, (a + b) / 2, KERB, rz=t)
+        if kiosk and b - a > 1.6:
+            shop(P, 0, b - a - .3, 2.5, kiosk, 2.0)
+            box(wall, 0, 1.2, 3.62, b - a, 2.4, 5.02 - KERB - 3.62, 0, m, P)
+            for s in (-1, 1):
+                box(wall, s * ((b - a) / 2 - .08), 1.1, 0, .16, 2.2, 3.7, 0, m, P)
+            box(wall, 0, 5.8, 0, b - a, 7.2, 5.02 - KERB, 0, m, P)
+        else:
+            box(wall, 0, 4.7, 0, b - a, 9.4, 5.02 - KERB, 0, m, P)
+            box(trim, 0, 4.7, 0, b - a + .04, 9.44, .7, .01, PLASTER, P)
+        solid_in(P, 0, 4.7, b - a, 9.4, 5)
+
+
+def basin(x, y, w, d):
+    """a stone pool with lotus, for the lake end"""
+    for a, b, ww, dd in ((0, -d / 2, w, .22), (0, d / 2, w, .22), (-w / 2, 0, .22, d), (w / 2, 0, .22, d)):
+        box('#B9B2A2', x + a, y + b, KERB, ww + .02, dd + .02, .42, .02, CONCRETE)
+    flat('#1E5A66', x - w / 2, x + w / 2, y - d / 2, y + d / 2, KERB + .30, PAINT)
+    for i in range(int(w * d * 2.2)):
+        a, b = x + R.uniform(-w / 2 + .3, w / 2 - .3), y + R.uniform(-d / 2 + .3, d / 2 - .3)
+        lathe(R.choice(['#3F8040', '#5C9A4A', '#2F6B34']), [(0, 0), (R.uniform(.14, .26), .012), (0, .02)], 12, CLOTH, mx=T(a, b, KERB + .31))
+        if R.random() < .45:
+            lathe('#E98AB0', [(.02, 0), (.10, .07), (.06, .16), (0, .10)], 8, CLOTH, mx=T(a, b, KERB + .32))
+    solid(x, y, w, d, .5, KERB)
+
+
+def fronts():
+    """the four streets that end in an office, each with its own character"""
+    over(1, -7.4, 6.2, 3, '#E6DCC8', '#2E5E8C', 0)                                         # LinkedIn: pale walls, pink trees, a lotus pool
+    over(1, 48.7, 62.9, 3, '#D08A66', '#EFE4CF', 1, True, 'books')                          # TDCX: old brick lanes
+    over(-1, -7.4, 6.2, 4, '#E2B24A', '#15512F', 1)                                         # the second 7-Eleven: a market
+    over(-1, -52.6, -39.7, 3, '#EFE9DC', '#1C57A5', 1, False, 'flowers')                    # IFF: green terraces
+    for x, y, k, s in ((52.7, 8.4, 'pink', 1.15), (52.7, -8.6, 'pink', 1.2), (52.7, 14.6, 'pink', 1.0), (52.7, 33, 'rain', .8), (52.7, 47.2, 'rain', .8), (52.7, -33, 'pink', .95), (-61.2, 8.2, 'rain', .75), (-61.2, -8.8, 'pink', .9), (-61.2, 34, 'pink', .95), (-61.2, -37.6, 'palm', 1.0), (-61.2, -31, 'palm', .9)):
+        put(k, x, y, KERB, R.random() * 6.28, s)
+        COL['cyls'].append([x, 1.2, -y, .28 * s, 1.2])
+        for a in range(4):
+            box('#9A5A3E', x + [0, .55, 0, -.55][a], y + [.55, 0, -.55, 0][a], KERB, [1.2, .1, 1.2, .1][a], [.1, 1.2, .1, 1.2][a], .12, .01, BRICK)
+    for x, y, t in ((51.6, 6.4, -math.pi / 2), (51.6, -6.6, -math.pi / 2), (51.6, 27, -math.pi / 2), (51.6, 49.0, -math.pi / 2), (51.6, -25, -math.pi / 2), (-60.1, 6.4, math.pi / 2), (-60.1, -6.6, math.pi / 2), (-60.1, 27, math.pi / 2), (-60.1, -26, math.pi / 2), (-60.1, -39.2, math.pi / 2)):
+        put('lamp', x, y, KERB, t)
+        COL['cyls'].append([x, 1.5, -y, .1, 1.5])
+        LAMPS.append((x, y, t))
+    basin(51.95, 11.5, 1.3, 3.8)
+    for x, y, t in ((52.4, -12, -math.pi / 2), (52.4, 17.6, -math.pi / 2), (52.4, 43.5, -math.pi / 2), (-60.8, -13, math.pi / 2), (-60.8, -34.4, math.pi / 2)):
+        put('bench', x, y, KERB, t)
+        solid(x, y, .5, 1.7, .8, KERB)
+    for x, y, t in ((-60.4, 11.6, 1.5), (-60.4, 14.6, 1.62), (-60.4, 18.0, 1.55), (51.9, 38.6, -1.6)):   # the market's carts, and one in the brick lane
+        put('cart', x, y, KERB, t)
+        solid(x, y, 1.2, 1.9, 1.2, KERB)
+    for x, y in ((-60.4, 9.8), (-61.6, 16.3), (52.2, 45.6), (-60.5, 20.2)):
+        put('drum', x, y)
+        COL['cyls'].append([x, .55, -y, .3, .45])
+    for x, y in ((-60.2, 13.0), (-60.0, 13.4), (-60.3, 16.5), (52.0, 40.6), (52.2, 41.1)):
+        put('_crate', x, y, KERB, R.random())
+    for a, b in (((-59.8, 6.4, 6.0), (-51.2, 5.4, 6.0)), ((-59.8, 10.5, 6.0), (-51.2, 9.5, 6.0)), ((-59.8, 14.5, 6.0), (-51.2, 13.5, 6.0)), ((51.6, 49, 6.0), (39.2, 50, 6.0))):
+        garland(a, b)
+    # the yards behind the main street: a garden wall with trees above it, in place of bare back walls
+    for x, y0, y1, c in ((-49.3, 18.6, 37.0, '#E8D9BC'), (38.2, 18.6, 37.0, '#D9B48A'), (38.2, -27.4, -17.4, '#CFE0D2')):
+        n = 5
+        for i in range(n):
+            y = y0 + (y1 - y0) * (i + .5) / n
+            box(c, x, y, KERB, .22, (y1 - y0) / n - .3, 2.1, .01, PLASTER)
+            box('#A9573A', x, y, KERB + 2.1, .40, (y1 - y0) / n - .3, .12, .02, CONCRETE)
+        for i in range(n + 1):
+            y = y0 + (y1 - y0) * i / n
+            box('#A65A3A', x, y, KERB, .42, .42, 2.45, .01, BRICK)
+            box('#E9E2D2', x, y, KERB + 2.45, .54, .54, .10, .02, CONCRETE)
+        solid(x, (y0 + y1) / 2, .4, y1 - y0, 2.4)
+        s = 1 if x < 0 else -1
+        for i, k in enumerate(('rain', 'pink', 'rain') if y1 - y0 > 12 else ('pink', 'rain')):
+            y = y0 + (y1 - y0) * (i + .5) / (3 if y1 - y0 > 12 else 2)
+            put(k, x + s * 2.4, y, KERB, R.random() * 6.28, 1.15)
+            COL['cyls'].append([x + s * 2.4, 1.2, -y, .32, 1.2])
+    for i in range(3):                                                                     # IFF: planted boxes along the kerb
+        y = -36.4 + i * 2.3
+        box('#1C57A5', -60.4, y, KERB, .6, 1.7, .5, .02, PAINT)
+        for q in range(3):
+            put('shrub', -60.4, y - .55 + q * .55, KERB + .45, R.random() * 6, .8)
+        solid(-60.4, y, .6, 1.7, .6, KERB)
 
 
 # ------------------------------------------------------------------ the office
@@ -698,13 +785,13 @@ def city():
     solid(4.0, -22.3, .3, 11, 4.2)
     sheet('arches', 8.0, 4.0, T(3.84, -22.3, KERB + .1, rz=-math.pi / 2))
     # outer rows
-    for y0, y1, x, t in ((6, 50, 54.6, math.pi / 2), (-40, -6, 54.6, math.pi / 2), (6, 50, -63, -math.pi / 2), (-40, -6, -63, -math.pi / 2)):
+    for y0, y1, x, t in ((6, 50, 54.6, -math.pi / 2), (-40, -6, 54.6, -math.pi / 2), (6, 50, -63, math.pi / 2), (-40, -6, -63, math.pi / 2)):
         y = y0
         i = 0
         while y < y1 - 6:
             w = min(R.choice((10, 11.4, 12.6)), y1 - y)
             near = True
-            building(x, y + w / 2, t, w - .3, 9, R.randint(2, 4), R.choice([S('tea', 'tailor'), S('grocer', 'coffee', 'cycle'), S('books', 'fruit', 'medical'), S('flowers', 'bakery')]), detail=2 if i % 2 == 0 else 1)
+            building(x, y + w / 2, t, w - .3, 9, R.randint(2, 4), R.choice([S('tea', 'tailor'), S('grocer', 'coffee', 'cycle'), S('books', 'fruit', 'medical'), S('flowers', 'bakery')]), brick=x > 0 and y > 24, wall=R.choice(['#CC8560', '#D9977A', '#B8705A']) if x > 0 and y > 24 else None, detail=2 if i % 2 == 0 or y + w > y1 - 6 else 1)
             y += w
             i += 1
     for y, t, x0 in ((63.2, 0, -82), (-52.6, math.pi, -82)):
@@ -714,9 +801,10 @@ def city():
             building(x + w / 2, y, t, w - .3, 9, R.randint(2, 5), R.choice([S('tea', 'tailor'), S('grocer', 'coffee', 'cycle'), S('books', 'tiffin', 'medical'), S('flowers', 'repairs')]), detail=2 if i % 3 == 1 and abs(x) < 55 else 1)
             x += w
             i += 1
-    for x, t in ((-78, -math.pi / 2), (78, math.pi / 2)):
+    for x, t in ((-78, math.pi / 2), (78, -math.pi / 2)):
         for y in (0, 55, -45):
             building(x, y, t, 12, 8, 3 + (y == 0), S('coffee', 'books', 'tea'), detail=1)
+    fronts()
     # taller blocks behind, for the skyline
     for i in range(20):
         a = i / 20 * math.tau + .1
@@ -731,7 +819,7 @@ def city():
     # street trees and furniture
     for x, y, k, s in ((-38.4, 6.0, 'pink', 1), (-27, 6.1, 'pink', .95), (18.4, 6.1, 'pink', 1.05), (29.4, 6.0, 'pink', .92), (16.8, -6.0, 'rain', .85), (28.8, -6.1, 'pink', 1), (-52, -47, 'none', 1), (-15.8, 8.0, 'palm', 1.0), (5.8, 8.2, 'palm', .92),
                        (-46, -9.4, 'rain', 1.25), (-29.5, -9.0, 'pink', 1.1), (-45.5, -23, 'pink', 1.0), (-31, -28, 'rain', 1.35), (-7.0, -9.4, 'rain', 1.15), (-7.2, -37, 'pink', 1.1), (-28, -37.0, 'palm', 1.05), (-13, -26.8, 'palm', 1.0), (-47, -37.4, 'palm', 1.1),
-                       (52.6, -20, 'pink', 1), (52.6, 22, 'rain', .8), (-61, 20, 'rain', .85), (-61, -22, 'pink', 1), (-30, 60.8, 'rain', .9), (6, 60.8, 'pink', 1.05), (28, 60.6, 'palm', 1), (-12, -50.4, 'rain', .85), (24, -50.6, 'pink', 1), (-36, -50.4, 'pink', .95), (-22, 49.0, 'pink', .95), (13, 49, 'palm', 1), (5.2, -14.8, 'pink', .85), (5.4, -30, 'rain', .75)):
+                       (52.7, -20, 'pink', 1), (52.7, 22, 'rain', .8), (-61.2, 23, 'rain', .85), (-61.2, -20, 'pink', 1), (-30, 60.8, 'rain', .9), (6, 60.8, 'pink', 1.05), (28, 60.6, 'palm', 1), (-12, -50.4, 'rain', .85), (24, -50.6, 'pink', 1), (-36, -50.4, 'pink', .95), (-22, 49.0, 'pink', .95), (13, 49, 'palm', 1), (5.2, -14.8, 'pink', .85), (5.4, -30, 'rain', .75)):
         if k == 'none':
             continue
         put(k, x, y, KERB, R.random() * 6.28, s)
@@ -876,7 +964,7 @@ def build():
         inside = abs(x - OX) < 11.3 and 9 < y < 25.5 and z < 6.6
         far = max(abs(x) - 60, abs(y) - 62, 0)
         k = 1.9 if inside else .22 if far > 6 else .6 if z > 9 or N[i][2] < -.5 else 1.
-        if abs(x) > 62 or y > 60 or y < -50:
+        if abs(x) > 67 or y > 63.6 or y < -53:
             k = min(k, .5)
         q = isl[start[i]]; acc[q] += k; cnt[q] += 1
     scale = np.where(cnt > 0, acc / np.maximum(cnt, 1), 1)
@@ -970,7 +1058,16 @@ def split(o):
     L = [x for x in bpy.context.selected_objects if x.type == 'MESH']
     for i, x in enumerate(L):
         x.data.materials.clear(); x.name = x.data.name = f'city_{i}'
+    near, rest = [], []
+    for x in L:
+        b = [x.matrix_world @ Vector(c) for c in x.bound_box]
+        x0, x1, y0, y1 = min(p.x for p in b), max(p.x for p in b), min(p.y for p in b), max(p.y for p in b)
+        d = math.hypot(max(x0 + 47, 0, -47 - x1), max(y0 + 43, 0, -43 - y1))      # metres from the start
+        (near if d < 34 else rest).append(x)
     K.export(f'{OUT}/city.glb', L)
+    K.export(f'{OUT}/city_a.glb', near)
+    K.export(f'{OUT}/city_b.glb', rest)
+    print('tiles', len(near), len(rest))
 
 
 def bake(state, size, spp):

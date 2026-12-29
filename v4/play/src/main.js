@@ -30,7 +30,7 @@ let hintT = 0; const hint = (t, secs = 0) => { clearTimeout(hintT); if (t) ui.hi
 
 async function create() {
   const low = COARSE || innerWidth < 800; const cv = $('#gl');
-  const [w] = await Promise.all([buildWorld(cv, { base: 'assets/', low, look: saved.sky || 'live', built: saved.built || 0, onProgress: (k) => { ui.bar.style.transform = `scaleX(${.08 + k * .92})`; } }), bytes('js/rapier.wasm.gz').then((b) => { globalThis.__rapierWasm = b; return RAPIER.init(); })]);
+  const [w] = await Promise.all([buildWorld(cv, { base: 'assets/', low, look: saved.sky || 'live', built: saved.built || 0, woke: !!saved.woke, onProgress: (k) => { ui.bar.style.transform = `scaleX(${.08 + k * .92})`; } }), bytes('js/rapier.wasm.gz').then((b) => { globalThis.__rapierWasm = b; return RAPIER.init(); })]);
   const D = w.data, { world } = buildPhysics(RAPIER, D), Q = new THREE.Quaternion(), Y = new V(0, 1, 0), M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), t1 = new V(), t2 = new V(), t3 = new V();
   const car = buildCar(RAPIER, world, { x: -47, z: 43.1, h: Math.PI / 2 }), ev = new RAPIER.EventQueue(true), slide = buildSlide(w), R = rng(91);
   const games = buildGames({ w, slide, sound, CALM, el: $('#gm'), goods: w.goods, done: (o) => gameOver(o) });
@@ -65,7 +65,7 @@ async function create() {
   const pax = { kind: 'ajji', id: 0 };
 
   /* people on the pavements */
-  const LINES = [['x', -48, 36, -7.3, -1], ['x', 5, 37, 6.9, 1], ['x', -47, 35, -48.4, 1], ['x', 6, 36, 37.7, -1], ['z', 6, 38, 53.5, 1], ['z', -47, -7, 53.5, 1], ['z', -46, -8, -61.3, -1], ['x', -46, -7, 23, 0], ['z', 9, 37, -20.6, 0]];
+  const LINES = [['x', -48, 36, -7.3, -1], ['x', 5, 37, 6.9, 1], ['x', -47, 35, -48.4, 1], ['x', 6, 36, 37.7, -1], ['z', 7, 38, 53.7, 1], ['z', -47, -7, 53.7, 1], ['z', -47, -8, -62.2, -1], ['z', 8, 38, -62.2, -1], ['x', -46, -7, 23, 0], ['z', 9, 37, -20.6, 0]];
   const walkers = []; const nW = w.people.man.max - 2; for (let i = 0; i < nW * 2; i++) { const L = LINES[i % LINES.length], u = mix(L[1], L[2], R()); walkers.push({ kind: i % 2 ? 'man' : 'woman', id: 1 + (i >> 1), ax: L[0], a: L[1], b: L[2], c: L[3] + (R() - .5) * .9, out: L[4], u, d: R() < .5 ? 1 : -1, v: .95 + R() * .5, ph: R() * 6, early: i % 7 === 0, show: 0, hop: 0, side: 0, sideV: 0, pause: 0 }); }
   walkers.forEach((p) => w.people[p.kind].dress(p.id));
   const crowdAt = [[-9.4, 1.2, 6.2, 'woman', 21], [7.9, 1.1, 9.4, 'man', 22], [8.9, .6, 8.6, 'woman', 23], [-8.9, 2.6, 5.2, 'man', 24]].filter((q) => q[4] < w.people[q[3]].max).map(([x, h, y, kind, id]) => ({ kind, id, p: new V(office.x + x, office.y, office.z - y), h: Math.atan2(-6 - x, -(7 - y)) }));
@@ -293,6 +293,7 @@ async function create() {
     requestAnimationFrame(frame); const raw = t - last; last = t; if (busy() && mates.on) { for (const k in key) key[k] = 0; } if (!seen || document.hidden || (busy() && !mates.on) || root.classList.contains('menuing') || api.hold) return; tick(Math.min(.05, raw / 1000 || .016)); w.render(carV);
     if (raw < 250) ft += (raw - ft) * .05; if (++frames % 80 === 0) { if (ft > 23) w.quality(w.dpr * .86); else if (ft < 13) w.quality(w.dpr * 1.07); } if (frames === 3) root.classList.add('ready'); api.ft = ft;
   }
+  const at0 = new URLSearchParams(location.search).get('at'); if (at0) await w.whole(); else setTimeout(() => w.whole().catch(() => setTimeout(() => w.whole().catch(() => {}), 4000)), 60);
   addEventListener('resize', () => w.resize()); go('title'); if (saved.woke) G.stage = 'free'; car.read(); requestAnimationFrame(frame);
   Object.assign(api, { loose, tick, clear, render: () => w.render(carV), key, eye: camEye, stage, world, camera, cutTo: () => { cut = true; } }); window.__g = api; return api;
 }
@@ -304,7 +305,7 @@ function openMenu() { const d = $('#menu'); if (!d.open) { d.showModal(); sound.
 $('#menu').addEventListener('close', () => { if (root.classList.contains('playing')) sound.pause(false); });
 // while you drive, the header and the menu are places to go to. Work goes to the next office you have not seen
 /** the menu works before the ride has begun too: it fetches the city if needed, starts, and goes */
-const ready = async () => { const s = $('#menu .menu__s'); if (!game) s.textContent = 'Getting the auto ready.'; try { await begin(); } catch (err) { console.error(err); s.textContent = 'The game could not start on this device. The projects are on the Work page.'; return false; } s.textContent = ''; $$('dialog[open]').forEach((d) => d.close()); sound.start(); if (!root.classList.contains('playing')) { scrollTo(0, 0); game.play(); } return true; };
+const ready = async () => { const s = $('#menu .menu__s'); if (!game) s.textContent = 'Getting the auto ready.'; try { await (await begin()).w.whole(); } catch (err) { console.error(err); s.textContent = 'The game could not start on this device. The projects are on the Work page.'; return false; } s.textContent = ''; $$('dialog[open]').forEach((d) => d.close()); sound.start(); if (!root.classList.contains('playing')) { scrollTo(0, 0); game.play(); } return true; };
 document.addEventListener('click', async (e) => { const b = e.target.closest('[data-go]'); if (!b || e.metaKey || e.ctrlKey || e.shiftKey) return; const riding = root.classList.contains('playing'); if (!root.classList.contains('can') || (!riding && !b.closest('#menu'))) return; e.preventDefault(); if (!(await ready())) return; let k = b.dataset.go; if (k === 'work') { const L = game.tour.stops.filter((q) => $(`#p-${q.id}`) || q.id === 'seven-eleven-bengaluru'), seen = saved.seen || [], here = game.here?.id; k = (L.find((q) => !seen.includes(q.id)) || L[(L.findIndex((q) => q.id === here) + 1) % L.length]).id; } game.visit(k); });
 // closing anything gives the keys back to the auto
 $$('dialog').forEach((d) => d.addEventListener('close', () => { if (root.classList.contains('playing')) setTimeout(() => { if (!$('dialog[open]')) $('#gl').focus({ preventScroll: true }); }, 0); }));

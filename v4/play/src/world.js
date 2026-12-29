@@ -13,18 +13,16 @@ import { weather, lightFor, applySky, buildRain } from './sky.js';
 const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 export const rng = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 
-export async function buildWorld(canvas, { base, low, look = 'live', built = 0, onProgress = () => {} }) {
+export async function buildWorld(canvas, { base, low, look = 'live', built = 0, woke = false, onProgress = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low || devicePixelRatio < 2, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.info.autoReset = false; initDetail();
   let done = 0; const total = 12, step = (p) => p.then((v) => { onProgress(++done / total); return v; });
   const q = low ? '_s' : ''; let wx = await weather(look);
   const [city, asleep, awake, atlas, probe, shut, props, autoG, autoAO, folk, joints, data, lite, siteG, goods] = await Promise.all([
-    step(parts(`${base}city${q}.glb`)), step(tex(`${base}asleep${q}.webp`)), step(tex(`${base}${lightFor(wx)}${q}.webp`)), step(tex(`${base}atlas${q}.webp`, { aniso: 8 })), tex(`${base}probe.webp`),
+    step(parts(`${base}city_a.glb`)), step(woke ? tex(`${base}${lightFor(wx)}${q}.webp`) : tex(`${base}asleep${q}.webp`)), null, step(tex(`${base}atlas${q}.webp`, { aniso: 8 })), tex(`${base}probe.webp`),
     step(parts(`${base}shutters.glb`)), step(parts(`${base}props.glb`)), step(parts(`${base}auto${q}.glb`)), step(tex(`${base}auto_ao.webp`)), step(parts(`${base}people.glb`)),
     step(fetch(`${base}people.json${V}`).then((r) => r.json())), step(fetch(`${base}district.json${V}`).then((r) => r.json())), parts(`${base}auto_lite.glb`), step(parts(`${base}pavilion.glb`)), parts(`${base}office_goods.glb`)]);
   for (const n in data.place) data.place[n] = data.place[n].filter((a) => a.length < 4 || typeof a[2] !== 'number' || n === '_puddle' || !inRoom(a[0], a[2])); data.col.boxes = data.col.boxes.filter((b) => b[4] < .1 || !inRoom(b[0], b[2])); data.col.cyls = data.col.cyls.filter((b) => !inRoom(b[0], b[2]));
-  // what closed those streets is taken out of the city: only pieces that stand wholly inside a room's place
-  for (const k in city) { const g = city[k].geometry, p = g.attributes.position, ix = g.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) { let inside = true, top = 0; for (let j = 0; j < 3 && inside; j++) { const v = ix[i + j]; inside = inRoom(p.getX(v), p.getZ(v), .3); top = Math.max(top, p.getY(v)); } if (!inside || top < .16 || top > 6.4) keep.push(ix[i], ix[i + 1], ix[i + 2]); } if (keep.length < ix.length) g.setIndex(keep); }
   for (const n of ['shrub', 'wicket']) data.place[n] = data.place[n].filter((a) => !inSite(a));
   probe.generateMipmaps = false; probe.minFilter = THREE.LinearFilter; U.uProbe.value = probe; U.uProbeBox.value.set(...data.probe);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .12, 420), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), Z = new THREE.Vector3();
@@ -32,8 +30,8 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
 
   /* sky, city, shutters */
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.ShaderMaterial({ uniforms: U, vertexShader: SKY_V, fragmentShader: SKY_F, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth })); sky.frustumCulled = false; sky.renderOrder = 1; scene.add(sky);
-  const cityM = new THREE.ShaderMaterial({ uniforms: { ...U, uAsleep: { value: asleep }, uAwake: { value: awake }, uAtlas: { value: atlas } }, vertexShader: CITY_V, fragmentShader: CITY_F, side: THREE.DoubleSide });
-  const crowns = [], pools = [], small = []; for (const k in city) { const q = splitFine(city[k].geometry), put = (g) => { const m = new THREE.Mesh(g, cityM); m.matrixAutoUpdate = false; scene.add(m); return m; }; if (q.big.index.count) put(q.big); q.small.forEach((c, i) => { if (c) small.push({ c, m: put(c.geometry), far: i ? (low ? 19 : 34) : (low ? 38 : 66) }); }); }
+  const cityM = new THREE.ShaderMaterial({ uniforms: { ...U, uAsleep: { value: asleep }, uAwake: { value: awake || asleep }, uAtlas: { value: atlas } }, vertexShader: CITY_V, fragmentShader: CITY_F, side: THREE.DoubleSide });
+  const crowns = [], pools = [], small = [], lay = (city) => { for (const k in city) { const q = splitFine(city[k].geometry), put = (g) => { const m = new THREE.Mesh(g, cityM); m.matrixAutoUpdate = false; scene.add(m); return m; }; if (q.big.index.count) put(q.big); q.small.forEach((c, i) => { if (c) small.push({ c, m: put(c.geometry), far: i ? (low ? 16 : 28) : (low ? 32 : 54) }); }); } }; lay(city);
   const fr = new THREE.Frustum(), fm = new THREE.Matrix4(), lastP = new THREE.Vector3(1e4, 0, 0), lastQ = new THREE.Quaternion(); let lastF = 0;
   const seen = () => { cam.updateMatrixWorld(); fr.setFromProjectionMatrix(fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); };
   /** choose what to draw: small city pieces, thinner far trees, and only the loose things in view */
@@ -99,7 +97,10 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
 
   const site = buildSite(scene, siteG, built), offices = buildOffices(scene, base);
   applySky(wx); const rain = buildRain(scene, low); rain.set(wx.rain);
-  const setWeather = async (k) => { const n = await weather(k); if (lightFor(n) !== lightFor(wx)) { const t = await tex(`${base}${lightFor(n)}${q}.webp`), o = cityM.uniforms.uAwake.value; cityM.uniforms.uAwake.value = t; o.dispose(); } wx = n; applySky(n); rain.set(n.rain); return n; };
+  /** the rest: the other streets, and the light for when the city wakes. Asked for once the first street is on screen */
+  const light = async () => { let k, t; do { k = lightFor(wx); t && t.dispose(); t = await tex(`${base}${k}${q}.webp`); } while (k !== lightFor(wx)); const o = cityM.uniforms.uAwake.value; cityM.uniforms.uAwake.value = t; if (o !== asleep || woke) o.dispose(); lit = true; };      // the sky may change while its light is on the way
+  let rest = null, lit = woke; const whole = () => (rest ||= Promise.all([parts(`${base}city_b.glb`).then((c) => { lay(c); lastF = 0; }), lit ? null : light()]).catch((e) => { rest = null; throw e; }));
+  const setWeather = async (k) => { const n = await weather(k), other = lightFor(n) !== lightFor(wx); wx = n; if (lit && other) await light(); applySky(wx); rain.set(wx.rain); return wx; };
   /* puddles */
   const pq = data.place._puddle, pg2 = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1)); pg2.setAttribute('iPool', new THREE.InstancedBufferAttribute(new Float32Array(pq.flat()), 4)); pg2.instanceCount = pq.length; const ripple = { value: new THREE.Vector4(0, 0, -99, 0) };
   const pools2 = new THREE.Mesh(pg2, new THREE.ShaderMaterial({ uniforms: { ...U, uRipple: ripple }, vertexShader: POOL_V, fragmentShader: POOL_F, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })); pools2.frustumCulled = false; pools2.renderOrder = 1; scene.add(pools2);
@@ -109,7 +110,7 @@ export async function buildWorld(canvas, { base, low, look = 'live', built = 0, 
   const resize = () => { w = canvas.clientWidth || innerWidth; h = canvas.clientHeight || innerHeight; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; resize();
   return {
     THREE, scene, cam, renderer, data, auto, people, loose, train, autos, nT, parked: data.place.auto.length, ring, ringN, arrow, site, offices, goods, paintAuto(i, h) { autoPaint[i] = lin(h); }, puff, stepPuffs, skid, mat, resize, low, U,
-    setWeather, ripple, get wx() { return wx; },
+    setWeather, whole, ripple, get wx() { return wx; },
     get size() { return [w, h]; }, get dpr() { return dpr; }, quality(d) { d = Math.min(Math.max(d, low ? .8 : .75), Math.min(devicePixelRatio, low ? 1.6 : 2)); if (Math.abs(d - dpr) > .04) { dpr = d; resize(); } },
     render(focus) { renderer.info.reset(); closeUp(focus); scene.updateMatrixWorld(); shadow.render(focus); renderer.render(scene, cam); },
   };

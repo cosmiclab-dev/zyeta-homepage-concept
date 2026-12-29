@@ -6,10 +6,10 @@ import { parts, splitGlass } from './load.js';
 
 /** id, file, the middle of the open front (x, z) and which way it faces (turn 0 looks along +z) */
 export const ROOMS = [
-  { id: 'linkedin-bengaluru', file: 'linkedin', x: 55.2, z: 0, turn: -Math.PI / 2 },
-  { id: 'tdcx-hyderabad', file: 'tdcx', x: 55.2, z: -55, turn: -Math.PI / 2 },
-  { id: 'seven-eleven-phase-2', file: 'seven2', x: -61.2, z: 0, turn: Math.PI / 2 },
-  { id: 'iff-hyderabad', file: 'iff', x: -61.2, z: 45, turn: Math.PI / 2 },
+  { id: 'linkedin-bengaluru', file: 'linkedin', x: 54.7, z: 0, turn: -Math.PI / 2 },
+  { id: 'tdcx-hyderabad', file: 'tdcx', x: 54.7, z: -55, turn: -Math.PI / 2 },
+  { id: 'seven-eleven-phase-2', file: 'seven2', x: -62.9, z: 0, turn: Math.PI / 2 },
+  { id: 'iff-hyderabad', file: 'iff', x: -62.9, z: 45, turn: Math.PI / 2 },
 ];
 /** what the closed ends of the streets had before: their hoardings, barriers and bumps make way for the rooms */
 export const inRoom = (x, z, pad = 0) => ROOMS.some((r) => Math.abs(z - r.z) < 5.4 + pad && (r.x > 0 ? x > r.x - .4 - pad && x < r.x + 10.4 : x < r.x + .4 + pad && x > r.x - 10.4));
