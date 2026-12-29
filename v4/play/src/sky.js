@@ -2,11 +2,17 @@
 // from Open-Meteo, asked once and kept for 20 minutes. If it cannot be reached, the time of day still holds and the sky is clear.
 import * as THREE from 'three';
 import { U, RAIN_V, RAIN_F } from './shaders.js';
-import { weather, lightFor, clock, sunHeight } from './wx.js';
-export { weather, lightFor, clock, sunHeight };
+import { weather, lightFor, clock, sunHeight, readSky } from './wx.js';
+export { weather, lightFor, clock, sunHeight, readSky };
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
 const set = (u, a, b, t) => u.value.set(...a.map((v, i) => mix(v, b ? b[i] : v, t || 0)));
+const KEPT = ['uNight', 'uCloud', 'uWet', 'uRain', 'uDim', 'uSunC', 'uSkyT', 'uSkyH', 'uAmbLo', 'uAmbHi', 'uTint', 'uFog'], copy = (v) => (typeof v === 'number' ? v : v.clone());
+let from = null, to = null, part = 1;
+/** a change of weather passes over the city instead of switching: the light, the sky, the rain and the wet road together */
+export function turnSky(w, secs) { from = KEPT.map((k) => copy(U[k].value)); applySky(w); to = KEPT.map((k) => copy(U[k].value)); part = 0; turnSky.pace = 1 / Math.max(.01, secs); stepSky(0); }
+/** returns how far the change has come, 0 to 1, or null when nothing is changing */
+export function stepSky(dt) { if (part >= 1) return null; part = Math.min(1, part + dt * turnSky.pace); const k = part * part * (3 - 2 * part); KEPT.forEach((n, i) => { if (typeof to[i] === 'number') U[n].value = mix(from[i], to[i], k); else U[n].value.lerpVectors(from[i], to[i], k); }); return k; }
 /** hand the weather to the shaders */
 export function applySky(w) {
   const kind = lightFor(w), low = clamp((w.alt - 3) / 26), gold = 1 - low; U.uNight.value = w.night ? 1 : 0; U.uCloud.value = Math.max(w.cloud, w.rain ? 1 : 0); U.uWet.value = w.rain ? .75 + w.rain * .25 : 0; U.uRain.value = w.rain; U.uDim.value = w.night ? .95 : 1;
