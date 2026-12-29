@@ -191,7 +191,7 @@ async function create() {
       G.site = (G.site || 0) + ((G.stage === 'off' && trip.step >= 0 ? 1 : 0) - (G.site || 0)) * Math.min(1, dt * 1.9); if (G.site > .004) { const q = sm(G.site), a = CALM ? 0 : Math.min(8, G.st) * .16; eye.lerp(new V(P ? 2.0 : 1.7, P ? 6.4 : 4.7, (P ? 43.4 : 40.6) - a), q); look.lerp(new V(SITE.x + 1.2, 1.3, SITE.z), q); want = mix(want, P ? 60 : 46, q); soft = 7; if (q > .3) blocked = false; }
     }
     if (blocked) { t1.set(carV.x, carV.y + 1.5, carV.z); t2.copy(eye).sub(t1); const L = t2.length(); t2.divideScalar(L); ray.origin = t1; ray.dir = t2; const hit = world.castRay(ray, L + .3, true, undefined, undefined, undefined, car.body); if (hit && hit.timeOfImpact < L + .3) eye.copy(t1).addScaledVector(t2, Math.max(1.4, hit.timeOfImpact - .35)); eye.y = Math.max(.45, eye.y); }
-    const k = cut ? 1 : 1 - Math.exp(-dt * soft); cut = false; camEye.lerp(eye, k); camLook.lerp(look, cut ? 1 : 1 - Math.exp(-dt * soft * 1.25)); fov += (want - fov) * k; kick *= Math.exp(-dt * 7);
+    const k = cut ? 1 : 1 - Math.exp(-dt * soft); camEye.lerp(eye, k); camLook.lerp(look, cut ? 1 : 1 - Math.exp(-dt * soft * 1.25)); cut = false; fov += (want - fov) * k; kick *= Math.exp(-dt * 7);
     w.cam.position.copy(camEye); if (!CALM && kick > .002) w.cam.position.y += Math.sin(G.now * 48) * kick * .05; w.cam.fov = fov; { const k = sm(G.look || 0), [W, H] = w.size; if (k > .003) { const wide = W > 720 && !(H < 480 && W < 900); w.cam.setViewOffset(W, H, wide ? 205 * k : W > 720 ? W * .22 * k : 0, wide || W > 720 ? 0 : H * (ui.here.classList.contains('short') ? .10 : .24) * k, W, H); } else if (w.cam.view && w.cam.view.enabled) w.cam.clearViewOffset(); } w.cam.updateProjectionMatrix(); w.cam.lookAt(camLook);
   }
 
@@ -217,7 +217,7 @@ async function create() {
   /** into an office's game. The room may still be on its way */
   function playGame(id) {
     closeHere(); if (!games.ready(id)) { hint('Opening the doors.', 3); w.offices.load(w.offices.get(id)).then(() => games.ready(id) && G.mode === 'drive' && playGame(id)); return; }
-    if (G.mode !== 'toy') { cut = false; G.back = id; } go('toy'); ajji.on = false; $('#after').hidden = true; show(ui.toy, true); show(ui.card, false); task(''); hint(''); if (G.sayUntil) { show(ui.say, false); G.sayUntil = 0; } games.start(id); sound.whoosh(); cv.focus({ preventScroll: true });
+    if (G.mode !== 'toy') { cut = false; G.back = id; } go('toy'); ajji.on = false; $('#after').hidden = true; show(ui.toy, true); show(ui.card, false); task(''); hint(''); if (G.sayUntil) { show(ui.say, false); G.sayUntil = 0; } if (!CALM) { $('#stage').classList.add('blink'); setTimeout(() => $('#stage').classList.remove('blink'), 180); } games.start(id); sound.whoosh(); cv.focus({ preventScroll: true });
   }
   function gameOver({ id, value, stars, text, low }) {
     const b = saved.best2 || {}, old = b[id], better = old === undefined || (low ? value < old.v : value > old.v); if (better) { b[id] = { v: value, s: stars, t: text }; save({ best2: b }); }
